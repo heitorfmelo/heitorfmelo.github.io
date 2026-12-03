@@ -87,6 +87,11 @@
   /* stack */
   .stack{display:flex;flex-wrap:wrap;gap:12px}
   .stack span{padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--glass);font-size:.9rem;transition:.25s}
+  .sgrid{display:grid;align-items:start;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px}
+  .sgrp{padding:20px;border-radius:18px;border:1px solid var(--line);background:var(--glass);border-top:2px solid var(--c)}
+  .sgrp h4{color:var(--c);font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;margin-bottom:12px}
+  .sgrp .stack span{font-size:.82rem;padding:7px 12px}
+  .sgrp .stack span:hover{border-color:var(--c)}
   .stack span:hover{border-color:var(--cyan);transform:translateY(-3px)}
 
   /* steps */
@@ -199,7 +204,7 @@
   <div class="num reveal"><b data-n="6">0</b><span>produtos Nexora</span></div>
   <div class="num reveal"><b data-n="7">0</b><span>cases de sucesso</span></div>
   <div class="num reveal"><b data-n="10" data-s="+">0</b><span>projetos entregues e em uso</span></div>
-  <div class="num reveal"><b data-n="15" data-s="+">0</b><span>tecnologias no dia a dia</span></div>
+  <div class="num reveal"><b data-n="50" data-s="+">0</b><span>tecnologias no dia a dia</span></div>
 </div>
 
 <main>
@@ -380,11 +385,9 @@
     <div class="reveal">
       <span class="kicker mono">// stack</span>
       <h2>Ferramentas que <span class="grad">eu domino.</span></h2>
-      <p class="sub">Back-end, front-end, mobile, banco de dados e servidor. O projeto inteiro na mesma mão.</p>
+      <p class="sub">Do banco de dados ao app na loja, passando por servidor, integrações e segurança. O projeto inteiro na mesma mão.</p>
     </div>
-    <div class="stack reveal mono">
-      <span>Python</span><span>Flask</span><span>SQLAlchemy</span><span>MySQL</span><span>SQLite</span><span>JavaScript</span><span>HTML/CSS</span><span>Bootstrap</span><span>Chart.js</span><span>Flutter</span><span>Dart</span><span>Firebase</span><span>Docker</span><span>Linux / VPS</span><span>Gunicorn</span><span>Nginx</span><span>Google Apps Script</span><span>REST APIs</span>
-    </div>
+    <div class="sgrid"><div class="sgrp reveal" style="--c:#00e5ff"><h4 class="mono">Back-end</h4><div class="stack"><span>Python</span><span>Flask</span><span>SQLAlchemy</span><span>Alembic / Flask-Migrate</span><span>Flask-Login</span><span>Jinja2</span><span>REST APIs</span><span>Gunicorn</span></div></div><div class="sgrp reveal" style="--c:#a78bfa"><h4 class="mono">Front-end</h4><div class="stack"><span>HTML5</span><span>CSS3</span><span>JavaScript</span><span>Bootstrap</span><span>Chart.js</span><span>FullCalendar</span><span>SweetAlert2</span><span>PWA</span><span>Three.js</span></div></div><div class="sgrp reveal" style="--c:#ff2bd6"><h4 class="mono">Mobile</h4><div class="stack"><span>Flutter</span><span>Dart</span><span>Provider</span><span>Just Audio</span><span>Firebase Analytics</span><span>Remote Config</span><span>Play Store / App Store</span></div></div><div class="sgrp reveal" style="--c:#22ff88"><h4 class="mono">Banco de dados</h4><div class="stack"><span>MySQL</span><span>MariaDB</span><span>SQLite</span><span>PostgreSQL</span></div></div><div class="sgrp reveal" style="--c:#fb923c"><h4 class="mono">Infra e DevOps</h4><div class="stack"><span>Linux</span><span>VPS</span><span>Docker</span><span>Nginx</span><span>systemd</span><span>Git</span><span>GitHub Actions</span><span>GitHub Pages</span></div></div><div class="sgrp reveal" style="--c:#ffc94d"><h4 class="mono">Integrações</h4><div class="stack"><span>NF-e (XML)</span><span>WhatsApp</span><span>Impressora térmica</span><span>GPS / Traccar</span><span>Google Apps Script</span><span>Sheets · Docs · Drive · Gmail</span><span>GLPI</span><span>APIs externas</span></div></div><div class="sgrp reveal" style="--c:#38bdf8"><h4 class="mono">Relatórios e dados</h4><div class="stack"><span>Excel (openpyxl)</span><span>PDF (xhtml2pdf)</span><span>CSV</span><span>Dashboards</span></div></div><div class="sgrp reveal" style="--c:#f87171"><h4 class="mono">Qualidade e segurança</h4><div class="stack"><span>Pytest</span><span>Perfis de acesso (RBAC)</span><span>CSRF</span><span>Senhas criptografadas</span><span>Assinatura Ed25519</span><span>LGPD</span><span>Acessibilidade</span></div></div></div>
   </section>
 
   <section id="contato">
