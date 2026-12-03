@@ -87,6 +87,12 @@
   /* stack */
   .stack{display:flex;flex-wrap:wrap;gap:12px}
   .stack span{padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--glass);font-size:.9rem;transition:.25s}
+  .tline{position:relative;margin-top:36px;padding-left:34px;border-left:2px solid rgba(139,92,246,.35);display:grid;gap:22px}
+  .tl{position:relative}
+  .tl::before{content:"";position:absolute;left:-43px;top:4px;width:14px;height:14px;border-radius:50%;background:#05030f;border:3px solid var(--c);box-shadow:0 0 14px var(--c)}
+  .tl span{font-size:.75rem;color:var(--c);letter-spacing:.15em;text-transform:uppercase}
+  .tl h4{font-size:1.3rem;margin:2px 0}.tl h4 em{font-style:normal;font-weight:400;font-size:.95rem;color:var(--c);margin-left:8px}
+  .tl p{color:var(--muted);font-size:.95rem}
   .sgrid{display:grid;align-items:start;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px}
   .sgrp{padding:20px;border-radius:18px;border:1px solid var(--line);background:var(--glass);border-top:2px solid var(--c)}
   .sgrp h4{color:var(--c);font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;margin-bottom:12px}
@@ -182,6 +188,7 @@
   <ul>
     <li><a href="#produtos">Produtos</a></li>
     <li><a href="#cases">Cases</a></li>
+    <li><a href="#trajetoria">Trajetória</a></li>
     <li><a href="#stack">Stack</a></li>
     <li><a href="#contato">Contato</a></li>
   </ul>
@@ -204,7 +211,7 @@
   <div class="num reveal"><b data-n="6">0</b><span>produtos Nexora</span></div>
   <div class="num reveal"><b data-n="7">0</b><span>cases de sucesso</span></div>
   <div class="num reveal"><b data-n="10" data-s="+">0</b><span>projetos entregues e em uso</span></div>
-  <div class="num reveal"><b data-n="50" data-s="+">0</b><span>tecnologias no dia a dia</span></div>
+  <div class="num reveal"><b data-n="60" data-s="+">0</b><span>tecnologias no dia a dia</span></div>
 </div>
 
 <main>
@@ -381,13 +388,21 @@
     </div>
   </section>
 
+  <section id="trajetoria">
+    <div class="reveal">
+      <span class="kicker mono">// trajetória</span>
+      <h2>De suporte e redes a <span class="grad">sistemas completos.</span></h2>
+    </div>
+    <div class="tline"><div class="tl reveal" style="--c:#00e5ff"><span class="mono">2024 · hoje</span><h4>Nexora Team <em>Autônomo · produtos próprios</em></h4><p>Estoque, Refeitório, Agenda, Studio, Rádio e Licenças</p></div><div class="tl reveal" style="--c:#38bdf8"><span class="mono">hoje</span><h4>GSI Alimentação <em>Desenvolvedor do app e do site</em></h4><p>App da operação (pedidos, rotas, NF-e) e gsialimentacao.com</p></div><div class="tl reveal" style="--c:#f87171"><span class="mono">2025</span><h4>TV Atalaia (Record TV) <em>Dev full stack e infraestrutura</em></h4><p>Refeitório, escalas, app de rádio, memorandos, GLPI, Zabbix e Grafana</p></div><div class="tl reveal" style="--c:#a78bfa"><span class="mono">antes</span><h4>NETIZ <em>Suporte técnico e redes N1/N2</em></h4><p>Redes Huawei, equipes de campo, estoque de equipamentos e SLA</p></div><div class="tl reveal" style="--c:#22ff88"><span class="mono">2025</span><h4>UNIT <em>Bacharel em Sistemas de Informação</em></h4><p>Universidade Tiradentes · Aracaju/SE</p></div></div>
+  </section>
+
   <section id="stack">
     <div class="reveal">
       <span class="kicker mono">// stack</span>
       <h2>Ferramentas que <span class="grad">eu domino.</span></h2>
       <p class="sub">Do banco de dados ao app na loja, passando por servidor, integrações e segurança. O projeto inteiro na mesma mão.</p>
     </div>
-    <div class="sgrid"><div class="sgrp reveal" style="--c:#00e5ff"><h4 class="mono">Back-end</h4><div class="stack"><span>Python</span><span>Flask</span><span>SQLAlchemy</span><span>Alembic / Flask-Migrate</span><span>Flask-Login</span><span>Jinja2</span><span>REST APIs</span><span>Gunicorn</span></div></div><div class="sgrp reveal" style="--c:#a78bfa"><h4 class="mono">Front-end</h4><div class="stack"><span>HTML5</span><span>CSS3</span><span>JavaScript</span><span>Bootstrap</span><span>Chart.js</span><span>FullCalendar</span><span>SweetAlert2</span><span>PWA</span><span>Three.js</span></div></div><div class="sgrp reveal" style="--c:#ff2bd6"><h4 class="mono">Mobile</h4><div class="stack"><span>Flutter</span><span>Dart</span><span>Provider</span><span>Just Audio</span><span>Firebase Analytics</span><span>Remote Config</span><span>Android Studio</span><span>Xcode</span><span>Play Store / App Store</span></div></div><div class="sgrp reveal" style="--c:#22ff88"><h4 class="mono">Banco de dados</h4><div class="stack"><span>MySQL</span><span>MariaDB</span><span>SQLite</span><span>PostgreSQL</span></div></div><div class="sgrp reveal" style="--c:#fb923c"><h4 class="mono">Infra e DevOps</h4><div class="stack"><span>Linux</span><span>VPS</span><span>Docker</span><span>Nginx</span><span>systemd</span><span>Git</span><span>GitHub Actions</span><span>GitHub Pages</span></div></div><div class="sgrp reveal" style="--c:#ffc94d"><h4 class="mono">Integrações</h4><div class="stack"><span>NF-e (XML)</span><span>WhatsApp</span><span>Impressora térmica</span><span>GPS / Traccar</span><span>Google Apps Script</span><span>Sheets · Docs · Drive · Gmail</span><span>GLPI</span><span>APIs externas</span></div></div><div class="sgrp reveal" style="--c:#38bdf8"><h4 class="mono">Relatórios e dados</h4><div class="stack"><span>Excel (openpyxl)</span><span>PDF (xhtml2pdf)</span><span>CSV</span><span>Dashboards</span></div></div><div class="sgrp reveal" style="--c:#f87171"><h4 class="mono">Qualidade e segurança</h4><div class="stack"><span>Pytest</span><span>Perfis de acesso (RBAC)</span><span>CSRF</span><span>Senhas criptografadas</span><span>Assinatura Ed25519</span><span>LGPD</span><span>Acessibilidade</span></div></div></div>
+    <div class="sgrid"><div class="sgrp reveal" style="--c:#00e5ff"><h4 class="mono">Back-end</h4><div class="stack"><span>Python</span><span>Flask</span><span>SQLAlchemy</span><span>Alembic / Flask-Migrate</span><span>Flask-Login</span><span>Flask-Limiter</span><span>Jinja2</span><span>REST APIs</span><span>Gunicorn</span><span>Pillow</span></div></div><div class="sgrp reveal" style="--c:#a78bfa"><h4 class="mono">Front-end</h4><div class="stack"><span>HTML5</span><span>CSS3</span><span>JavaScript</span><span>Bootstrap</span><span>Chart.js</span><span>FullCalendar</span><span>SweetAlert2</span><span>PWA</span><span>Three.js</span></div></div><div class="sgrp reveal" style="--c:#ff2bd6"><h4 class="mono">Mobile</h4><div class="stack"><span>Flutter</span><span>Dart</span><span>Android Studio</span><span>Xcode</span><span>Provider</span><span>Just Audio</span><span>Firebase Analytics</span><span>Remote Config</span><span>Play Store / App Store</span></div></div><div class="sgrp reveal" style="--c:#22ff88"><h4 class="mono">Banco de dados</h4><div class="stack"><span>MySQL</span><span>MariaDB</span><span>SQLite</span><span>PostgreSQL</span></div></div><div class="sgrp reveal" style="--c:#fb923c"><h4 class="mono">Infra e DevOps</h4><div class="stack"><span>Linux</span><span>VPS</span><span>Docker</span><span>Nginx</span><span>systemd</span><span>Git</span><span>GitHub Actions</span><span>GitHub Pages</span></div></div><div class="sgrp reveal" style="--c:#ffc94d"><h4 class="mono">Integrações</h4><div class="stack"><span>Emissão de NF-e (SEFAZ)</span><span>Importação NF-e (XML)</span><span>WhatsApp</span><span>Impressora térmica (ESC/POS)</span><span>Código de barras</span><span>Traccar (GPS)</span><span>OpenStreetMap</span><span>TomTom</span><span>Google Apps Script</span><span>Sheets · Docs · Drive · Gmail</span><span>GLPI</span></div></div><div class="sgrp reveal" style="--c:#38bdf8"><h4 class="mono">Relatórios e dados</h4><div class="stack"><span>Excel (openpyxl)</span><span>PDF (xhtml2pdf)</span><span>CSV</span><span>Dashboards</span></div></div><div class="sgrp reveal" style="--c:#f87171"><h4 class="mono">Qualidade e segurança</h4><div class="stack"><span>Pytest</span><span>Perfis de acesso (RBAC)</span><span>CSRF</span><span>Argon2</span><span>Certificado digital A1</span><span>Assinatura Ed25519</span><span>LGPD</span><span>Acessibilidade</span></div></div><div class="sgrp reveal" style="--c:#2dd4bf"><h4 class="mono">Monitoramento e redes</h4><div class="stack"><span>Zabbix</span><span>Grafana</span><span>Redes Huawei</span><span>Suporte N1 e N2</span></div></div></div>
   </section>
 
   <section id="contato">
