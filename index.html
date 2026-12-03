@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heitor Freitas Melo · Nexora Team</title>
+<meta name="description" content="Produtos Nexora: estoque, refeitório, agenda de gravações, barbearias e estúdios, app de rádio e licenças. Desenvolvedor Full Stack em Aracaju/SE.">
+<meta property="og:title" content="Heitor Freitas Melo · Nexora Team">
+<meta property="og:description" content="Sistemas web e apps sob medida para empresas. Do banco de dados à tela do celular.">
+<meta name="theme-color" content="#05030f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#05030f; --bg2:#0b0720; --cyan:#00e5ff; --violet:#8b5cf6; --pink:#ff2bd6;
+    --text:#e8ecff; --muted:#9aa3c7; --line:rgba(140,160,255,.16); --glass:rgba(16,12,40,.55);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:'Space Grotesk',system-ui,sans-serif;line-height:1.6;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+  #bg{position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse at 70% 20%,#1a0f4a 0%,var(--bg) 60%)}
+  main,header,footer{position:relative;z-index:1}
+  .mono{font-family:'JetBrains Mono',monospace}
+
+  /* nav */
+  nav{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:16px 6vw;backdrop-filter:blur(12px);background:linear-gradient(180deg,rgba(5,3,15,.85),rgba(5,3,15,0));}
+  .logo{font-weight:700;letter-spacing:.18em;font-size:.95rem}
+  .logo span{color:var(--cyan)}
+  nav ul{display:flex;gap:26px;list-style:none;font-size:.9rem;color:var(--muted)}
+  nav ul a:hover{color:var(--cyan)}
+  @media(max-width:720px){nav ul{display:none}}
+
+  /* hero */
+  .hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:120px 6vw 80px;max-width:1200px}
+  .tag{display:inline-flex;align-items:center;gap:8px;font-size:.78rem;color:var(--cyan);border:1px solid rgba(0,229,255,.35);padding:6px 14px;border-radius:999px;width:fit-content;background:rgba(0,229,255,.06)}
+  .dot{width:7px;height:7px;border-radius:50%;background:#22ff88;box-shadow:0 0 10px #22ff88;animation:pulse 1.6s infinite}
+  @keyframes pulse{50%{opacity:.3}}
+  h1{font-size:clamp(2.4rem,6.5vw,5.2rem);line-height:1.02;margin:22px 0 18px;letter-spacing:-.02em}
+  .grad{background:linear-gradient(90deg,var(--cyan),var(--violet) 55%,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{font-size:clamp(1rem,2vw,1.25rem);color:var(--muted);max-width:640px}
+  .typed{color:var(--text);border-right:2px solid var(--cyan);padding-right:4px;white-space:nowrap}
+  .ctas{display:flex;flex-wrap:wrap;gap:14px;margin-top:34px}
+  .btn{display:inline-flex;align-items:center;gap:10px;padding:14px 24px;border-radius:14px;font-weight:600;transition:.25s}
+  .btn.primary{background:linear-gradient(90deg,var(--cyan),var(--violet));color:#05030f;box-shadow:0 10px 40px -10px rgba(0,229,255,.6)}
+  .btn.primary:hover{transform:translateY(-3px);box-shadow:0 16px 50px -10px rgba(0,229,255,.8)}
+  .btn.ghost{border:1px solid var(--line);background:var(--glass)}
+  .btn.ghost:hover{border-color:var(--cyan)}
+  @media(max-width:720px){.hero{justify-content:flex-end;padding-bottom:90px}h1,.lead{text-shadow:0 2px 18px #05030f}}
+  .scroll{position:absolute;bottom:28px;left:6vw;font-size:.75rem;color:var(--muted)}
+
+  /* sections */
+  section{padding:110px 6vw;max-width:1240px;margin:0 auto}
+  .kicker{font-size:.8rem;color:var(--cyan);letter-spacing:.2em;text-transform:uppercase}
+  h2{font-size:clamp(1.9rem,4vw,3rem);line-height:1.1;margin:10px 0 14px}
+  .sub{color:var(--muted);max-width:680px;margin-bottom:46px}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:22px;perspective:1200px}
+  .card{position:relative;padding:28px;border-radius:22px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);transform-style:preserve-3d;transition:transform .15s ease-out,border-color .3s;overflow:hidden}
+  .card::before{content:"";position:absolute;inset:-1px;border-radius:22px;padding:1px;background:linear-gradient(135deg,transparent 40%,var(--c,var(--cyan)));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.0;transition:.3s}
+  .card:hover::before{opacity:1}
+  .card .glow{position:absolute;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,var(--c,var(--cyan)) 0%,transparent 70%);opacity:.0;pointer-events:none;transform:translate(-50%,-50%);transition:opacity .3s}
+  .card:hover .glow{opacity:.18}
+  .icon{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:1.6rem;background:rgba(255,255,255,.05);border:1px solid var(--line);margin-bottom:18px;transform:translateZ(40px)}
+  .card h3{font-size:1.35rem;transform:translateZ(30px)}
+  .card p{color:var(--muted);font-size:.95rem;margin:8px 0 16px;transform:translateZ(20px)}
+  .card ul{list-style:none;font-size:.9rem;display:grid;gap:7px;transform:translateZ(15px)}
+  .card li::before{content:"▹ ";color:var(--c,var(--cyan))}
+  .badge{position:absolute;top:22px;right:22px;font-size:.7rem;padding:4px 10px;border-radius:999px;border:1px solid}
+  .badge.on{color:#22ff88;border-color:rgba(34,255,136,.4);background:rgba(34,255,136,.08)}
+  .badge.dev{color:#ffc94d;border-color:rgba(255,201,77,.4);background:rgba(255,201,77,.08)}
+  .more{display:inline-block;margin-top:18px;font-size:.85rem;color:var(--c,var(--cyan))}
+
+  /* case */
+  .case{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center;padding:40px;border-radius:26px;background:linear-gradient(135deg,rgba(0,229,255,.07),rgba(139,92,246,.07));border:1px solid var(--line)}
+  @media(max-width:860px){.case{grid-template-columns:1fr;padding:26px}}
+  .case h3{font-size:1.7rem;margin-bottom:8px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+  .chip{font-size:.78rem;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+  .term{background:#070514;border:1px solid var(--line);border-radius:16px;padding:20px;font-size:.82rem;color:#b9c2ff;min-height:230px}
+  .term .bar{display:flex;gap:6px;margin-bottom:14px}
+  .term .bar i{width:11px;height:11px;border-radius:50%;background:#ff5f57}
+  .term .bar i:nth-child(2){background:#febc2e}.term .bar i:nth-child(3){background:#28c840}
+  .ok{color:#22ff88}.cy{color:var(--cyan)}.vi{color:#c4a7ff}
+
+  /* stack */
+  .stack{display:flex;flex-wrap:wrap;gap:12px}
+  .stack span{padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--glass);font-size:.9rem;transition:.25s}
+  .stack span:hover{border-color:var(--cyan);transform:translateY(-3px)}
+
+  /* steps */
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;counter-reset:s}
+  .step{padding:24px;border-left:2px solid var(--violet);background:linear-gradient(90deg,rgba(139,92,246,.08),transparent)}
+  .step::before{counter-increment:s;content:"0" counter(s);font-family:'JetBrains Mono',monospace;color:var(--violet);font-size:.85rem}
+  .step h4{margin:6px 0 4px;font-size:1.1rem}
+  .step p{color:var(--muted);font-size:.9rem}
+
+  /* contact */
+  .contact{text-align:center;padding:70px 30px;border-radius:30px;background:radial-gradient(ellipse at top,rgba(0,229,255,.16),transparent 60%),var(--glass);border:1px solid var(--line)}
+  .contact h2{margin-bottom:10px}
+  .contact .ctas{justify-content:center}
+  .social{display:flex;justify-content:center;flex-wrap:wrap;gap:22px;margin-top:30px;color:var(--muted);font-size:.9rem}
+  .social a:hover{color:var(--cyan)}
+  footer{text-align:center;padding:40px 6vw 60px;color:var(--muted);font-size:.82rem}
+
+  .badge.tv{color:#c4a7ff;border-color:rgba(196,167,255,.45);background:rgba(196,167,255,.08)}
+  .grid.two{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+  .pa{display:grid;gap:10px;margin:6px 0 4px;transform:translateZ(15px)}
+  .pa>div{display:grid;grid-template-columns:64px 1fr;gap:10px}
+  .pa dt{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--c);padding-top:3px}
+  .pa dd{color:var(--muted);font-size:.92rem}
+  /* fallback 3D (CSS) */
+  .css3d{position:fixed;z-index:0;top:50%;right:12vw;width:180px;height:180px;margin-top:-90px;perspective:900px;pointer-events:none}
+  .css3d .cube{width:100%;height:100%;position:relative;transform-style:preserve-3d;animation:spin 14s linear infinite}
+  .css3d .cube div{position:absolute;inset:0;border:1.5px solid rgba(0,229,255,.7);background:rgba(139,92,246,.12);box-shadow:0 0 40px rgba(0,229,255,.25) inset}
+  .css3d .f1{transform:translateZ(90px)}.css3d .f2{transform:rotateY(180deg) translateZ(90px)}
+  .css3d .f3{transform:rotateY(90deg) translateZ(90px)}.css3d .f4{transform:rotateY(-90deg) translateZ(90px)}
+  .css3d .f5{transform:rotateX(90deg) translateZ(90px)}.css3d .f6{transform:rotateX(-90deg) translateZ(90px)}
+  @keyframes spin{from{transform:rotateX(-20deg) rotateY(0)}to{transform:rotateX(-20deg) rotateY(360deg)}}
+  body.gl .css3d{display:none}
+  @media(max-width:720px){.css3d{top:150px;right:50%;margin-right:-60px;width:120px;height:120px}.css3d .f1{transform:translateZ(60px)}.css3d .f2{transform:rotateY(180deg) translateZ(60px)}.css3d .f3{transform:rotateY(90deg) translateZ(60px)}.css3d .f4{transform:rotateY(-90deg) translateZ(60px)}.css3d .f5{transform:rotateX(90deg) translateZ(60px)}.css3d .f6{transform:rotateX(-90deg) translateZ(60px)}}
+  /* marquee */
+  .marquee{overflow:hidden;border-block:1px solid var(--line);background:rgba(10,7,32,.6);backdrop-filter:blur(8px);position:relative;z-index:1}
+  .marquee .track{display:flex;gap:46px;width:max-content;padding:16px 0;animation:mq 32s linear infinite;font-size:1.05rem;color:var(--muted)}
+  .marquee b{color:var(--text)}.marquee i{font-style:normal;color:var(--cyan)}
+  @keyframes mq{to{transform:translateX(-50%)}}
+  @media (prefers-reduced-motion:reduce){.marquee .track,.css3d .cube{animation:none}}
+  .reveal{opacity:0;transform:translateY(40px);transition:opacity .9s ease,transform .9s ease}
+  .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}.dot{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div class="css3d" aria-hidden="true"><div class="cube"><div class="f1"></div><div class="f2"></div><div class="f3"></div><div class="f4"></div><div class="f5"></div><div class="f6"></div></div></div>
+
+<nav>
+  <a href="#" class="logo">NEXORA<span>.</span>TEAM</a>
+  <ul>
+    <li><a href="#produtos">Produtos</a></li>
+    <li><a href="#cases">Cases</a></li>
+    <li><a href="#stack">Stack</a></li>
+    <li><a href="#contato">Contato</a></li>
+  </ul>
+</nav>
+
+<header class="hero">
+  <span class="tag mono"><i class="dot"></i> Disponível para novos projetos · Aracaju/SE</span>
+  <h1>Sistemas que tiram<br>a sua empresa <span class="grad">do papel.</span></h1>
+  <p class="lead">Sou <b>Heitor Freitas Melo</b>, desenvolvedor Full Stack e criador da <b>Nexora Team</b>. Eu crio <span class="typed mono" id="typed">sistemas web</span></p>
+  <div class="ctas">
+    <a class="btn primary" href="https://wa.me/5579998500905?text=Ol%C3%A1%20Heitor!%20Vi%20seu%20portf%C3%B3lio%20e%20quero%20saber%20mais%20sobre%20os%20sistemas%20Nexora." target="_blank" rel="noopener">💬 Falar no WhatsApp</a>
+    <a class="btn ghost" href="#produtos">Ver produtos →</a>
+  </div>
+  <span class="scroll mono">↓ role para explorar</span>
+</header>
+
+<div class="marquee mono" aria-hidden="true"><div class="track"><span>📦 <b>Nexora Estoque</b> <i>◆</i> 🍽️ <b>Nexora Refeitório</b> <i>◆</i> 🎬 <b>Nexora Agenda</b> <i>◆</i> ✂️ <b>Nexora Studio</b> <i>◆</i> 📻 <b>Nexora Rádio</b> <i>◆</i> 🔐 <b>Nexora Licenças</b> <i>◆</i> 🏗️ <b>GSI Refeições</b> <i>◆</i> 📝 <b>Memorandos</b> <i>◆</i> ✉️ <b>GLPI</b> <i>◆</i></span><span>📦 <b>Nexora Estoque</b> <i>◆</i> 🍽️ <b>Nexora Refeitório</b> <i>◆</i> 🎬 <b>Nexora Agenda</b> <i>◆</i> ✂️ <b>Nexora Studio</b> <i>◆</i> 📻 <b>Nexora Rádio</b> <i>◆</i> 🔐 <b>Nexora Licenças</b> <i>◆</i> 🏗️ <b>GSI Refeições</b> <i>◆</i> 📝 <b>Memorandos</b> <i>◆</i> ✉️ <b>GLPI</b> <i>◆</i></span></div></div>
+
+<main>
+  <section id="produtos">
+    <div class="reveal">
+      <span class="kicker mono">// produtos nexora</span>
+      <h2>Sistemas prontos para a <span class="grad">sua operação.</span></h2>
+      <p class="sub">Cada produto nasceu de um problema real de empresa e foi construído do zero: banco de dados, regras de negócio, telas e servidor. Implantação com a cara da sua empresa e suporte direto comigo.</p>
+    </div>
+    <div class="grid">
+      <article class="card reveal" style="--c:#00e5ff">
+        <i class="glow"></i><span class="badge on mono">disponível</span>
+        <div class="icon">📦</div>
+        <h3>Nexora Estoque</h3>
+        <p>Estoque e almoxarifado: saiba o que tem antes de faltar.</p>
+        <ul><li>Lotes, validade, números de série e kits</li><li>Entrada pela NF-e (XML) e curva ABC</li><li>Sugestão de compra por fornecedor</li><li>Etiquetas com código de barras e inventário</li></ul>
+        <a class="more mono" href="https://github.com/heitorfmelo/sistema-estoque" target="_blank" rel="noopener">ver vitrine →</a>
+      </article>
+      <article class="card reveal" style="--c:#22ff88">
+        <i class="glow"></i><span class="badge on mono">disponível</span>
+        <div class="icon">🍽️</div>
+        <h3>Nexora Refeitório</h3>
+        <p>Refeitório corporativo: cada refeição cobrada do setor certo.</p>
+        <ul><li>Terminal por matrícula ou crachá</li><li>Ticket na impressora térmica</li><li>Bloqueia fora do horário ou refeição repetida</li><li>Fechamento por setor e centro de custo</li></ul>
+        <a class="more mono" href="https://github.com/heitorfmelo/sistema-cantina" target="_blank" rel="noopener">ver vitrine →</a>
+      </article>
+      <article class="card reveal" style="--c:#a78bfa">
+        <i class="glow"></i><span class="badge tv mono">usado em emissora de TV</span>
+        <div class="icon">🎬</div>
+        <h3>Nexora Agenda</h3>
+        <p>Gravações e escalas de equipe para emissoras e produtoras.</p>
+        <ul><li>Gravações em estúdio e externas</li><li>Equipe técnica pelo tipo de gravação</li><li>Escalas por departamento e programa</li><li>Funcionários, programas e clientes externos</li></ul>
+        <a class="more mono" href="https://github.com/heitorfmelo/nexora-agenda" target="_blank" rel="noopener">ver vitrine →</a>
+      </article>
+      <article class="card reveal" style="--c:#ff2bd6">
+        <i class="glow"></i><span class="badge on mono">disponível</span>
+        <div class="icon">✂️</div>
+        <h3>Nexora Studio</h3>
+        <p>Agenda e gestão para barbearias e estúdios de tatuagem.</p>
+        <ul><li>Site de agendamento sem criar conta</li><li>Nunca dois clientes no mesmo horário</li><li>Equipe, estoque e financeiro</li><li>Assinatura mensal, instala no celular</li></ul>
+        <a class="more mono" href="https://github.com/heitorfmelo/nexora-studio" target="_blank" rel="noopener">ver vitrine →</a>
+      </article>
+      <article class="card reveal" style="--c:#fb923c">
+        <i class="glow"></i><span class="badge on mono">disponível</span>
+        <div class="icon">📻</div>
+        <h3>Nexora Rádio</h3>
+        <p>O app próprio da sua emissora, com a sua marca.</p>
+        <ul><li>Toca com a tela bloqueada</li><li>Todas as rádios do grupo num app só</li><li>Mostra a música tocando e a capa</li><li>Reconecta sozinho quando o sinal cai</li></ul>
+        <a class="more mono" href="https://github.com/heitorfmelo/aplicativo-radio" target="_blank" rel="noopener">ver vitrine →</a>
+      </article>
+      <article class="card reveal" style="--c:#ffc94d">
+        <i class="glow"></i><span class="badge dev mono">interno</span>
+        <div class="icon">🔐</div>
+        <h3>Nexora Licenças</h3>
+        <p>A central que controla cada cliente dos sistemas Nexora.</p>
+        <ul><li>Uma licença por cliente e produto</li><li>Suspende e libera com um clique</li><li>Chaves com assinatura digital</li><li>Funciona mesmo se a internet cair</li></ul>
+        <a class="more mono" href="https://github.com/heitorfmelo/nexora-licencas" target="_blank" rel="noopener">ver vitrine →</a>
+      </article>
+    </div>
+  </section>
+
+  <section id="cases">
+    <div class="reveal">
+      <span class="kicker mono">// cases de sucesso</span>
+      <h2>GSI Alimentação: <span class="grad">a operação inteira num app.</span></h2>
+      <p class="sub">Empresa de refeições para obras e empresas em Aracaju. Eu desenvolvo e mantenho o sistema que organiza pedidos, produção, entregas e faturamento, além do site institucional.</p>
+    </div>
+    <div class="case reveal">
+      <div>
+        <h3>GSI Refeições · app + site</h3>
+        <p style="color:var(--muted)">Do pedido da obra até o fechamento do mês, tudo em um só lugar, rodando em servidor próprio.</p>
+        <div class="chips">
+          <span class="chip">Pedidos de clientes e encarregados</span>
+          <span class="chip">Pedido por link no WhatsApp</span>
+          <span class="chip">Entregas com foto e assinatura</span>
+          <span class="chip">Rotas com GPS e previsão de chegada</span>
+          <span class="chip">Checklists e medições</span>
+          <span class="chip">Fechamentos por período</span>
+        </div>
+        <div class="ctas" style="margin-top:10px">
+          <a class="btn ghost" href="https://gsialimentacao.com" target="_blank" rel="noopener">🌐 Ver site da GSI</a>
+          <a class="btn ghost" href="https://github.com/heitorfmelo/gsi-refeicoes" target="_blank" rel="noopener">📄 Ver o case</a>
+        </div>
+      </div>
+      <div class="term mono" aria-hidden="true">
+        <div class="bar"><i></i><i></i><i></i></div>
+        <div id="termtxt"></div>
+      </div>
+    </div>
+
+    <div class="grid two" style="margin-top:28px">
+      <article class="card reveal" style="--c:#4ade80">
+        <i class="glow"></i><span class="badge on mono">case de sucesso</span>
+        <div class="icon">📝</div>
+        <h3>Fluxo de Memorandos</h3>
+        <p>Google Workspace · emissora de TV</p>
+        <dl class="pa"><div><dt>Antes</dt><dd>Memorando passava entre três setores por e-mail solto, sem número e sem etapa.</dd></div><div><dt>Depois</dt><dd>Gerado numerado com um clique, aprovado por etapas com aviso por e-mail e PDF arquivado no Drive.</dd></div></dl>
+        <a class="more mono" href="https://github.com/heitorfmelo/memorandos-workspace" target="_blank" rel="noopener">ver case →</a>
+      </article>
+      <article class="card reveal" style="--c:#f472b6">
+        <i class="glow"></i><span class="badge on mono">case de sucesso</span>
+        <div class="icon">✉️</div>
+        <h3>Telas e e-mails do GLPI</h3>
+        <p>Central de chamados · emissora de TV</p>
+        <dl class="pa"><div><dt>Antes</dt><dd>Avisos em texto cru, confusos, e cada técnico explicando de um jeito.</dd></div><div><dt>Depois</dt><dd>Sete e-mails com a marca da empresa, um botão para a próxima ação, certos no Outlook, Gmail e celular.</dd></div></dl>
+        <a class="more mono" href="https://github.com/heitorfmelo/glpi-notificacoes" target="_blank" rel="noopener">ver case →</a>
+      </article>
+    </div>
+  </section>
+
+  <section id="processo">
+    <div class="reveal">
+      <span class="kicker mono">// como funciona</span>
+      <h2>Do problema ao sistema <span class="grad">no ar.</span></h2>
+    </div>
+    <div class="steps reveal" style="margin-top:36px">
+      <div class="step"><h4>Conversa</h4><p>Você me conta como a operação funciona hoje e onde está a dor.</p></div>
+      <div class="step"><h4>Proposta</h4><p>Produto Nexora adaptado ou sistema sob medida, com escopo claro.</p></div>
+      <div class="step"><h4>Construção</h4><p>Entregas em etapas para você testar e ajustar no caminho.</p></div>
+      <div class="step"><h4>No ar</h4><p>Implantação, treinamento da equipe e suporte direto comigo.</p></div>
+    </div>
+  </section>
+
+  <section id="stack">
+    <div class="reveal">
+      <span class="kicker mono">// stack</span>
+      <h2>Ferramentas que <span class="grad">eu domino.</span></h2>
+      <p class="sub">Back-end, front-end, mobile, banco de dados e servidor. O projeto inteiro na mesma mão.</p>
+    </div>
+    <div class="stack reveal mono">
+      <span>Python</span><span>Flask</span><span>SQLAlchemy</span><span>MySQL</span><span>SQLite</span><span>JavaScript</span><span>HTML/CSS</span><span>Bootstrap</span><span>Chart.js</span><span>Flutter</span><span>Dart</span><span>Firebase</span><span>Docker</span><span>Linux / VPS</span><span>Gunicorn</span><span>Nginx</span><span>Google Apps Script</span><span>REST APIs</span>
+    </div>
+  </section>
+
+  <section id="contato">
+    <div class="contact reveal">
+      <span class="kicker mono">// vamos conversar</span>
+      <h2>Tem um processo que <span class="grad">ainda é no papel?</span></h2>
+      <p class="sub" style="margin:0 auto 10px">Me chama e me conta. Sem compromisso.</p>
+      <div class="ctas">
+        <a class="btn primary" href="https://wa.me/5579998500905?text=Ol%C3%A1%20Heitor!%20Vi%20seu%20portf%C3%B3lio%20e%20quero%20conversar%20sobre%20um%20sistema." target="_blank" rel="noopener">💬 (79) 99850-0905</a>
+        <a class="btn ghost" href="mailto:heitormello260@gmail.com">✉️ heitormello260@gmail.com</a>
+      </div>
+      <div class="social mono">
+        <a href="https://www.linkedin.com/in/heitor-freitas-melo-648511229" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/heitorfmelo" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.instagram.com/_heitor77/" target="_blank" rel="noopener">Instagram</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="mono">© <span id="yr"></span> Nexora Team · Heitor Freitas Melo · Aracaju/SE</footer>
+
+<script type="module">
+  document.getElementById('yr').textContent = new Date().getFullYear();
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // typing effect
+  const words = ['sistemas web','apps para celular','automações','painéis de gestão','sites que vendem'];
+  const el = document.getElementById('typed');
+  let wi = 0, ci = words[0].length, del = true;
+  function type(){
+    const w = words[wi];
+    el.textContent = w.slice(0, ci);
+    if (del) { ci--; if (ci < 0) { del = false; wi = (wi + 1) % words.length; ci = 0; } }
+    else { ci++; if (ci > words[wi].length) { del = true; setTimeout(type, 1600); return; } }
+    setTimeout(type, del ? 40 : 75);
+  }
+  if (!reduce) setTimeout(type, 1800);
+
+  // terminal
+  const lines = [
+    '<span class="cy">$</span> gsi status',
+    '<span class="ok">●</span> app ........ <span class="ok">online</span>',
+    '<span class="ok">●</span> site ....... <span class="ok">online</span>',
+    '<span class="vi">›</span> pedidos do dia sincronizados',
+    '<span class="vi">›</span> cozinha recebendo em tempo real',
+    '<span class="vi">›</span> fechamento do período gerado',
+    '<span class="cy">$</span> <span id="cur">▌</span>'
+  ];
+  const tt = document.getElementById('termtxt');
+  let li = 0;
+  const io2 = new IntersectionObserver(es => { if (es[0].isIntersecting && li === 0) next(); });
+  io2.observe(tt);
+  function next(){ if (li < lines.length) { tt.innerHTML += lines[li++] + '<br>'; setTimeout(next, 520); } }
+
+  // reveal
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
+  document.querySelectorAll('.reveal').forEach(n => io.observe(n));
+
+  // 3D tilt cards
+  if (matchMedia('(hover: hover)').matches && !reduce) {
+    document.querySelectorAll('.card').forEach(c => {
+      const g = c.querySelector('.glow');
+      c.addEventListener('pointermove', e => {
+        const r = c.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+        c.style.transform = `rotateY(${(x / r.width - .5) * 14}deg) rotateX(${(.5 - y / r.height) * 14}deg) translateZ(8px)`;
+        if (g) { g.style.left = x + 'px'; g.style.top = y + 'px'; }
+      });
+      c.addEventListener('pointerleave', () => c.style.transform = '');
+    });
+  }
+
+  // three.js scene
+  try {
+    const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+    const canvas = document.getElementById('bg');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x05030f, 0.045);
+    const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 200);
+    camera.position.set(0, 0, 14);
+
+    const world = new THREE.Group();
+    scene.add(world);
+
+    // core
+    const core = new THREE.Group();
+    const ico = new THREE.Mesh(new THREE.IcosahedronGeometry(2.4, 1), new THREE.MeshBasicMaterial({ color: 0x00e5ff, wireframe: true, transparent: true, opacity: .55 }));
+    const inner = new THREE.Mesh(new THREE.IcosahedronGeometry(1.5, 0), new THREE.MeshStandardMaterial({ color: 0x2a1170, emissive: 0x8b5cf6, emissiveIntensity: .7, metalness: .6, roughness: .25, flatShading: true }));
+    const shell = new THREE.Mesh(new THREE.IcosahedronGeometry(3.3, 2), new THREE.MeshBasicMaterial({ color: 0xff2bd6, wireframe: true, transparent: true, opacity: .08 }));
+    core.add(ico, inner, shell);
+    world.add(core);
+
+    // orbits with product nodes
+    const colors = [0x00e5ff, 0x22ff88, 0xa78bfa, 0xff2bd6, 0xfb923c, 0xffc94d];
+    const orbits = [];
+    colors.forEach((col, i) => {
+      const r = 4.4 + i * 0.62;
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.012, 8, 160), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .22 }));
+      const pivot = new THREE.Group();
+      pivot.rotation.x = Math.PI / 2 + (i - 2.5) * 0.26;
+      pivot.rotation.y = (i - 2.5) * 0.32;
+      pivot.add(ring);
+      const node = new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: .9, flatShading: true }));
+      const halo = new THREE.Mesh(new THREE.SphereGeometry(0.55, 16, 16), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .12 }));
+      const holder = new THREE.Group(); holder.add(node, halo); node.position.x = r; halo.position.x = r;
+      pivot.add(holder);
+      world.add(pivot);
+      orbits.push({ holder, node, speed: 0.12 + i * 0.035, off: i * 1.3 });
+    });
+
+    // particles
+    const N = innerWidth < 700 ? 900 : 2000;
+    const pos = new Float32Array(N * 3);
+    for (let i = 0; i < N; i++) {
+      const rr = 12 + Math.random() * 45, t = Math.random() * Math.PI * 2, p = Math.acos(2 * Math.random() - 1);
+      pos[i*3] = rr * Math.sin(p) * Math.cos(t); pos[i*3+1] = rr * Math.sin(p) * Math.sin(t); pos[i*3+2] = rr * Math.cos(p);
+    }
+    const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const stars = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0x9fb4ff, size: 0.07, transparent: true, opacity: .8 }));
+    scene.add(stars);
+
+    // grid floor
+    const grid = new THREE.GridHelper(120, 60, 0x8b5cf6, 0x1b1446);
+    grid.position.y = -7; grid.material.transparent = true; grid.material.opacity = .35;
+    scene.add(grid);
+
+    scene.add(new THREE.AmbientLight(0x6070ff, .6));
+    const l1 = new THREE.PointLight(0x00e5ff, 40, 40); l1.position.set(6, 5, 8); scene.add(l1);
+    const l2 = new THREE.PointLight(0xff2bd6, 30, 40); l2.position.set(-7, -4, 6); scene.add(l2);
+
+    let mx = 0, my = 0, sy = 0;
+    addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; });
+    addEventListener('scroll', () => { sy = scrollY / Math.max(1, document.body.scrollHeight - innerHeight); }, { passive: true });
+
+    function resize(){
+      const w = innerWidth, h = innerHeight;
+      renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+      world.position.x = w > 900 ? 7 : 0; world.position.y = w > 900 ? 0.3 : 4.6;
+      world.scale.setScalar(w > 900 ? 1 : 0.5);
+    }
+    addEventListener('resize', resize); resize();
+
+    const clock = new THREE.Clock();
+    function loop(){
+      const t = clock.getElapsedTime();
+      const k = reduce ? 0.15 : 1;
+      core.rotation.y = t * 0.25 * k; core.rotation.x = Math.sin(t * 0.3) * 0.3 * k;
+      shell.rotation.y = -t * 0.1 * k;
+      inner.scale.setScalar(1 + Math.sin(t * 2) * 0.04 * k);
+      orbits.forEach(o => { o.holder.rotation.z = t * o.speed * k + o.off; o.node.rotation.y = t * 2; });
+      stars.rotation.y = t * 0.01; stars.rotation.x = sy * 0.6;
+      grid.position.z = (t * 1.5 * k) % 2;
+      camera.position.x += (mx * 2.2 - camera.position.x) * 0.04;
+      camera.position.y += (-my * 1.6 - sy * 6 - camera.position.y) * 0.04;
+      camera.position.z = 14 + sy * 8;
+      camera.lookAt(world.position.x * 0.4, -sy * 4, 0);
+      renderer.render(scene, camera);
+      requestAnimationFrame(loop);
+    }
+    document.body.classList.add('gl');
+    loop();
+  } catch (err) {
+    console.warn('3D indisponível, usando fundo estático.', err);
+  }
+</script>
+</body>
+</html>
