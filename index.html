@@ -51,16 +51,16 @@
   .scroll{position:absolute;bottom:28px;left:6vw;font-size:.75rem;color:var(--muted)}
 
   /* sections */
-  section{padding:110px 6vw;max-width:1240px;margin:0 auto}
+  section{content-visibility:auto;contain-intrinsic-size:auto 900px;padding:110px 6vw;max-width:1240px;margin:0 auto}
   .kicker{font-size:.8rem;color:var(--cyan);letter-spacing:.2em;text-transform:uppercase}
   h2{font-size:clamp(1.9rem,4vw,3rem);line-height:1.1;margin:10px 0 14px}
   .sub{color:var(--muted);max-width:680px;margin-bottom:46px}
 
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:22px;perspective:1200px}
-  .card{position:relative;padding:28px;border-radius:22px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);transform-style:preserve-3d;transition:transform .15s ease-out,border-color .3s;overflow:hidden}
-  .card::before{content:"";position:absolute;inset:-1px;border-radius:22px;padding:1px;background:linear-gradient(135deg,transparent 40%,var(--c,var(--cyan)));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.0;transition:.3s}
+  .card{position:relative;padding:28px;border-radius:22px;background:rgba(14,10,36,.86);border:1px solid var(--line);transform-style:preserve-3d;transition:transform .15s ease-out,border-color .3s;overflow:hidden}
+  .card::before{pointer-events:none;content:"";position:absolute;inset:-1px;border-radius:22px;padding:1px;background:linear-gradient(135deg,transparent 40%,var(--c,var(--cyan)));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.0;transition:.3s}
   .card:hover::before{opacity:1}
-  .card .glow{position:absolute;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,var(--c,var(--cyan)) 0%,transparent 70%);opacity:.0;pointer-events:none;transform:translate(-50%,-50%);transition:opacity .3s}
+  .card .glow{pointer-events:none;position:absolute;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,var(--c,var(--cyan)) 0%,transparent 70%);opacity:.0;pointer-events:none;transform:translate(-50%,-50%);transition:opacity .3s}
   .card:hover .glow{opacity:.18}
   .icon{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:1.6rem;background:rgba(255,255,255,.05);border:1px solid var(--line);margin-bottom:18px;transform:translateZ(40px)}
   .card h3{font-size:1.35rem;transform:translateZ(30px)}
@@ -70,7 +70,7 @@
   .badge{position:absolute;top:22px;right:22px;font-size:.7rem;padding:4px 10px;border-radius:999px;border:1px solid}
   .badge.on{color:#22ff88;border-color:rgba(34,255,136,.4);background:rgba(34,255,136,.08)}
   .badge.dev{color:#ffc94d;border-color:rgba(255,201,77,.4);background:rgba(255,201,77,.08)}
-  .more{display:inline-block;margin-top:18px;font-size:.85rem;color:var(--c,var(--cyan))}
+  .more{position:relative;z-index:3;display:inline-block;margin-top:18px;font-size:.85rem;color:var(--c,var(--cyan))}
 
   /* case */
   .case{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center;padding:40px;border-radius:26px;background:linear-gradient(135deg,rgba(0,229,255,.07),rgba(139,92,246,.07));border:1px solid var(--line)}
@@ -126,16 +126,16 @@
   body.gl .css3d{display:none}
   @media(max-width:720px){.css3d{top:150px;right:50%;margin-right:-60px;width:120px;height:120px}.css3d .f1{transform:translateZ(60px)}.css3d .f2{transform:rotateY(180deg) translateZ(60px)}.css3d .f3{transform:rotateY(90deg) translateZ(60px)}.css3d .f4{transform:rotateY(-90deg) translateZ(60px)}.css3d .f5{transform:rotateX(90deg) translateZ(60px)}.css3d .f6{transform:rotateX(-90deg) translateZ(60px)}}
   /* marquee */
-  .marquee{overflow:hidden;border-block:1px solid var(--line);background:rgba(10,7,32,.6);backdrop-filter:blur(8px);position:relative;z-index:1}
+  .marquee{overflow:hidden;border-block:1px solid var(--line);background:rgba(10,7,32,.88);position:relative;z-index:1}
   .marquee .track{display:flex;gap:46px;width:max-content;padding:16px 0;animation:mq 32s linear infinite;font-size:1.05rem;color:var(--muted)}
   .marquee b{color:var(--text)}.marquee i{font-style:normal;color:var(--cyan)}
   @keyframes mq{to{transform:translateX(-50%)}}
   @media (prefers-reduced-motion:reduce){.marquee .track,.css3d .cube{animation:none}}
   #labels{position:fixed;inset:0;z-index:2;pointer-events:none}
-  .olab{position:absolute;left:0;top:0;margin:-34px 0 0 14px;font-size:.72rem;padding:4px 10px;border-radius:999px;border:1px solid var(--c);color:var(--c);background:rgba(5,3,15,.75);backdrop-filter:blur(6px);pointer-events:auto;transition:opacity .4s;white-space:nowrap;box-shadow:0 0 18px -4px var(--c)}
+  .olab{position:absolute;left:0;top:0;margin:-34px 0 0 14px;font-size:.72rem;padding:4px 10px;border-radius:999px;border:1px solid var(--c);color:var(--c);background:rgba(5,3,15,.75);pointer-events:none;transition:opacity .4s;white-space:nowrap;box-shadow:0 0 18px -4px var(--c)}
   @media(max-width:720px){.olab{display:none}}
   #prog{position:fixed;top:0;left:0;height:3px;width:0;z-index:20;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--pink));box-shadow:0 0 12px var(--cyan)}
-  #cur{position:fixed;width:420px;height:420px;border-radius:50%;pointer-events:none;z-index:0;background:radial-gradient(circle,rgba(0,229,255,.10),transparent 65%);transform:translate(-50%,-50%);left:-500px;top:-500px}
+  #cur{position:fixed;width:420px;height:420px;border-radius:50%;pointer-events:none;z-index:0;background:radial-gradient(circle,rgba(0,229,255,.10),transparent 65%);left:0;top:0;transform:translate(-600px,-600px);will-change:transform}
   .nums{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;max-width:1240px;margin:0 auto;padding:60px 6vw 0}
   .num{padding:22px;border-radius:18px;border:1px solid var(--line);background:var(--glass);text-align:left}
   .num b{display:block;font-size:2.6rem;line-height:1;background:linear-gradient(90deg,var(--cyan),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -387,7 +387,7 @@
       <h2>Ferramentas que <span class="grad">eu domino.</span></h2>
       <p class="sub">Do banco de dados ao app na loja, passando por servidor, integrações e segurança. O projeto inteiro na mesma mão.</p>
     </div>
-    <div class="sgrid"><div class="sgrp reveal" style="--c:#00e5ff"><h4 class="mono">Back-end</h4><div class="stack"><span>Python</span><span>Flask</span><span>SQLAlchemy</span><span>Alembic / Flask-Migrate</span><span>Flask-Login</span><span>Jinja2</span><span>REST APIs</span><span>Gunicorn</span></div></div><div class="sgrp reveal" style="--c:#a78bfa"><h4 class="mono">Front-end</h4><div class="stack"><span>HTML5</span><span>CSS3</span><span>JavaScript</span><span>Bootstrap</span><span>Chart.js</span><span>FullCalendar</span><span>SweetAlert2</span><span>PWA</span><span>Three.js</span></div></div><div class="sgrp reveal" style="--c:#ff2bd6"><h4 class="mono">Mobile</h4><div class="stack"><span>Flutter</span><span>Dart</span><span>Provider</span><span>Just Audio</span><span>Firebase Analytics</span><span>Remote Config</span><span>Play Store / App Store</span></div></div><div class="sgrp reveal" style="--c:#22ff88"><h4 class="mono">Banco de dados</h4><div class="stack"><span>MySQL</span><span>MariaDB</span><span>SQLite</span><span>PostgreSQL</span></div></div><div class="sgrp reveal" style="--c:#fb923c"><h4 class="mono">Infra e DevOps</h4><div class="stack"><span>Linux</span><span>VPS</span><span>Docker</span><span>Nginx</span><span>systemd</span><span>Git</span><span>GitHub Actions</span><span>GitHub Pages</span></div></div><div class="sgrp reveal" style="--c:#ffc94d"><h4 class="mono">Integrações</h4><div class="stack"><span>NF-e (XML)</span><span>WhatsApp</span><span>Impressora térmica</span><span>GPS / Traccar</span><span>Google Apps Script</span><span>Sheets · Docs · Drive · Gmail</span><span>GLPI</span><span>APIs externas</span></div></div><div class="sgrp reveal" style="--c:#38bdf8"><h4 class="mono">Relatórios e dados</h4><div class="stack"><span>Excel (openpyxl)</span><span>PDF (xhtml2pdf)</span><span>CSV</span><span>Dashboards</span></div></div><div class="sgrp reveal" style="--c:#f87171"><h4 class="mono">Qualidade e segurança</h4><div class="stack"><span>Pytest</span><span>Perfis de acesso (RBAC)</span><span>CSRF</span><span>Senhas criptografadas</span><span>Assinatura Ed25519</span><span>LGPD</span><span>Acessibilidade</span></div></div></div>
+    <div class="sgrid"><div class="sgrp reveal" style="--c:#00e5ff"><h4 class="mono">Back-end</h4><div class="stack"><span>Python</span><span>Flask</span><span>SQLAlchemy</span><span>Alembic / Flask-Migrate</span><span>Flask-Login</span><span>Jinja2</span><span>REST APIs</span><span>Gunicorn</span></div></div><div class="sgrp reveal" style="--c:#a78bfa"><h4 class="mono">Front-end</h4><div class="stack"><span>HTML5</span><span>CSS3</span><span>JavaScript</span><span>Bootstrap</span><span>Chart.js</span><span>FullCalendar</span><span>SweetAlert2</span><span>PWA</span><span>Three.js</span></div></div><div class="sgrp reveal" style="--c:#ff2bd6"><h4 class="mono">Mobile</h4><div class="stack"><span>Flutter</span><span>Dart</span><span>Provider</span><span>Just Audio</span><span>Firebase Analytics</span><span>Remote Config</span><span>Android Studio</span><span>Xcode</span><span>Play Store / App Store</span></div></div><div class="sgrp reveal" style="--c:#22ff88"><h4 class="mono">Banco de dados</h4><div class="stack"><span>MySQL</span><span>MariaDB</span><span>SQLite</span><span>PostgreSQL</span></div></div><div class="sgrp reveal" style="--c:#fb923c"><h4 class="mono">Infra e DevOps</h4><div class="stack"><span>Linux</span><span>VPS</span><span>Docker</span><span>Nginx</span><span>systemd</span><span>Git</span><span>GitHub Actions</span><span>GitHub Pages</span></div></div><div class="sgrp reveal" style="--c:#ffc94d"><h4 class="mono">Integrações</h4><div class="stack"><span>NF-e (XML)</span><span>WhatsApp</span><span>Impressora térmica</span><span>GPS / Traccar</span><span>Google Apps Script</span><span>Sheets · Docs · Drive · Gmail</span><span>GLPI</span><span>APIs externas</span></div></div><div class="sgrp reveal" style="--c:#38bdf8"><h4 class="mono">Relatórios e dados</h4><div class="stack"><span>Excel (openpyxl)</span><span>PDF (xhtml2pdf)</span><span>CSV</span><span>Dashboards</span></div></div><div class="sgrp reveal" style="--c:#f87171"><h4 class="mono">Qualidade e segurança</h4><div class="stack"><span>Pytest</span><span>Perfis de acesso (RBAC)</span><span>CSRF</span><span>Senhas criptografadas</span><span>Assinatura Ed25519</span><span>LGPD</span><span>Acessibilidade</span></div></div></div>
   </section>
 
   <section id="contato">
@@ -447,7 +447,7 @@
   // barra de progresso e brilho do cursor
   const prog = document.getElementById('prog'), cur = document.getElementById('cur');
   addEventListener('scroll', () => { prog.style.width = (scrollY / Math.max(1, document.body.scrollHeight - innerHeight) * 100) + '%'; }, { passive: true });
-  if (matchMedia('(hover: hover)').matches) addEventListener('pointermove', e => { cur.style.left = e.clientX + 'px'; cur.style.top = e.clientY + 'px'; });
+  if (matchMedia('(hover: hover)').matches) { let cx = 0, cy = 0, pend = false; addEventListener('pointermove', e => { cx = e.clientX; cy = e.clientY; if (!pend) { pend = true; requestAnimationFrame(() => { cur.style.transform = `translate(${cx - 210}px, ${cy - 210}px)`; pend = false; }); } }, { passive: true }); }
 
   // contadores
   const cio = new IntersectionObserver(es => es.forEach(e => {
@@ -486,7 +486,7 @@
     const THREE = await import('three');
     const canvas = document.getElementById('bg');
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 700 ? 1.25 : 1.5));
     const scene = new THREE.Scene();
     scene.fog = new THREE.FogExp2(0x05030f, 0.045);
     const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 200);
@@ -499,7 +499,7 @@
     const core = new THREE.Group();
     const ico = new THREE.Mesh(new THREE.IcosahedronGeometry(2.4, 1), new THREE.MeshBasicMaterial({ color: 0x00e5ff, wireframe: true, transparent: true, opacity: .55 }));
     const inner = new THREE.Mesh(new THREE.IcosahedronGeometry(1.5, 0), new THREE.MeshStandardMaterial({ color: 0x2a1170, emissive: 0x8b5cf6, emissiveIntensity: .7, metalness: .6, roughness: .25, flatShading: true }));
-    const shell = new THREE.Mesh(new THREE.IcosahedronGeometry(3.3, 2), new THREE.MeshBasicMaterial({ color: 0xff2bd6, wireframe: true, transparent: true, opacity: .08 }));
+    const shell = new THREE.Mesh(new THREE.IcosahedronGeometry(3.3, 1), new THREE.MeshBasicMaterial({ color: 0xff2bd6, wireframe: true, transparent: true, opacity: .08 }));
     core.add(ico, inner, shell);
     world.add(core);
 
@@ -510,7 +510,7 @@
     const orbits = [];
     colors.forEach((col, i) => {
       const r = 4.4 + i * 0.62;
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.012, 8, 160), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .22 }));
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.012, 4, 120), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .22 }));
       const pivot = new THREE.Group();
       pivot.rotation.x = Math.PI / 2 + (i - 2.5) * 0.26;
       pivot.rotation.y = (i - 2.5) * 0.32;
@@ -525,7 +525,7 @@
     });
 
     // particles
-    const N = innerWidth < 700 ? 900 : 2000;
+    const N = innerWidth < 700 ? 600 : 1300;
     const pos = new Float32Array(N * 3);
     for (let i = 0; i < N; i++) {
       const rr = 12 + Math.random() * 45, t = Math.random() * Math.PI * 2, p = Math.acos(2 * Math.random() - 1);
@@ -564,13 +564,18 @@
         const { UnrealBloomPass } = await import('three/addons/postprocessing/UnrealBloomPass.js');
         composer = new EffectComposer(renderer);
         composer.addPass(new RenderPass(scene, camera));
-        composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.85, 0.5, 0.15));
+        composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), 0.85, 0.5, 0.15));
         addEventListener('resize', () => composer.setSize(innerWidth, innerHeight));
       } catch (e) { composer = null; }
     }
     const v = new THREE.Vector3();
     const clock = new THREE.Clock();
-    function loop(){
+    let last = 0;
+    function loop(now = 0){
+      requestAnimationFrame(loop);
+      const top = scrollY < innerHeight * 0.9;
+      if (!top && now - last < 33) return;
+      last = now;
       const t = clock.getElapsedTime();
       const k = reduce ? 0.15 : 1;
       core.rotation.y = t * 0.25 * k; core.rotation.x = Math.sin(t * 0.3) * 0.3 * k;
@@ -584,14 +589,14 @@
       camera.position.z = 14 + sy * 8;
       camera.lookAt(world.position.x * 0.12, -sy * 4, 0);
       const heroOn = scrollY < innerHeight * 0.8;
-      orbits.forEach(o => {
+      if (heroOn || labelsBox.dataset.on === '1') orbits.forEach(o => {
         o.node.getWorldPosition(v); v.project(camera);
         const x = (v.x * .5 + .5) * innerWidth, y = (-v.y * .5 + .5) * innerHeight;
         o.lab.style.transform = `translate(${x}px, ${y}px)`;
         o.lab.style.opacity = heroOn && v.z < 1 ? 1 : 0;
       });
-      composer ? composer.render() : renderer.render(scene, camera);
-      requestAnimationFrame(loop);
+      labelsBox.dataset.on = heroOn ? '1' : '0';
+      (composer && top) ? composer.render() : renderer.render(scene, camera);
     }
     document.body.classList.add('gl');
     loop();
