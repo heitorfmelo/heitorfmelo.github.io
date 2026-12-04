@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heitor Freitas Melo · Desenvolvedor Full Stack</title>
+<meta name="description" content="Desenvolvedor full stack em Aracaju/SE, bacharel em Sistemas de Informação (UNIT). Sistemas de estoque, refeitório, agendamento, pedidos e entregas, sites e automações.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Heitor Freitas Melo · Desenvolvedor Full Stack">
+<meta property="og:description" content="Sistemas web que organizam a rotina da sua empresa: estoque, refeitório, agendamento, pedidos e entregas.">
+<meta property="og:image" content="https://heitorfmelo.github.io/portfolio/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://heitorfmelo.github.io/portfolio/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a4f96">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap" rel="stylesheet">
+<style>
+/* VOICE a professional selling real systems to managers: confident, detailed, plain-spoken
+   IDEA a catalogue of working software, each system shown by its real screens and everything it does
+   PICTURE fanned stack of real screens beside the pitch; GSI shown live on a night band
+   COLOUR sea #0a4f96, deep sea #083f78, night #061a30, white, sun #ffcf33 as the only accent
+   TYPE Archivo expanded 800 for titles, Archivo 400/600 for text
+   LAYOUT systems behind a tab switcher so one product reads at a time; modules as ruled lists, not boxes */
+:root{color-scheme:light dark;--sea:#0a4f96;--sea2:#083f78;--night:#061a30;--sun:#ffcf33;--bg:light-dark(#ffffff,#061a30);--ink:light-dark(#0c1a2b,#e9f0f8);--mute:light-dark(#47586b,#a9b8c9);--line:light-dark(#d6dfea,#1d3654);--soft:light-dark(#eef4fb,#0b2442);--card:light-dark(#ffffff,#0b2340);--link:light-dark(#0a4f96,#8cc2ff)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Archivo",system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit}
+button{font:inherit;color:inherit}
+h1,h2,h3,h4{font-variation-settings:"wdth" 120;letter-spacing:-.02em;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,4vw,48px);font-weight:800}
+h3{font-size:clamp(26px,2.8vw,36px);font-weight:800}
+h4{font-size:17.5px;font-weight:750;font-variation-settings:"wdth" 110;letter-spacing:-.01em}
+p{margin:0 0 1em}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(48px,6.5vw,100px);padding-inline:max(5vw,16px)}
+.soft{background:var(--soft)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:30;background:var(--sea);color:#fff;padding-inline:max(5vw,16px);border-bottom:1px solid rgba(255,255,255,.12)}
+.nav .wrap{display:flex;align-items:center;gap:20px;min-height:64px}
+.brand{font-weight:800;font-variation-settings:"wdth" 120;text-decoration:none;font-size:18px;white-space:nowrap}
+.brand span{color:var(--sun)}
+.links{display:flex;gap:18px;margin-left:auto}
+.links a{text-decoration:none;font-size:15px;opacity:.88}
+.links a:hover{opacity:1;text-decoration:underline;text-underline-offset:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:10px;font-weight:700;text-decoration:none;font-size:16px;border:2px solid transparent;white-space:nowrap;cursor:pointer;background:none}
+.btn svg{width:20px;height:20px;flex:none}
+.btn-sun{background:var(--sun);color:#0c1a2b}
+.btn-sun:hover{background:#ffd95c}
+.btn-line{border-color:rgba(255,255,255,.55);color:#fff}
+.btn-line:hover{background:rgba(255,255,255,.1)}
+.btn-sea{background:var(--sea);color:#fff}
+.btn-sea:hover{background:var(--sea2)}
+.btn-ghost{border-color:var(--line);color:var(--ink)}
+.btn-ghost:hover{border-color:var(--sea)}
+.nav .btn{min-height:40px;padding:0 14px;font-size:15px;margin-left:auto}
+.links+.btn{margin-left:0}
+
+/* hero */
+.hero{background:var(--sea);color:#fff;padding-top:clamp(36px,5vw,76px);padding-bottom:0;overflow:hidden;position:relative}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 80% at 85% 30%,rgba(255,255,255,.10),transparent 70%);pointer-events:none}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:center;position:relative}
+.hero-text{padding-bottom:clamp(40px,5vw,80px)}
+.me{display:flex;align-items:center;gap:16px;margin-bottom:26px}
+.me img{width:88px;height:88px;border-radius:50%;object-fit:cover;border:3px solid var(--sun)}
+.me p{margin:0;font-size:15px;line-height:1.45;color:#dbe8f7}
+.me strong{display:block;font-size:18px;color:#fff}
+.hero h1{font-size:clamp(36px,4.4vw,58px);font-weight:850}
+.hero .lead{font-size:clamp(17px,1.6vw,19.5px);margin:20px 0 26px;max-width:35em;color:#dbe8f7}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.contact-line{margin-top:18px;font-size:15px;color:#cfe0f3}
+.contact-line b{color:#fff;white-space:nowrap}
+.stack{position:relative;height:clamp(320px,38vw,540px);margin-bottom:clamp(36px,5vw,72px)}
+.shot{position:absolute;margin:0;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 34px 70px -26px rgba(0,8,26,.65);border:1px solid rgba(255,255,255,.25);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.bar{height:22px;background:#e9eef4;display:flex;gap:6px;align-items:center;padding-left:10px;flex:none}
+.bar i{width:8px;height:8px;border-radius:50%;background:#c3ccd7}
+.s1{width:74%;left:0;top:0;z-index:1}
+.s2{width:62%;right:6%;bottom:0;z-index:2}
+.s4{width:21%;right:0;bottom:-4%;z-index:4;border-radius:24px;border:6px solid #0c1a2b}
+.stack:hover .s1{transform:translate(-8px,-6px)}
+.stack:hover .s2{transform:translate(6px,6px)}
+.strip{background:var(--sea2);color:#fff;padding:22px max(5vw,16px)}
+.strip .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 28px}
+.strip div{font-size:15px;color:#cfe0f3;line-height:1.4}
+.strip b{display:block;color:#fff;font-size:clamp(18px,1.8vw,22px);font-variation-settings:"wdth" 115;margin-bottom:2px}
+
+.sec-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 48px;align-items:end;margin-bottom:clamp(28px,4vw,52px)}
+.sec-head p{color:var(--mute);margin:0;font-size:17.5px}
+
+/* entregas: ruled list, icon left */
+.gives{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 56px}
+.give{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 16px;padding:20px 0;border-top:1px solid var(--line)}
+.give .ico{grid-row:span 2;width:44px;height:44px;border-radius:12px;background:var(--soft);color:var(--link);display:grid;place-items:center}
+.give .ico svg{width:22px;height:22px}
+.give p{margin:0;color:var(--mute);font-size:15.5px}
+
+/* tabs */
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;position:sticky;top:72px;z-index:10;margin-bottom:28px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1 0 auto;display:flex;flex-direction:column;align-items:flex-start;gap:0;border:0;background:none;border-radius:10px;padding:10px 16px;cursor:pointer;text-align:left;line-height:1.25;min-height:52px}
+.tab b{font-size:17px;font-variation-settings:"wdth" 115}
+.tab small{font-size:13.5px;color:var(--mute)}
+.tab:hover{background:var(--soft)}
+.tab[aria-selected=true]{background:var(--sea);color:#fff}
+.tab[aria-selected=true] small{color:#cfe0f3}
+.panel[hidden]{display:none}
+
+.product-top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start;margin-bottom:clamp(28px,4vw,44px)}
+.frame{border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#fff;box-shadow:0 24px 50px -30px rgba(6,26,48,.45)}
+.gallery .main{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
+.gallery .main img{width:100%;aspect-ratio:16/10;object-fit:contain;background:#e9eef4}
+.thumbs{display:flex;gap:10px;margin-top:12px;overflow-x:auto;padding-bottom:4px}
+.thumbs button{flex:0 0 auto;width:112px;padding:0;border:2px solid var(--line);border-radius:8px;overflow:hidden;background:none;cursor:pointer}
+.thumbs button[aria-pressed=true]{border-color:var(--sea)}
+.thumbs img{width:100%;aspect-ratio:16/10;object-fit:contain;background:#e9eef4}
+.cap{font-size:14px;color:var(--mute);margin:10px 0 0;min-height:1.6em}
+.tag{display:inline-block;font-size:14px;font-weight:700;color:var(--link);background:var(--soft);padding:3px 10px;border-radius:99px;margin-bottom:12px}
+.pitch{font-size:18px;color:var(--mute);margin-top:12px}
+.who{font-size:15.5px;border-left:3px solid var(--sun);padding:4px 0 4px 14px;margin:0 0 20px}
+.feat{list-style:none;padding:0;margin:0 0 22px;display:grid;gap:8px}
+.feat li{padding-left:26px;position:relative;font-size:15.5px}
+.feat li::before{content:"";position:absolute;left:2px;top:.45em;width:12px;height:7px;border-left:3px solid var(--link);border-bottom:3px solid var(--link);transform:rotate(-45deg)}
+
+.sub{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:0 0 6px}
+.sub h4{font-size:20px}
+.sub span{color:var(--mute);font-size:14px}
+.mods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 36px}
+.mod{border-top:1px solid var(--line);padding:16px 0 18px}
+.mod h4{font-size:16.5px;margin-bottom:5px;display:flex;gap:10px;align-items:center}
+.mod h4::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--sun);flex:none}
+.mod p{margin:0;font-size:15px;color:var(--mute)}
+.mods.short .mod:nth-child(n+7){display:none}
+.more-btn{margin-top:6px}
+
+.extra{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+.extra>div{background:var(--soft);border-radius:14px;padding:18px 20px}
+.extra h4{font-size:16px;margin-bottom:8px}
+.extra ul{margin:0;padding-left:18px;color:var(--mute);font-size:15px;display:grid;gap:4px}
+
+.stackbox{margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:6px 20px}
+.stackbox>div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 18px;padding:12px 0;border-top:1px solid var(--line);align-items:baseline}
+.stackbox>div:first-child{border-top:0}
+.stackbox dt{font-weight:700;font-size:15px}
+.stackbox dd{margin:0;display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13.5px;border:1px solid var(--line);background:var(--card);padding:2px 9px;border-radius:6px;color:var(--ink)}
+
+/* GSI night band */
+.night{background:var(--night);color:#e9f0f8;--mute:#a9b8c9;--line:#1d3654;--soft:#0b2442;--card:#0b2340;--link:#8cc2ff;--ink:#e9f0f8}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:#0c1a2b;background:var(--sun);padding:4px 12px;border-radius:99px;margin-bottom:14px}
+.live i{width:8px;height:8px;border-radius:50%;background:#0a7a3c;box-shadow:0 0 0 0 rgba(10,122,60,.6);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(10,122,60,0)}100%{box-shadow:0 0 0 0 rgba(10,122,60,0)}}
+.case{padding-top:clamp(32px,4vw,56px);margin-top:clamp(32px,4vw,56px);border-top:1px solid var(--line)}
+.case:first-of-type{border-top:0;margin-top:0;padding-top:0}
+.case-top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:center;margin-bottom:28px}
+.case-top .frame img{aspect-ratio:1366/860;object-fit:contain;width:100%}
+.case-top p{color:var(--mute);font-size:17px}
+.more{font-weight:700;color:var(--link);text-underline-offset:4px}
+
+/* outros projetos */
+.projs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.proj{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.proj>img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;border-bottom:1px solid var(--line)}
+.proj .body{padding:20px 22px 22px;display:flex;flex-direction:column;align-items:flex-start;flex:1}
+.proj .chips{align-self:stretch}
+.proj h3{font-size:22px;margin-bottom:8px}
+.proj p{color:var(--mute);font-size:15.5px}
+.proj .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+.proj.wide{grid-column:span 2}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:4px 0 16px}
+.flow div{background:var(--soft);border-radius:10px;padding:12px 12px 14px;position:relative;font-size:14px;color:var(--mute)}
+.flow b{display:block;color:var(--ink);font-size:15.5px;margin-bottom:2px}
+.flow div:not(:last-child)::after{content:"";position:absolute;right:-9px;top:50%;border:7px solid transparent;border-left-color:var(--sea);transform:translateY(-50%);z-index:1}
+.mini{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:6px;font-size:15px}
+.mini li{padding-left:22px;position:relative}
+.mini li::before{content:"";position:absolute;left:2px;top:.5em;width:10px;height:6px;border-left:2.5px solid var(--link);border-bottom:2.5px solid var(--link);transform:rotate(-45deg)}
+
+/* competências */
+.skills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 36px}
+.skill{border-top:4px solid var(--sea);padding-top:14px}
+:root .skill:nth-child(3n+2){border-top-color:var(--sun)}
+.skill h4{margin-bottom:12px;font-size:18.5px}
+.skill .chips{display:flex;flex-wrap:wrap;gap:7px}
+.skill .chip{font-size:14.5px;padding:4px 10px}
+
+/* trajetória */
+.how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+.how div{border-top:4px solid var(--sun);padding-top:16px}
+.how b{display:block;font-size:19px;font-variation-settings:"wdth" 115;margin-bottom:6px}
+.how p{color:var(--mute);margin:0}
+.about{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:start}
+.about>img{border-radius:18px;aspect-ratio:1;object-fit:cover;width:100%}
+.bio{font-size:18px;color:var(--mute);max-width:44em}
+.timeline{margin-top:26px;position:relative;padding-left:26px}
+.timeline::before{content:"";position:absolute;left:6px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.step{position:relative;padding:0 0 24px}
+.step::before{content:"";position:absolute;left:-26px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--sea)}
+.step.now::before{background:var(--sun);border-color:var(--sun)}
+.step h4{font-size:18px}
+.step .when{display:block;color:var(--mute);font-size:14.5px;margin:2px 0 6px}
+.step p{margin:0;color:var(--mute);font-size:15.5px}
+
+.faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 44px}
+.faq div{border-top:1px solid var(--line);padding-top:16px}
+.faq h4{margin-bottom:6px}
+.faq p{margin:0;color:var(--mute);font-size:15.5px}
+
+.contact{background:var(--sea);color:#fff}
+.contact .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px 56px;align-items:center}
+.contact h2{font-size:clamp(34px,4.6vw,58px)}
+.contact p{color:#dbe8f7;font-size:18px;margin-top:16px}
+.ways{display:grid;gap:10px}
+.way{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:12px;background:rgba(255,255,255,.08);text-decoration:none;border:1px solid rgba(255,255,255,.14)}
+.way:hover{background:rgba(255,255,255,.14)}
+.way svg{width:24px;height:24px;flex:none;color:var(--sun)}
+.way span{display:flex;flex-direction:column;line-height:1.3}
+.way small{font-size:14px;color:#cfe0f3}
+.way b{font-size:17px;overflow-wrap:anywhere}
+footer{background:var(--sea2);color:#cfe0f3;font-size:14px;padding:22px max(5vw,16px)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+.fab{position:fixed;right:16px;bottom:16px;z-index:40;width:58px;height:58px;border-radius:50%;background:#1fa855;color:#fff;display:none;place-items:center;box-shadow:0 10px 24px -8px rgba(0,0,0,.5)}
+.fab svg{width:30px;height:30px}
+
+dialog{border:0;padding:0;background:transparent;max-width:min(1300px,96vw)}
+dialog::backdrop{background:rgba(3,12,24,.88)}
+dialog img{border-radius:10px;max-height:86vh;width:auto;max-width:96vw;margin:auto}
+dialog p{color:#fff;text-align:center;margin:10px 0 0}
+dialog button{position:fixed;top:14px;right:14px;min-width:46px;min-height:46px;border-radius:50%;border:0;background:#fff;color:#0c1a2b;font-size:22px;cursor:pointer}
+
+@media(max-width:1060px){.links{display:none}.skills{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){
+.hero .wrap,.product-top,.case-top,.sec-head,.about,.contact .wrap{grid-template-columns:1fr}
+.stack{height:clamp(240px,62vw,440px)}
+.hero-text{padding-bottom:0}
+.strip .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mods,.extra{grid-template-columns:repeat(2,minmax(0,1fr))}
+.projs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.how{grid-template-columns:repeat(2,minmax(0,1fr))}
+.about>img{max-width:260px}
+.tabs{top:64px}
+}
+@media(max-width:720px){
+.gives,.faq{grid-template-columns:1fr}
+.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.flow div:nth-child(2)::after{display:none}
+.projs{grid-template-columns:1fr}.proj.wide{grid-column:auto}
+.stackbox>div{grid-template-columns:1fr;gap:6px}
+.fab{display:grid}
+.nav .btn{display:none}
+}
+@media(max-width:600px){
+.mods,.extra,.skills,.how{grid-template-columns:1fr}
+.mods.short .mod:nth-child(n+5){display:none}
+.thumbs button{width:92px}
+.tab{padding:8px 12px}.tab small{display:none}
+.strip .wrap{grid-template-columns:1fr 1fr}
+}
+.phones-gal{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:22px;align-items:start}
+.phone-main{border-radius:34px;overflow:hidden;border:8px solid #0c1a2b;box-shadow:0 30px 60px -28px rgba(6,26,48,.6);background:#0c1a2b}
+.phone-main .main img{width:100%;aspect-ratio:585/1266;object-fit:cover}
+.phone-side .cap{margin:0 0 12px}
+.phone-thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;overflow:visible}
+.phone-thumbs button{width:auto;border-radius:14px}
+.phone-thumbs img{aspect-ratio:585/1266}
+@media(max-width:600px){.phones-gal{grid-template-columns:minmax(0,1fr)}.phone-main{max-width:280px;margin:0 auto}.phone-thumbs{grid-template-columns:repeat(6,minmax(0,1fr))}.s4{width:30%}}
+.cases2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.case2{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.case2>.main{display:block;padding:0;border:0;background:var(--soft);cursor:zoom-in;border-bottom:1px solid var(--line)}
+.case2>.main img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top left}
+.case2 .body{padding:22px 24px 24px;display:flex;flex-direction:column;align-items:flex-start;flex:1}
+.case2 h3{font-size:26px;margin-bottom:12px}
+.case2 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+.pa{margin:0 0 16px;display:grid;gap:10px}
+.pa>div{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px}
+.pa dt{font-weight:800;font-size:14px;color:var(--link);padding-top:2px}
+.pa dd{margin:0;color:var(--mute);font-size:15.5px}
+.outros-t{font-size:22px;margin:40px 0 14px}
+.outros{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.outros>div{border-top:1px solid var(--line);padding-top:14px}
+.outros p{color:var(--mute);font-size:15.5px;margin:6px 0 10px}
+.outros .chips{display:flex;flex-wrap:wrap;gap:6px}
+@media(max-width:820px){.cases2,.outros{grid-template-columns:1fr}}
+.fluxo{list-style:none;counter-reset:f;margin:0 0 28px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.fluxo li{counter-increment:f;background:var(--soft);border-radius:12px;padding:14px 14px 16px;font-size:14.5px;color:var(--mute);position:relative}
+.fluxo li::before{content:counter(f);position:absolute;right:12px;top:10px;font-weight:800;color:var(--sun);font-size:18px}
+.fluxo b{display:block;color:var(--ink);font-size:16px;margin-bottom:3px}
+@media(max-width:720px){.fluxo{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.emails{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x mandatory}
+.emails{align-items:flex-start}
+.emails figure{flex:0 0 250px;margin:0;scroll-snap-align:start}
+.emails button{display:block;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#dfe4ea;cursor:zoom-in;width:100%}
+.emails button{display:block}
+.emails img{width:100%;height:auto}
+.emails figcaption{font-size:13.5px;color:var(--mute);margin-top:6px;line-height:1.35}
+.caseL{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(22px,3.5vw,48px);align-items:start;padding-block:clamp(26px,4vw,44px);border-top:1px solid var(--line)}
+.caseL:first-of-type{border-top:0;padding-top:0}
+.caseL--full{grid-template-columns:1fr}
+.caseL--full .caseL__body{max-width:900px}
+.caseL h3{margin-bottom:12px}
+.caseL .chips{display:flex;flex-wrap:wrap;gap:6px}
+.caseL .main{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
+.caseL__img .main img{width:100%;height:auto}
+@media(max-width:900px){.caseL{grid-template-columns:1fr}}
+@media(max-width:600px){.btn-sea{white-space:normal;text-align:center;padding-block:10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.6-.3Z"/></symbol>
+  <symbol id="i-brand" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></g></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></g></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></g></symbol>
+  <symbol id="i-access" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="4.5" r="1.8"/><path d="M5 8.5c2.3.7 4.6 1 7 1s4.7-.3 7-1M12 9.5V14m0 0-3 6m3-6 3 6"/></g></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18h2"/></g></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></g></symbol>
+  <symbol id="i-plug" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0V8ZM12 18v4"/></g></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></g></symbol>
+</svg>
+
+<nav class="nav" aria-label="Menu">
+  <div class="wrap">
+    <a class="brand" href="#inicio">Heitor <span>Melo</span></a>
+    <div class="links"><a href="#sistemas">Sistemas</a><a href="#producao">Em produção</a><a href="#cases">Cases</a><a href="#competencias">Competências</a><a href="#sobre">Trajetória</a><a href="#contato">Contato</a></div>
+    <a class="btn btn-sun wa" href="#"><svg aria-hidden="true"><use href="#i-wa"/></svg>WhatsApp</a>
+  </div>
+</nav>
+
+<header class="band hero" id="inicio">
+  <div class="wrap">
+    <div class="hero-text">
+      <div class="me"><img src="img/heitor.jpg" alt="Foto de Heitor Freitas Melo" width="88" height="88"><p><strong>Heitor Freitas Melo · Nexora Team</strong>Desenvolvedor Full Stack · Bacharel em Sistemas de Informação (UNIT) · Aracaju/SE</p></div>
+      <h1>Sistemas web que organizam a rotina da sua empresa.</h1>
+      <p class="lead">Troco planilha, papel e mensagem solta por sistemas simples de usar: estoque, refeitório, gestão de barbearias e estúdios de tatuagem, app de rádio, pedidos e entregas com rastreio, sites e automações no Google Workspace. Faço do banco de dados à tela do celular, com segurança, LGPD e acessibilidade.</p>
+      <div class="cta">
+        <a class="btn btn-sun wa" href="#"><svg aria-hidden="true"><use href="#i-wa"/></svg>Conversar no WhatsApp</a>
+        <a class="btn btn-line" href="#sistemas">Ver os sistemas</a>
+      </div>
+      <p class="contact-line">WhatsApp <b>(79) 99850-0905</b> · <b>heitormello260@gmail.com</b></p>
+    </div>
+    <div class="stack" aria-label="Telas dos sistemas">
+      <figure class="shot s1"><div class="bar"><i></i><i></i><i></i></div><img src="img/studio_painel.jpg" alt="Painel da Nexora Studio, para barbearias e estúdios" width="1440" height="900"></figure>
+      <figure class="shot s2"><div class="bar"><i></i><i></i><i></i></div><img src="img/estoque_painel.jpg" alt="Painel do Nexora Estoque" width="1440" height="900"></figure>
+      <figure class="shot s4 phone"><img src="img/radio_mare.jpg" alt="App Nexora Rádio tocando a Maré FM" width="585" height="1266"></figure>
+    </div>
+  </div>
+</header>
+
+<div class="strip">
+  <div class="wrap">
+    <div><b>UNIT · 2025</b>Bacharel em Sistemas de Informação</div>
+    <div><b>4 produtos Nexora</b>estoque, refeitório, barbearias e estúdios, app de rádio</div>
+    <div><b>2 sistemas no ar</b>site e gestão da GSI Alimentação, em uso diário</div>
+    <div><b>+1.400 testes</b>automatizados nos produtos</div>
+  </div>
+</div>
+
+<section class="band" id="entrega">
+  <div class="wrap">
+    <div class="sec-head"><h2>O que vem em todo sistema que eu entrego</h2><p>Não é só a tela bonita. Cada projeto sai com os cuidados que uma empresa precisa para usar no dia a dia e ficar tranquila com a lei e com os dados.</p></div>
+    <div class="gives" id="entregas"></div>
+  </div>
+</section>
+
+<section class="band soft" id="sistemas">
+  <div class="wrap">
+    <div class="sec-head"><h2>Os sistemas que eu criei e vendo</h2><p>Quatro sistemas completos e testados, vendidos com a minha marca, a Nexora Team, com dados de demonstração para você ver funcionando antes de decidir. Cada um recebe o nome, a logo e as cores da sua empresa.</p></div>
+    <div class="tabs" role="tablist" aria-label="Sistemas" id="tabs"></div>
+    <div id="produtos"></div>
+  </div>
+</section>
+
+<section class="band night" id="producao">
+  <div class="wrap">
+    <div class="sec-head"><h2>Em produção na GSI Alimentação</h2><p>A GSI é uma empresa de refeições coletivas de Aracaju que atende canteiros de obra e indústrias. Desenvolvo e mantenho o site e o sistema de gestão que a empresa, os clientes e os motoristas usam todos os dias.</p></div>
+    <div id="casos"></div>
+  </div>
+</section>
+
+<section class="band" id="cases">
+  <div class="wrap">
+    <div class="sec-head"><h2>Cases de sucesso</h2><p>Sistemas e automações que entreguei e que mudaram a rotina das equipes. Também faço esse tipo de trabalho para a sua empresa.</p></div>
+
+    <article class="caseL">
+      <div class="caseL__img"><div class="frame"><div class="bar"><i></i><i></i><i></i></div><button class="main" type="button" aria-label="Ampliar imagem"><img src="img/escalas.jpg" alt="Agenda de gravações da semana com a escala da equipe (ilustração com dados fictícios)" width="1440" height="900"></button></div>
+        <p class="cap">Agenda da semana e nova gravação com a equipe sugerida (ilustração com dados fictícios)</p></div>
+      <div class="caseL__body">
+        <span class="tag">TV Atalaia (Record TV) · sistema interno</span>
+        <h3>Gravações e escalas das equipes</h3>
+        <dl class="pa">
+          <div><dt>Antes</dt><dd>As gravações em estúdio e externas eram combinadas por planilha, mensagem e quadro na parede: sobrava conflito de horário, gente escalada em dois lugares e ninguém sabia quem ia para onde.</dd></div>
+          <div><dt>Depois</dt><dd>Cada gravação tem data, local, programa, cliente e equipe num só lugar, e todos os setores veem o cronograma da semana.</dd></div>
+        </dl>
+        <div class="flow" aria-label="Etapas do fluxo">
+          <div><b>Gravação</b>estúdio, externa ou cliente</div>
+          <div><b>Equipe</b>só as funções daquele tipo</div>
+          <div><b>Conferência</b>avisa quem já está ocupado</div>
+          <div><b>Escala</b>setores veem a semana</div>
+        </div>
+        <ul class="mini"><li>A tela se adapta ao tipo de gravação e mostra só as funções e as pessoas que fazem sentido</li><li>Evita escalar a mesma pessoa em dois lugares ao mesmo tempo</li><li>Cadastro de funcionários, departamentos, programas e clientes externos</li><li>Feito em camadas (rotas, serviços e repositórios), com migrações do banco versionadas</li><li>Em Docker com Gunicorn: o mesmo ambiente no teste e na produção</li></ul>
+        <div class="chips"><span class="chip">Python</span><span class="chip">Flask</span><span class="chip">SQLAlchemy</span><span class="chip">Flask-Migrate (Alembic)</span><span class="chip">MySQL</span><span class="chip">Docker</span><span class="chip">Gunicorn</span><span class="chip">JavaScript</span></div>
+      </div>
+    </article>
+
+    <article class="caseL">
+      <div class="caseL__img"><div class="frame"><div class="bar"><i></i><i></i><i></i></div><button class="main" type="button" aria-label="Ampliar imagem"><img src="img/memorandos.jpg" alt="Memorando numerado, e-mail de aprovação e aba de registro (ilustração com dados fictícios)" width="1440" height="900"></button></div>
+        <p class="cap">Documento gerado, aviso por e-mail e aba de registro (ilustração com dados fictícios)</p></div>
+      <div class="caseL__body">
+        <span class="tag">Google Apps Script · Planilhas, Documentos, Drive e e-mail</span>
+        <h3>Fluxo de memorandos com aprovação</h3>
+        <dl class="pa">
+          <div><dt>Antes</dt><dd>O memorando de cópia de comerciais de uma emissora de TV passava entre três setores por e-mail solto, sem número, sem prazo e sem saber em que etapa estava.</dd></div>
+          <div><dt>Depois</dt><dd>A pessoa preenche a tabela na planilha e clica em Gerar: o documento sai numerado, passa por execução e aprovação com aviso por e-mail em cada etapa, e o PDF aprovado fica arquivado no Drive.</dd></div>
+        </dl>
+        <div class="flow" aria-label="Etapas do fluxo">
+          <div><b>Planilha</b>solicitante preenche e gera</div>
+          <div><b>Documento</b>cópia numerada do modelo</div>
+          <div><b>Execução</b>confirma e envia</div>
+          <div><b>Aprovação</b>aprova e arquiva o PDF</div>
+        </div>
+        <ul class="mini"><li>Numeração com trava: dois cliques ao mesmo tempo não repetem número</li><li>Menu diferente no documento para cada setor, pelo e-mail de quem abre</li><li>E-mail com o PDF e o link em cada etapa, para o setor certo</li><li>Aba de registro com status, datas, responsáveis e links; aviso de erro em qualquer etapa</li><li>O modelo nunca é alterado: cada memorando nasce de uma cópia</li><li>Setores, e-mails, colunas e avisos configuráveis num arquivo só: serve para qualquer fluxo de aprovação</li></ul>
+        <div class="chips"><span class="chip">Google Apps Script (V8)</span><span class="chip">JavaScript</span><span class="chip">SpreadsheetApp</span><span class="chip">DocumentApp</span><span class="chip">DriveApp</span><span class="chip">MailApp</span><span class="chip">LockService</span><span class="chip">PropertiesService</span><span class="chip">Menus personalizados</span></div>
+      </div>
+    </article>
+
+    <article class="caseL caseL--full">
+      <div class="caseL__body">
+        <span class="tag">GLPI · central de chamados (ITSM)</span>
+        <h3>E-mails e telas da central de chamados GLPI</h3>
+        <dl class="pa">
+          <div><dt>Antes</dt><dd>Os avisos do GLPI chegavam em texto cru, confusos para quem abriu o chamado, com imagens que não abriam fora da rede da empresa e layout quebrado no Outlook.</dd></div>
+          <div><dt>Depois</dt><dd>Sete e-mails com a marca da empresa, do chamado aberto à pesquisa de satisfação. Cada um diz o que aconteceu, mostra os dados do chamado e tem um único botão com a próxima ação.</dd></div>
+        </dl>
+        <ul class="mini"><li>Abrem certo no Outlook, no Gmail e no celular (tabelas e estilos inline, sem recursos que o Outlook ignora)</li><li>Selo de situação, título que explica o que aconteceu e cores com contraste para leitura</li><li>Gerador em Python que aplica logo, cores e contatos de outro cliente e monta uma prévia para aprovação</li><li>Prontos para colar em Configurar › Notificações › Modelos do GLPI</li></ul>
+      </div>
+      <div class="emails" role="group" aria-label="Os sete e-mails do GLPI"><figure><button class="main" type="button" aria-label="Ampliar: Chamado aberto: confirma o pedido e mostra o que foi descrito"><img src="img/glpi_1.jpg" alt="Chamado aberto: confirma o pedido e mostra o que foi descrito" width="680" height="1400"></button><figcaption>Chamado aberto: confirma o pedido e mostra o que foi descrito</figcaption></figure><figure><button class="main" type="button" aria-label="Ampliar: Acompanhamento: histórico do que o técnico fez"><img src="img/glpi_2.jpg" alt="Acompanhamento: histórico do que o técnico fez" width="680" height="1400"></button><figcaption>Acompanhamento: histórico do que o técnico fez</figcaption></figure><figure><button class="main" type="button" aria-label="Ampliar: Observador: avisa quem foi incluído para acompanhar"><img src="img/glpi_3.jpg" alt="Observador: avisa quem foi incluído para acompanhar" width="680" height="1400"></button><figcaption>Observador: avisa quem foi incluído para acompanhar</figcaption></figure><figure><button class="main" type="button" aria-label="Ampliar: Técnico atribuído: quem cuida do chamado e quando"><img src="img/glpi_4.jpg" alt="Técnico atribuído: quem cuida do chamado e quando" width="680" height="1400"></button><figcaption>Técnico atribuído: quem cuida do chamado e quando</figcaption></figure><figure><button class="main" type="button" aria-label="Ampliar: Solução registrada: botão para aprovar ou recusar"><img src="img/glpi_5.jpg" alt="Solução registrada: botão para aprovar ou recusar" width="680" height="1400"></button><figcaption>Solução registrada: botão para aprovar ou recusar</figcaption></figure><figure><button class="main" type="button" aria-label="Ampliar: Encerramento: resumo completo do atendimento"><img src="img/glpi_6.jpg" alt="Encerramento: resumo completo do atendimento" width="680" height="1400"></button><figcaption>Encerramento: resumo completo do atendimento</figcaption></figure><figure><button class="main" type="button" aria-label="Ampliar: Pesquisa de satisfação em um clique"><img src="img/glpi_7.jpg" alt="Pesquisa de satisfação em um clique" width="680" height="1400"></button><figcaption>Pesquisa de satisfação em um clique</figcaption></figure></div>
+      <div class="chips"><span class="chip">HTML de e-mail</span><span class="chip">CSS inline</span><span class="chip">Tags do GLPI</span><span class="chip">Python</span><span class="chip">JSON</span><span class="chip">Acessibilidade e contraste</span></div>
+    </article>
+
+    <h3 class="outros-t">Outros sistemas que desenvolvi</h3>
+    <div class="outros">
+      <div><h4>Portais comunitários</h4><p>Sites com painel para publicar conteúdo, feitos para carregar rápido: os dados ficam em arquivos JSON lidos por uma API em Flask, com galeria de mídia sem conflito de nomes e chatbot que entende a intenção do visitante.</p><div class="chips"><span class="chip">Python</span><span class="chip">Flask</span><span class="chip">API REST</span><span class="chip">JSON (sem banco)</span><span class="chip">Jinja2</span><span class="chip">Bootstrap</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band soft" id="competencias">
+  <div class="wrap">
+    <div class="sec-head"><h2>Competências</h2><p>Tudo o que está aqui foi usado de verdade nos sistemas desta página: do banco de dados à publicação nas lojas, somado à experiência com suporte, redes e operação de TI.</p></div>
+    <div class="skills" id="skills"></div>
+  </div>
+</section>
+
+<section class="band" id="como">
+  <div class="wrap">
+    <div class="sec-head"><h2>Como trabalho</h2><p>Do primeiro contato ao sistema rodando, com você acompanhando cada passo.</p></div>
+    <div class="how">
+      <div><b>Conversa</b><p>Entendo a rotina da empresa, o que hoje é feito em planilha, papel ou WhatsApp, e quem vai usar o sistema.</p></div>
+      <div><b>Demonstração</b><p>Mostro o sistema funcionando com dados parecidos com os seus, ou um protótipo quando é sob medida.</p></div>
+      <div><b>Implantação</b><p>Instalo na nuvem ou no servidor da empresa, importo cadastros das planilhas, aplico a marca e treino a equipe.</p></div>
+      <div><b>Acompanhamento</b><p>Suporte, ajustes e atualizações sem perder dados, com a central de licenças acompanhando cada instalação.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band soft" id="sobre">
+  <div class="wrap about">
+    <img src="img/heitor.jpg" alt="Heitor Freitas Melo" width="640" height="640">
+    <div>
+      <h2 style="margin-bottom:16px">Trajetória</h2>
+      <p class="bio">Sou Heitor Freitas Melo, desenvolvedor full stack de Aracaju, bacharel em Sistemas de Informação pela Universidade Tiradentes (UNIT). Antes de programar, trabalhei com suporte, redes e operação, e isso mudou meu jeito de desenvolver: penso no problema da empresa antes do código. Construo sistemas que acabam com processos manuais, evitam desperdício e deixam a equipe produzir mais.</p>
+      <div class="timeline">
+        <div class="step now"><h4>Nexora Team · desenvolvedor full stack autônomo</h4><span class="when">desde ago/2024 · Aracaju/SE</span><p>Sistemas sob medida para empresas, entre eles o sistema de gestão e o site da GSI Alimentação, que mantenho em produção, além dos produtos Nexora Estoque, Refeitório, Studio e Rádio e de portais com gerenciador próprio. Deploy com Docker e Gunicorn em servidor Linux.</p></div>
+        <div class="step"><h4>TV Atalaia (Record TV) · desenvolvedor full stack e infraestrutura</h4><span class="when">2025 · Aracaju/SE</span><p>Gestão do refeitório com terminal e ticket, escalas e gravações, app de rádios em Flutter, fluxo de memorandos no Google Workspace e novo visual do GLPI. Monitoramento de TI com Zabbix e Grafana.</p></div>
+        <div class="step"><h4>NETIZ · analista de suporte técnico e redes (N1 e N2)</h4><span class="when">Aracaju/SE</span><p>Diagnóstico de redes, ativação de serviços e configuração de equipamentos Huawei; coordenação de equipes de campo, controle de estoque de equipamentos, treinamento de novos colaboradores, atendimento N2 e Reclame Aqui com análise de SLA.</p></div>
+        <div class="step"><h4>Universidade Tiradentes (UNIT)</h4><span class="when">conclusão em 2025</span><p>Bacharelado em Sistemas de Informação.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="perguntas">
+  <div class="wrap">
+    <div class="sec-head"><h2>Perguntas frequentes</h2><p>As dúvidas que mais aparecem antes de começar.</p></div>
+    <div class="faq">
+      <div><h4>Funciona no celular?</h4><p>Sim. As telas se ajustam a qualquer tamanho, a Nexora Studio instala no celular como aplicativo e o Nexora Rádio vai para a Play Store e a App Store.</p></div>
+      <div><h4>Precisa de internet?</h4><p>Pode rodar na nuvem ou num servidor dentro da empresa. Nesse caso funciona na rede interna, e fontes e gráficos não dependem de sites de fora.</p></div>
+      <div><h4>Onde ficam os meus dados?</h4><p>Num banco MySQL na nuvem contratada ou no seu próprio servidor. A empresa é dona dos dados e pode exportar planilhas quando quiser.</p></div>
+      <div><h4>Dá para adaptar ao meu processo?</h4><p>Sim. Os sistemas prontos aceitam ajustes, e quando o processo é muito específico eu desenvolvo sob medida.</p></div>
+      <div><h4>Consigo aproveitar minhas planilhas?</h4><p>Sim. Produtos e colaboradores entram por importação de planilha, e no estoque as notas fiscais entram pelo XML.</p></div>
+      <div><h4>E a LGPD?</h4><p>Os sistemas registram quem fez cada ação, separam o acesso por perfil e vêm com política de privacidade e termos de uso adaptados à sua empresa.</p></div>
+      <div><h4>Como é o suporte?</h4><p>Atendo pelo WhatsApp e e-mail, faço ajustes e atualizações e acompanho cada instalação pela central de licenças.</p></div>
+      <div><h4>Quanto custa?</h4><p>Depende do sistema, do número de usuários e da forma de instalação. Me chame para uma demonstração e um orçamento sem compromisso.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band contact" id="contato">
+  <div class="wrap">
+    <div>
+      <h2>Vamos ver o que dá para organizar na sua empresa?</h2>
+      <p>Me chame para uma demonstração dos sistemas ou para conversar sobre um projeto sob medida.</p>
+    </div>
+    <div class="ways">
+      <a class="way wa" href="#"><svg aria-hidden="true"><use href="#i-wa"/></svg><span><small>WhatsApp</small><b>(79) 99850-0905</b></span></a>
+      <a class="way" href="mailto:heitormello260@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span><small>E-mail</small><b>heitormello260@gmail.com</b></span></a>
+      <a class="way" href="https://www.linkedin.com/in/heitor-freitas-melo-648511229/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.5h4V21H3V9.5Zm6.5 0h3.8v1.6h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6.1V21h-4v-5.1c0-1.2 0-2.8-1.7-2.8s-2 1.3-2 2.7V21h-4V9.5Z"/></svg><span><small>LinkedIn</small><b>Heitor Freitas Melo</b></span></a>
+      <a class="way" href="https://github.com/heitorfmelo" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.2-3.4-1.2-.5-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.5-1.1-4.5-4.9 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.6 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.3.2 2.3.1 2.6.6.7 1 1.6 1 2.7 0 3.8-2.3 4.6-4.5 4.9.4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2Z"/></svg><span><small>GitHub</small><b>heitorfmelo</b></span></a>
+      <a class="way" href="https://www.instagram.com/_heitor77/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg><span><small>Instagram</small><b>@_heitor77</b></span></a>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap"><span>© 2026 Heitor Freitas Melo · Desenvolvedor Full Stack · Aracaju/SE</span><span>Telas dos produtos com dados fictícios de demonstração. Site e sistema da GSI exibidos com autorização.</span></div></footer>
+
+<a class="fab wa" href="#" aria-label="Conversar no WhatsApp"><svg aria-hidden="true"><use href="#i-wa"/></svg></a>
+<dialog id="zoom" aria-label="Imagem ampliada"><button type="button" aria-label="Fechar" id="fechar">×</button><img id="zoom-img" alt=""><p id="zoom-cap"></p></dialog>
+
+<script>
+{
+const FONE = "5579998500905";
+const wa = (txt) => "https://wa.me/" + FONE + "?text=" + encodeURIComponent(txt);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const chips = (l) => l.map((t) => `<span class="chip">${esc(t)}</span>`).join("");
+
+const entregas = [
+  ["i-brand", "Com a marca da sua empresa", "Nome, logo e cores do cliente no sistema, nos relatórios, nas etiquetas e no terminal."],
+  ["i-lock", "Segurança de verdade", "Senhas criptografadas, perfis de acesso, bloqueio de tentativas, proteção contra envio forjado e registro de quem fez cada ação."],
+  ["i-doc", "LGPD, privacidade e termos de uso", "Política de privacidade dizendo o que é guardado, para quê e por quanto tempo, termos de uso e só o cookie necessário."],
+  ["i-access", "Acessibilidade", "Campos com nome para leitores de tela, botões descritos, navegação pelo teclado, zoom liberado e bom contraste."],
+  ["i-phone", "No computador e no celular", "Telas que se ajustam a qualquer tamanho; quando faz sentido, instala no celular como aplicativo."],
+  ["i-chart", "Painéis e relatórios", "Gráficos, relatórios para imprimir ou salvar em PDF e exportação em planilha que abre no Excel."],
+  ["i-plug", "Integrações", "NF-e por XML, WhatsApp, impressora térmica, leitor de código de barras, GPS e Google Workspace."],
+  ["i-help", "Implantação e suporte", "Importação das planilhas, treinamento da equipe, atualizações sem perder dados e acompanhamento por licença."]
+];
+document.getElementById("entregas").innerHTML = entregas.map(([ic, t, d]) => `<div class="give"><div class="ico"><svg aria-hidden="true"><use href="#${ic}"/></svg></div><h4>${esc(t)}</h4><p>${esc(d)}</p></div>`).join("");
+
+const produtos = [
+  {id:"estoque", curto:"Estoque", aba:"Estoque e almoxarifado", tag:"Estoque e almoxarifado", nome:"Nexora Estoque",
+   pitch:"Saiba o que tem na prateleira antes de faltar. Entradas, saídas por setor, validade dos lotes e compras no mesmo lugar, com cada movimento registrado no nome de quem fez.",
+   who:"Para almoxarifados de empresas, indústrias, hospitais, escolas, construtoras e comércios que controlam material de consumo, insumos ou equipamentos.",
+   feat:["Acaba com a planilha de estoque que ninguém confia","Mostra o que comprar, quanto e de qual fornecedor","Mostra quanto cada setor e centro de custo gasta por mês"],
+   telas:[["estoque_painel","Painel: valor do estoque, itens a repor, lotes a vencer e consumo por setor"],["estoque_produto","Ficha do produto com régua de nível, gráfico do saldo, lotes e últimas compras"],["estoque_mov","Nova movimentação com busca por nome, código ou leitor de código de barras"],["estoque_sugestao","Sugestão de compra que gera um pedido por fornecedor"],["estoque_validade","Lotes vencidos e a vencer, com baixa por perda"],["estoque_abc","Curva ABC e estoque mínimo sugerido pelo consumo real"]],
+   mods:[["Painel do estoque","Valor em estoque pelo custo médio, itens abaixo do mínimo, lotes a vencer, consumo dos últimos 30 dias e quantos dias o estoque dura no ritmo atual."],
+     ["Produtos","Código, código de barras, local na prateleira, unidade (UN, KG, L, M e outras), mínimo, máximo, prazo de reposição e fornecedores."],
+     ["Movimentações","Dez tipos de entrada e saída: compra, produção, devolução, consumo por setor, venda, perda, ajuste e transferência, com quantidades decimais."],
+     ["Lotes e validade","Saldo por lote. As saídas usam primeiro o que vence antes e o sistema avisa o que está perto de vencer."],
+     ["Números de série","Para notebooks, ferramentas e equipamentos: entrada e saída exigem as séries, e cada uma tem histórico."],
+     ["Kits","A saída de um kit baixa todos os componentes de uma vez, ou nada se faltar algum."],
+     ["Compras","Pedido do rascunho ao recebimento, inteiro ou parcial; o custo médio é atualizado sozinho a cada entrada."],
+     ["Importação de NF-e","Envie o XML, confira os itens e confirme. Fornecedor e produtos novos são cadastrados e a mesma nota nunca entra duas vezes."],
+     ["Sugestão de compra","Calcula quanto comprar pelo consumo recente e pelo prazo de reposição e já monta um pedido por fornecedor."],
+     ["Inventário","Folha de contagem por categoria ou corredor; a diferença vira ajuste de entrada ou saída numa única operação."],
+     ["Relatórios","Posição do estoque, consumo por departamento e centro de custo, validades, curva ABC e estoque mínimo sugerido."],
+     ["Etiquetas e avisos","Etiqueta com código de barras para a prateleira e alertas de estoque baixo e de validade."]],
+   extra:[["Perfis de acesso",["Operador: lança saídas para os setores e consulta","Gestor: compras, ajustes, inventário e relatórios","Administrador: usuários e dados da empresa"]],
+     ["Segurança e dados",["Cada movimento guarda quem fez e quando","Nada é apagado: correções entram como ajuste","Operações com vários itens gravam tudo ou nada"]],
+     ["Implantação",["Importação de produtos por planilha","Funciona na nuvem ou na rede interna","Exportação dos relatórios em planilha"]]],
+   stack:[["Back-end",["Python 3","Flask 3","SQLAlchemy","Alembic (migrações)","Flask-Login","Flask-WTF (CSRF)"]],["Banco de dados",["MySQL","PyMySQL","SQLite para testes locais","Transações com bloqueio de linha"]],["Telas",["HTML, CSS e JavaScript","Jinja2","Chart.js","Bootstrap Icons","Layout responsivo"]],["Integrações",["NF-e (XML com xmltodict)","Código de barras Code 128 (python-barcode)","Leitor USB","Exportação CSV"]],["Segurança e servidor",["Licença com assinatura digital Ed25519 (cryptography)","Verificação em segundo plano (threading)","Gunicorn (Linux)","Waitress (Windows)","Testes com pytest"]]]},
+  {id:"refeitorio", curto:"Refeitório", aba:"Refeitório corporativo", tag:"Refeitório corporativo", nome:"Nexora Refeitório",
+   pitch:"Cada refeição liberada, servida e cobrada do setor certo. O gestor libera a equipe, o colaborador registra no terminal e o fechamento sai pronto para o financeiro.",
+   who:"Para empresas com refeitório próprio ou terceirizado que precisam controlar quem come, quanto custa e de qual centro de custo sai.",
+   feat:["Acaba com a lista de papel e a conferência na mão","Evita refeição repetida e uso sem autorização","Mostra o custo real de cada departamento"],
+   telas:[["refeitorio_terminal","Terminal do refeitório: o ticket sobe na tela e sai na impressora"],["refeitorio_painel","Painel com refeições por dia, horários de pico, custo por setor e quem mais usou"],["refeitorio_previsao","Gasto do mês com previsão até o último dia e movimento por horário"],["refeitorio_liberacoes","Liberações por refeição, dias da semana e período, com renovação em um clique"],["refeitorio_fechamento","Fechamento por departamento e centro de custo, pronto para imprimir ou salvar em PDF"]],
+   mods:[["Terminal do refeitório","Tela cheia com relógio e teclado numérico: matrícula e senha, ou só o crachá. Mostra o ticket na tela e manda para a impressora térmica."],
+     ["Liberações","O gestor libera vários colaboradores de uma vez, escolhendo refeições, dias da semana e período. Renova com um clique e vê o que vence em 5 dias."],
+     ["Refeições e preços","Café, almoço, lanche, jantar ou ceia com horário próprio, valor fixo ou por quilo. O preço de cada dia fica guardado."],
+     ["Regras automáticas","Fora do horário, sem liberação, cadastro inativo ou refeição repetida no dia: o terminal recusa e explica o motivo."],
+     ["Lançamento avulso","Para visitantes, prestadores ou quem esqueceu a senha, marcado como avulso com o nome de quem lançou."],
+     ["Fechamento","Total por departamento, centro de custo e tipo de refeição, por mês ou quinzena, com PDF pronto para anexar e planilha detalhada (CSV)."],
+     ["Previsão de gasto do mês","Gráfico do gasto acumulado e da projeção até o fim do mês, pela média dos dias de serviço, sem contar fim de semana fechado."],
+     ["Painel","Refeições por dia e tipo, movimento por horário para dimensionar a cozinha, custo por setor, quem mais usou e pessoas atendidas."],
+     ["Colaboradores","Cadastro com matrícula, departamento e cargo, ou importação da planilha do RH de uma vez."],
+     ["Impressão do ticket","Agente pequeno no computador do terminal, com token, que imprime mesmo com o sistema na nuvem."]],
+   extra:[["Perfis de acesso",["Colaborador: só usa o terminal","Gestor: libera e acompanha o próprio departamento","Auditor: consulta tudo, sem alterar","Administrador: cadastros, preços e terminal"]],
+     ["Segurança e dados",["Terminal só abre no computador ativado","Bloqueio após senhas erradas seguidas","Senhas criptografadas e histórico de lançamentos"]],
+     ["Implantação",["Importação dos colaboradores do RH","Configuração de horários e preços","Exportação detalhada em planilha"]]],
+   stack:[["Back-end",["Python 3","Flask 3","SQLAlchemy","Alembic (migrações)","Flask-Login","Flask-WTF (CSRF)"]],["Banco de dados",["MySQL","PyMySQL","SQLite para testes locais"]],["Telas",["HTML, CSS e JavaScript","Jinja2","Chart.js","Bootstrap Icons","Terminal em tela cheia"]],["Relatórios",["PDF no servidor (xhtml2pdf)","CSV que abre no Excel","Previsão de gasto (forecast)"]],["Hardware",["Impressora térmica ESC/POS (58 e 80 mm)","Agente de impressão em Python (servidor HTTP com várias threads)","Windows (pywin32) e Linux (CUPS)","Leitor de crachá"]],["Segurança e servidor",["Terminal autorizado por cookie assinado (itsdangerous)","Limite de tentativas","Licença Ed25519","Gunicorn e Waitress","Testes com pytest"]]]},
+  {id:"studio", curto:"Studio", aba:"Barbearias e estúdios", tag:"Barbearias e estúdios de tatuagem", nome:"Nexora Studio",
+   pitch:"Agenda, clientes, equipe, estoque e financeiro em um só lugar, com um site de agendamento próprio onde o cliente escolhe o horário livre sem criar conta.",
+   who:"Para barbearias, estúdios de tatuagem e negócios com hora marcada. Vendida como assinatura mensal, com um painel para eu administrar os assinantes.",
+   feat:["Acaba com a agenda no caderno e o vai e volta no WhatsApp","Nunca deixa dois clientes no mesmo horário","Dá ao negócio um site profissional para divulgar"],
+   telas:[["studio_site","Site de agendamento do negócio com serviços, preços, equipe e fotos"],["studio_agendar","Agendamento em poucos passos, sem criar conta"],["studio_painel","Painel do dia: atendimentos, confirmações pendentes e saldo do mês"],["studio_agenda","Agenda da equipe por dia, semana ou mês, uma cor por profissional"],["studio_admin","Painel do dono da plataforma: assinantes, receita e vencimentos"],["studio_home","Página de apresentação da Nexora"]],
+   mods:[["Site de agendamento","Endereço próprio com fotos, serviços, preços, equipe, horários livres, QR Code para imprimir e botão de WhatsApp."],
+     ["Reserva sem conta","O cliente informa nome e telefone e recebe um link para ver, remarcar ou cancelar dentro do prazo do negócio."],
+     ["Agenda da equipe","Dia, semana, mês e lista; bloqueios, folgas e férias; confirmar, concluir, marcar falta ou cancelar com um clique."],
+     ["Clientes","Ficha com histórico e anotações, aviso de cadastro repetido, unir cadastros e WhatsApp com mensagem pronta."],
+     ["Serviços e disponibilidade","Preço, duração, intervalo entre atendimentos, quem realiza cada serviço e horários semanais por profissional."],
+     ["Estoque","Produtos, fornecedores, entradas, consumo, inventário e aviso de estoque baixo com gráfico por produto."],
+     ["Financeiro e relatórios","Receitas e despesas por categoria e forma de pagamento, serviços mais vendidos e faturamento por período."],
+     ["Área do cliente","Conta opcional com os agendamentos de todos os lugares, favoritos e avaliação depois do atendimento."],
+     ["Assinaturas","Meu painel com planos, pagamentos, validade, suspensão, link de primeiro acesso e modo suporte."]],
+   extra:[["Perfis de acesso",["Proprietário e gerente: tudo do negócio","Profissional: só a própria agenda e clientes","Cliente: agenda, remarca e avalia"]],
+     ["Segurança e LGPD",["Senhas com Argon2 e limite de tentativas","Fotos sem dados de localização (EXIF removido)","Cliente exporta os dados e exclui a conta","Termos de uso e política de privacidade"]],
+     ["Instalação",["Instala no celular como aplicativo","Cada negócio vê só os próprios dados","Hospedada e mantida por mim"]]],
+   stack:[["Back-end",["Python 3","Flask 3.1","SQLAlchemy 2.1","Alembic","Flask-Login","Flask-WTF (CSRF)","Flask-Limiter","E-mail em segundo plano (threading)"]],["Banco de dados",["MySQL e MariaDB","PyMySQL","SQLite com WAL para desenvolvimento","Vários negócios no mesmo banco (multi-tenant)"]],["Telas",["Bootstrap 5","Bootstrap Icons","FullCalendar","Chart.js","SweetAlert2","Jinja2","PWA (instala no celular, service worker)"]],["Segurança",["Argon2id","Controle de acesso por perfil (RBAC)","Pillow: validação de imagem e remoção de EXIF","Limite de tentativas","Exportação e exclusão de dados (LGPD)"]],["Servidor e qualidade",["Docker e Docker Compose","Gunicorn","QR Code (segno)","1.398 testes com pytest em MySQL"]]]},
+  {id:"radio", curto:"Rádio", aba:"App para emissoras", tag:"Aplicativo para emissoras de rádio", nome:"Nexora Rádio", celular:true,
+   pitch:"O aplicativo da sua rádio na Play Store e na App Store, com o nome, a logo e as cores da emissora. Toca com a tela bloqueada, mostra a música do momento e reúne todas as rádios do grupo num app só.",
+   who:"Para emissoras e grupos de comunicação que querem o próprio aplicativo sem desenvolver do zero. Um app por cliente, publicado na conta da emissora e controlado pela Nexora Licenças.",
+   feat:["O ouvinte não fica sem rádio: reconecta sozinho quando o sinal cai","Mostra a música tocando agora e a capa do álbum","Troca o endereço da transmissão sem publicar uma versão nova"],
+   telas:[["radio_mare","Maré FM tocando: régua de sintonia, música do momento e botão grande"],["radio_coqueiral","Cada rádio com as próprias cores, inclusive tema claro"],["radio_farol","Troca de rádio por toque, pela régua ou deslizando a capa"],["radio_historico","Tocou agora há pouco: as últimas músicas, com hora e rádio"],["radio_menu","Menu com privacidade, termos, acessibilidade e contato"],["radio_privacidade","Política de privacidade (LGPD) gerada com os dados da emissora"]],
+   mods:[["Ao vivo em segundo plano","Toca com a tela bloqueada, com controles na notificação, nos fones e no Android Auto."],
+     ["Várias rádios num app","Chips com logo e frequência, régua de sintonia FM e troca de rádio deslizando a capa."],
+     ["Música tocando agora","Lê o título enviado pela transmissão, separa artista e música e ignora vinhetas e intervalos."],
+     ["Capa do álbum","Busca a capa automaticamente e nunca troca pela capa de uma música anterior."],
+     ["Tocou agora há pouco","Lista das últimas 20 músicas, com a hora e a rádio em que tocaram."],
+     ["Reconexão automática","Se o sinal cair, tenta de novo sozinho; quando a internet volta, volta a tocar."],
+     ["Desligar automaticamente","Temporizador de 15 minutos a 1 hora e meia, com contagem na tela."],
+     ["Redes e compartilhamento","WhatsApp, Instagram, Facebook, YouTube e site de cada rádio, e compartilhar a música do momento."],
+     ["Configuração remota","A emissora muda o endereço da transmissão num arquivo e o app passa a usar o novo, sem atualização."],
+     ["Marca da emissora","Nome, cores, logos, ícone e tela de abertura vêm de um arquivo de configuração por cliente."],
+     ["Estatísticas de audiência","Rádios mais ouvidas e tempo de escuta pelo Firebase, só com a permissão do ouvinte."],
+     ["Modo demonstração","Simula a transmissão para apresentar o app ao cliente antes de publicar."]],
+   extra:[["Acessibilidade",["TalkBack e VoiceOver com nome em todos os botões","Aviso falado quando a música muda","Fonte ampliada até 200% sem quebrar a tela","Contraste e área de toque conferidos por testes","Respeita a opção de reduzir animações"]],
+     ["LGPD e termos de uso",["Sem cadastro e sem localização","Política, termos e página de acessibilidade com os dados da emissora","Estatísticas só com consentimento, revogável no menu"]],
+     ["Licença e publicação",["Bloqueio pela Nexora Licenças, com assinatura digital","Se a central cair, os ouvintes continuam ouvindo","Android e iPhone com o mesmo código","36 testes automatizados"]]],
+   stack:[["Mobile",["Flutter","Dart","just_audio","just_audio_background","audio_session","Provider"]],["Telas",["Material 3","Google Fonts","CustomPainter (régua de sintonia)","cached_network_image","Font Awesome"]],["Aparelho",["connectivity_plus","shared_preferences","volume_controller","url_launcher","share_plus","Ícones e abertura gerados por cliente"]],["Integrações",["Metadados ICY da transmissão","Busca de capas do iTunes","Firebase Analytics (opcional)","Android Auto"]],["Segurança e qualidade",["Licença Ed25519 (cryptography)","Testes com flutter_test e fake_async","Testes de acessibilidade","Análise estática sem avisos"]]]},
+  {id:"licencas", curto:"Licenças", aba:"Licença e suporte", tag:"Para quem compra os sistemas", nome:"Nexora Licenças",
+   pitch:"Licença, atualização e suporte. Cada instalação fica ligada à minha central de licenças. Acompanho a versão, o uso e a validade de cada cliente e aplico atualizações sem precisar de visita.",
+   who:"Vale para todos os produtos: Nexora Estoque, Refeitório, Studio e Rádio, na nuvem, no servidor do cliente ou nas lojas de aplicativos.",
+   feat:["Licença por cliente com validade e número de computadores","Aviso no sistema antes do vencimento","Continua funcionando até 7 dias sem internet","Liberação com assinatura digital, que não pode ser falsificada","Atualizações do banco de dados sem perder informação"],
+   telas:[["licencas_painel","Nexora Licenças: licenças em uso, vencimentos e conexões de cada cliente"],["licencas_licenca","Ficha da licença com instalações, validade e histórico"]],
+   mods:[], extra:[],
+   stack:[["Tecnologias",["Python","Flask","SQLAlchemy","Flask-Login","Assinatura digital Ed25519 (cryptography)","API JSON","Chart.js"]]]}
+];
+
+const galeriaCelular = (p) => `
+  <div class="gallery phones-gal">
+    <div class="phone-main"><button class="main" type="button" aria-label="Ampliar tela"><img src="img/${p.telas[0][0]}.jpg" alt="${esc(p.telas[0][1])}" width="585" height="1266"></button></div>
+    <div class="phone-side">
+      <p class="cap">${esc(p.telas[0][1])}</p>
+      <div class="thumbs phone-thumbs" role="group" aria-label="Telas de ${esc(p.nome)}">${p.telas.map((t, i) => `<button type="button" aria-pressed="${i === 0}" aria-label="${esc(t[1])}" data-src="img/${t[0]}.jpg" data-cap="${esc(t[1])}"><img src="img/${t[0]}.jpg" alt=""></button>`).join("")}</div>
+    </div>
+  </div>`;
+const galeria = (p) => p.celular ? galeriaCelular(p) : `
+  <div class="gallery">
+    <div class="frame"><div class="bar"><i></i><i></i><i></i></div><button class="main" type="button" aria-label="Ampliar tela"><img src="img/${p.telas[0][0]}.jpg" alt="${esc(p.telas[0][1])}" width="1440" height="900"></button></div>
+    <p class="cap">${esc(p.telas[0][1])}</p>
+    ${p.telas.length > 1 ? `<div class="thumbs" role="group" aria-label="Telas de ${esc(p.nome)}">${p.telas.map((t, i) => `<button type="button" aria-pressed="${i === 0}" aria-label="${esc(t[1])}" data-src="img/${t[0]}.jpg" data-cap="${esc(t[1])}"><img src="img/${t[0]}.jpg" alt=""></button>`).join("")}</div>` : ""}
+  </div>`;
+const modulos = (nome, mods) => mods.length ? `
+  <div class="sub"><h4>O que ${esc(nome)} faz</h4><span>${mods.length} módulos</span></div>
+  <div class="mods short">${mods.map(([t, d]) => `<div class="mod"><h4>${esc(t)}</h4><p>${esc(d)}</p></div>`).join("")}</div>
+  <button class="btn btn-ghost more-btn" type="button" aria-expanded="false">Ver todos os ${mods.length} módulos</button>` : "";
+const extras = (ex) => ex.length ? `<div class="extra">${ex.map(([t, l]) => `<div><h4>${esc(t)}</h4><ul>${l.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}</div>` : "";
+const pilha = (st) => `<div class="sub" style="margin-top:28px"><h4>Tecnologias usadas</h4></div><dl class="stackbox">${st.map(([g, l]) => `<div><dt>${esc(g)}</dt><dd>${chips(l)}</dd></div>`).join("")}</dl>`;
+
+document.getElementById("tabs").innerHTML = produtos.map((p, i) => `<button class="tab" role="tab" id="tab-${p.id}" aria-controls="painel-${p.id}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}"><b>${esc(p.curto)}</b><small>${esc(p.aba)}</small></button>`).join("");
+document.getElementById("produtos").innerHTML = produtos.map((p, i) => `
+  <article class="panel" role="tabpanel" id="painel-${p.id}" aria-labelledby="tab-${p.id}" ${i ? "hidden" : ""}>
+    <div class="product-top">
+      ${galeria(p)}
+      <div>
+        <span class="tag">${esc(p.tag)}</span>
+        <h3>${esc(p.nome)}</h3>
+        <p class="pitch">${esc(p.pitch)}</p>
+        <p class="who">${esc(p.who)}</p>
+        <ul class="feat">${p.feat.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
+        ${p.id === "licencas" ? "" : `<a class="btn btn-sea" href="${wa("Olá, Heitor! Vi seu portfólio e quero ver uma demonstração do " + p.nome + ".")}" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-wa"/></svg>Pedir demonstração do ${esc(p.nome)}</a>`}
+      </div>
+    </div>
+    ${modulos((p.id === "studio" ? "a " : "o ") + p.nome, p.mods)}
+    ${extras(p.extra)}
+    ${pilha(p.stack)}
+  </article>`).join("");
+
+const casos = [
+  {id:"gsi-app", tag:"Sistema de gestão", nome:"GSI App (Sistema GSI Refeições)",
+   telas:[["gsi_painel","Painel gerencial: faturamento, refeições servidas, pedidos e NPS do período"],["gsi_motoristas","Motoristas e rotas: os carros no mapa, entregas feitas e km rodados no dia"],["gsi_execucao","Linha do tempo da rota: cada entrega com hora, local conferido e quem recebeu"],["gsi_m_entrega","Celular do motorista: próxima entrega, o que levar e atalhos para Waze e Google Maps"],["gsi_m_entreguei","Confirmação da entrega com nome, foto e assinatura com o dedo"],["gsi_m_acompanha","A obra acompanha a chegada: carro no mapa, entregas antes da sua e previsão"],["gsi_visao","Visão geral do período comparando ciclos e empresas"],["gsi_custos","Custos e margem por obra pela ficha técnica"],["gsi_tv","TV da cozinha com os pedidos liberados por obra, ao vivo"],["gsi_nps","Qualidade (NPS): notas e comentários das obras"],["gsi_estoque","Controle de estoque com alertas de compra"],["gsi_app","Tela de acesso, com o Joca, mascote da GSI"],["gsi_app_privacidade","Privacidade e dados: cada dado, para que serve e a base legal na LGPD"]],
+
+   fluxo:[["Pedido","a obra pede as 8 refeições (café, almoço, lanche e janta, de campo ou ADM) pelo sistema ou por um link no WhatsApp"],["Regras","não aceita data passada nem refeição repetida; fora do horário o pedido entra como pendente e o preço fica congelado"],["Produção","a cozinha e a TV da cozinha mostram o total por obra"],["Rota","paradas na ordem do menor caminho e GPS pelo Traccar Client; o app do motorista funciona sem internet"],["Entrega","foto com data, hora e obra, assinatura com o dedo e comprovante enviado no WhatsApp da obra"],["Acompanhar","a obra vê o carro no mapa, quantas entregas faltam antes da sua e a previsão de chegada"],["Medição","lançamento em lote, ciclos de cada cliente (quinzena, mês, 21 a 20, 26 a 25) e diluição de valor ao centavo"],["NF-e","a nota sai do próprio sistema direto na SEFAZ, para a GSI ou para a Fortal"]],
+   intro:"O sistema que roda a operação inteira da GSI e da Fortal: pedidos das obras, cozinha, rotas, entregas comprovadas, medições, nota fiscal, estoque e padaria. São seis perfis (cliente da obra, administrador, gestor, padaria, estoque e motorista), mais de 60 telas e funciona como aplicativo no celular.",
+   link:["https://app.gsialimentacao.com", "app.gsialimentacao.com"],
+   mods:[["Pedidos das obras","8 refeições por obra, por link no WhatsApp sem instalar nada, com preço congelado no pedido, horário restrito que deixa o pedido pendente e avaliação com estrelas."],
+     ["Aditivo do contrato","Saldo por obra e por refeição, com o total contratado, a % usada e aviso para o cliente e no painel quando passa de 80%."],
+     ["Motoristas e rotas","Rotas com saída da cozinha, ordem pelo menor caminho, mapa ao vivo, GPS pelo Traccar Client ou GPSLogger, selo Rastreador OK e registro de abastecimentos e km."],
+     ["Entrega comprovada","Foto com data, hora e obra, assinatura com o dedo e nome de quem recebeu, guardados mesmo sem internet. Só o administrador corrige uma entrega, sempre com motivo."],
+     ["Obra acompanha a chegada","Link com o carro no mapa, as entregas antes da sua, a distância pelas ruas e a previsão, atualizada a cada 30 segundos. Depois, o comprovante."],
+     ["Visão geral","Painel que compara dia, quinzena, mês e ciclos, com um resumo escrito automático (inteligência artificial opcional)."],
+     ["Medições","Lançamento em lote por dia, diluição de um valor na combinação exata de refeições até o centavo e Financeiro das obras."],
+     ["Nota fiscal eletrônica","NF-e 4.00 emitida pelo próprio sistema na SEFAZ: autorização, consulta, cancelamento, carta de correção, inutilização e DANFE em PDF, para as duas empresas."],
+     ["Custos e margem","Ficha técnica de cada refeição com os insumos do estoque, perda e custo extra, e a margem de cada obra em R$ e %."],
+     ["Estoque pela nota","Importa vários XML de NF-e ou um zip, confere com o estoque, converte unidades, calcula o custo médio e sugere compras pelo consumo."],
+     ["Padaria","Pedido de pães por loja que fica aguardando pesagem; o valor sai do peso vezes a quantidade e o preço."],
+     ["Relatórios","Excel e PDF com assinatura e a logo da GSI ou da Fortal, e o espelho de faturamento por ciclo de cada empresa."],
+     ["Auditoria","Quem fez, quando, de onde e o que mudou, com o valor antigo ao lado do novo, filtros e exportação."],
+     ["Diagnóstico e backup","Versão no ar, erros organizados, backup diário conferido, cópia no Google Drive e e-mail quando algo falha."]],
+   extra:[["Perfis de acesso",["Cliente da obra","Administrador","Gestor (sem ver valores em R$)","Padaria","Estoque","Motorista"]],
+     ["Segurança",["Senhas criptografadas","Bloqueio por tentativas","Sessão que expira","E-mail de acesso de IP novo","Só responde nos domínios oficiais","Fora do Google","Proteção CSRF e cabeçalhos de segurança"]],
+     ["LGPD e acessibilidade",["Página de privacidade e termos de uso","GPS fora da rota não é gravado","Traçado do GPS apagado em 365 dias","Só o cookie de sessão","Contraste e rótulos conferidos (WCAG AA)"]]],
+   stack:[["Back-end",["Python","Flask","SQLAlchemy","Controle de acesso por perfil (RBAC)","Duas empresas no mesmo sistema"]],["Banco e documentos",["MySQL","openpyxl (Excel)","xhtml2pdf (PDF)","XML da NF-e (nfelib, lxml)","DANFE"]],["Mapas e rastreio",["Traccar Client","GPSLogger","OpenStreetMap","Rotas pelas ruas","TomTom (trânsito, opcional)"]],["Servidor",["Linux (VPS Hostinger)","Gunicorn","systemd","Backup com rclone no Google Drive","Git e GitHub"]]]},
+  {id:"gsi-site", tag:"Site institucional", nome:"Site da GSI Alimentação",
+   telas:[["gsi_site","Página inicial com vídeo, a GSI em números e chamada para cotação"],["gsi_site_quem","Quem somos: trajetória, missão, visão e valores"],["gsi_site_solucoes","Soluções: gestão de refeitórios, refeições transportadas, cardápios e eventos"],["gsi_site_cotacao","Cotação online com aviso de uso dos dados"],["gsi_site_connect","GSI Connect: publicações da nutricionista, notícias e avaliações"],["gsi_site_acessibilidade","Página de acessibilidade com canal para relatar problemas"]],
+   intro:"Apresenta a empresa, recebe pedidos de cotação e conversa com o visitante pelo Joca, o assistente com o mascote da GSI. Tem painel próprio para a equipe atualizar o site sem programador.",
+   link:["https://gsialimentacao.com", "gsialimentacao.com"],
+   mods:[["Seis páginas","Início com vídeo e destaques, Quem Somos, Soluções, Portfólio de cases, GSI Connect e Cotação."],
+     ["Joca, o assistente","Chatbot com o mascote da GSI, que abre pelo teclado; as respostas são cadastradas e editadas no painel."],
+     ["GSI Connect","Publicações da nutricionista e notícias, mais avaliações dos clientes, que só aparecem depois de aprovadas."],
+     ["Cotação online","Formulário com CNPJ e telefone formatados enquanto digita e envio que segue para o WhatsApp da equipe comercial."],
+     ["Painel do site","Textos das páginas, posts, portfólio, respostas do Joca e aprovação de avaliações, com fotos conferidas e nome único."],
+     ["Dados sem banco","Conteúdo guardado em arquivos JSON com trava de gravação, leve para a VPS."],
+     ["Contra cópia","Só responde nos domínios oficiais, limite contra robôs, código publicado compactado e uma assinatura escondida para provar cópia."],
+     ["Acesso ao GSI App","Ligação direta do site para o sistema usado por clientes, motoristas e equipe."]],
+   extra:[["Segurança do painel",["Senha criptografada","Bloqueio de 15 minutos após 5 erros","Proteção CSRF em todos os formulários","Aviso de login de IP novo","Painel fora do Google"]],
+     ["LGPD e acessibilidade",["Política de privacidade","Termos de uso","Página de acessibilidade","Razão social e CNPJ no rodapé","Aviso de uso de dados nos formulários","Campos e botões com nome para leitores de tela"]],
+     ["Para o visitante",["Responsivo para celular","Botões de WhatsApp e Instagram","Newsletter","Bibliotecas servidas pelo próprio site"]]],
+   stack:[["Tecnologias",["Python","Flask","Flask-WTF","Jinja2","JSON","HTML, CSS e JavaScript","Swiper","IMask","Formspree","Gunicorn","Linux (VPS Hostinger)"]]]}
+];
+document.getElementById("casos").innerHTML = casos.map((c) => `
+  <article class="case" id="${c.id}">
+    <div class="case-top">
+      ${galeria({nome: c.nome, telas: c.telas})}
+      <div><span class="live"><i></i>No ar · ${esc(c.tag)}</span><h3 style="margin-bottom:12px">${esc(c.nome)}</h3><p>${esc(c.intro)}</p><a class="more" href="${c.link[0]}" target="_blank" rel="noopener">${esc(c.link[1])}</a></div>
+    </div>
+    ${c.fluxo ? `<div class="sub"><h4>Como funciona no dia a dia</h4></div><ol class="fluxo">${c.fluxo.map(([t, d]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join("")}</ol>` : ""}
+    ${modulos(c.id === "gsi-app" ? "o sistema" : "o site", c.mods)}
+    ${extras(c.extra)}
+    ${pilha(c.stack)}
+  </article>`).join("");
+
+const skills = [
+  ["Back-end (Python)", ["Python 3","Flask","Werkzeug","APIs REST e JSON","Blueprints e app factory","Jinja2","WTForms","Pillow (imagens)","segno (QR Code)","python-barcode","xmltodict","email-validator","SQLAlchemy (ORM)","Alembic / Flask-Migrate","Flask-Login","Flask-WTF","Flask-Limiter","Tarefas em segundo plano (threading)","Comandos de terminal (Click)","python-dotenv"]],
+  ["Arquitetura", ["MVC e camadas (rotas, serviços, repositórios)","Multi-tenancy (várias empresas no mesmo sistema)","Controle de acesso por perfil (RBAC)","SaaS por assinatura","Licenciamento de software","Transações e concorrência (bloqueio de linha)","Clean Code","Configuração por ambiente (.env)"]],
+  ["Banco de dados", ["MySQL","MariaDB","PyMySQL","SQLite (WAL)","Arquivos JSON sem banco","Modelagem relacional","Migrações sem perda de dados","Consultas e relatórios agregados","Backup e restauração"]],
+  ["Regras de negócio que já implementei", ["Custo médio e FEFO (vence primeiro, sai primeiro)","Curva ABC","Média móvel ponderada para estoque mínimo","Previsão de gasto (forecast)","Lotes, validade e números de série","Kits com baixa de componentes","Fechamentos por quinzena, mês ou período","Preço por cliente e obra","Horário-limite de pedidos","NPS e avaliações","Agenda sem conflito de horários"]],
+  ["Front-end e UX", ["HTML5","CSS3 (variáveis, grid, flexbox)","JavaScript","Bootstrap 5","Bootstrap Icons","Chart.js","FullCalendar","SweetAlert2","PWA (service worker e manifesto)","Telas responsivas","Design com a marca do cliente","Tema claro e escuro"]],
+  ["Mobile", ["Flutter","Dart","Material 3","Provider (gerenciamento de estado)","Streaming de áudio ao vivo (just_audio)","Reprodução em segundo plano e tela de bloqueio","Android Auto","Firebase Analytics e Remote Config","Ícones e telas de abertura por cliente","Publicação na Play Store e App Store","audio_session","shared_preferences","connectivity_plus (reconexão)","cached_network_image","url_launcher e share_plus","cryptography (Dart)","Google Fonts"]],
+  ["Segurança e LGPD", ["Senhas com Argon2 e hash seguro","Proteção CSRF","Limite de tentativas e bloqueio","Sessão que expira","Auditoria de ações por usuário","Assinatura digital Ed25519","Cookies assinados (itsdangerous)","Validação de upload e remoção de EXIF","Política de privacidade com base legal por dado","Termos de uso","Retenção e exclusão de dados","Consentimento revogável"]],
+  ["Acessibilidade", ["Formulários com rótulos para leitores de tela","TalkBack e VoiceOver","Navegação pelo teclado","Contraste e foco visível","Área de toque mínima","Fonte ampliada sem quebrar a tela","Reduzir animações","Página de acessibilidade com canal de reporte"]],
+  ["Integrações", ["NF-e (leitura de XML)","SEFAZ (dados fiscais)","WhatsApp por link","Traccar (GPS)","OpenStreetMap e TomTom","Impressora térmica ESC/POS","Código de barras Code 128 e leitor USB","QR Code","Metadados ICY de rádio","API de busca do iTunes","Google Apps Script (Planilhas, Docs, Drive, e-mail)","GLPI","E-mail SMTP"]],
+  ["Documentos e relatórios", ["PDF gerado no servidor (xhtml2pdf)","CSV que abre no Excel","Exportação em Excel e PDF","Relatórios para impressão","Etiquetas com código de barras","HTML de e-mail compatível com Outlook","Documentos Google gerados por modelo"]],
+  ["Infraestrutura e DevOps", ["Linux","VPS (Hostinger)","Gunicorn","Waitress (Windows)","Docker e Docker Compose","Serviços systemd","Deploy por SSH e FileZilla","Domínios e HTTPS","Zabbix","Grafana","Git e GitHub"]],
+  ["Qualidade", ["Testes automatizados com pytest","1.398 testes no Nexora Studio e 1.442 somando os produtos","Playwright (testes e capturas no navegador)","GitHub Actions","Testes de widget no Flutter","Testes de acessibilidade","Testes de ponta a ponta","Análise estática (flutter analyze)","Dados de demonstração (seed)","Documentação de instalação e uso"]],
+  ["Suporte, redes e operação", ["Suporte N1 e N2","Redes e provisionamento","Equipamentos Huawei","Help desk e CRM (VOALLE)","ITSM com GLPI","Análise de SLA","Atendimento Reclame Aqui","Controle de estoque de equipamentos"]],
+  ["Gestão e negócio", ["Levantamento de requisitos","Mapeamento de processos","Coordenação de equipes de campo","Treinamento de usuários","Implantação em clientes","Suporte pós-venda"]]
+];
+document.getElementById("skills").innerHTML = skills.map(([t, l]) => `<div class="skill"><h4>${esc(t)}</h4><div class="chips">${chips(l)}</div></div>`).join("");
+
+const geral = wa("Olá, Heitor! Vi seu portfólio e quero conversar sobre um sistema para a minha empresa.");
+document.querySelectorAll("a.wa").forEach((a) => { a.href = geral; a.target = "_blank"; a.rel = "noopener"; });
+
+/* abas */
+const tabs = [...document.querySelectorAll(".tab")];
+const abrir = (tab, foco) => {
+  tabs.forEach((t) => {
+    const on = t === tab;
+    t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1;
+    document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+  });
+  if (foco) tab.focus();
+};
+tabs.forEach((t, i) => {
+  t.addEventListener("click", () => {
+    abrir(t);
+    const top = document.getElementById("tabs").getBoundingClientRect().top;
+    if (top < 60) document.getElementById("tabs").scrollIntoView({block:"start"});
+  });
+  t.addEventListener("keydown", (e) => {
+    const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (d) { e.preventDefault(); abrir(tabs[(i + d + tabs.length) % tabs.length], true); }
+  });
+});
+const doHash = () => { const t = document.getElementById("tab-" + location.hash.slice(1)); if (t) { abrir(t); document.getElementById("sistemas").scrollIntoView(); } };
+window.addEventListener("hashchange", doHash); doHash();
+
+const dlg = document.getElementById("zoom");
+document.addEventListener("click", (e) => {
+  const mb = e.target.closest(".more-btn");
+  if (mb) {
+    const grid = mb.previousElementSibling, aberto = grid.classList.toggle("short") === false;
+    mb.setAttribute("aria-expanded", aberto);
+    mb.textContent = aberto ? "Mostrar menos" : `Ver todos os ${grid.children.length} módulos`;
+    return;
+  }
+  const t = e.target.closest(".thumbs button");
+  if (t) {
+    const g = t.closest(".gallery"), img = g.querySelector(".main img");
+    img.src = t.dataset.src; img.alt = t.dataset.cap;
+    g.querySelector(".cap").textContent = t.dataset.cap;
+    g.querySelectorAll(".thumbs button").forEach((b) => b.setAttribute("aria-pressed", String(b === t)));
+    return;
+  }
+  const m = e.target.closest(".main");
+  if (m && dlg.showModal) {
+    const img = m.querySelector("img");
+    document.getElementById("zoom-img").src = img.src;
+    document.getElementById("zoom-img").alt = img.alt;
+    document.getElementById("zoom-cap").textContent = img.alt;
+    dlg.showModal();
+  }
+});
+document.getElementById("fechar").addEventListener("click", () => dlg.close());
+dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+}
+</script>
+</body>
+</html>
