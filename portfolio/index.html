@@ -139,6 +139,7 @@ p{margin:0 0 1em}
 .more-btn{margin-top:6px}
 
 .extra{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+.extra:has(> div:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}
 .extra>div{background:var(--soft);border-radius:14px;padding:18px 20px}
 .extra h4{font-size:16px;margin-bottom:8px}
 .extra ul{margin:0;padding-left:18px;color:var(--mute);font-size:15px;display:grid;gap:4px}
@@ -689,15 +690,14 @@ const casos = [
      ["Relatórios","Excel e PDF com assinatura e a logo da GSI ou da Fortal, e o espelho de faturamento por ciclo de cada empresa."],
      ["Auditoria","Quem fez, quando, de onde e o que mudou, com o valor antigo ao lado do novo, filtros e exportação."],
      ["Diagnóstico e backup","Versão no ar, erros organizados, backup diário conferido, cópia no Google Drive e e-mail quando algo falha."],
-     ["Funciona sem internet","Entregas e pontos de GPS ficam guardados no celular e são enviados sozinhos quando a conexão volta, sem duplicar."],
-     ["Rastreio que não perde pontos","Quando o rastreador descarrega muitos pontos de uma vez, o servidor organiza a fila e tenta de novo sozinho. Leituras imprecisas e saltos impossíveis são descartados, e um trecho sem sinal é medido pelas ruas."],
-     ["Rápido no celular","Telas pré-carregadas, navegação sem recarregar a página, arquivos compactados guardados no navegador e bibliotecas servidas pelo próprio servidor."],
-     ["À prova de falhas do dia a dia","O mesmo pedido nunca é enviado duas vezes, internet ruim não trava a tela e, se a sessão expira, o que foi digitado volta preenchido depois do login (senhas e arquivos nunca são guardados)."],
-     ["Diluição sob medida","Escolha entre só café, almoço, lanche, janta ou tudo, e se inclui sábado, domingo ou os dois."]],
+     ["Rastreio confiável","Traccar Client com a tela do celular bloqueada, celular configurado por QR Code e ligado ao motorista com um clique. Leituras imprecisas e saltos impossíveis são descartados, e sem sinal o trecho é medido pelas ruas."],
+     ["Funciona sem internet","Entregas e pontos de GPS ficam guardados no celular e sobem sozinhos quando a conexão volta, sem duplicar. Um pico de envios entra em fila e nenhum ponto se perde."],
+     ["Formulários à prova de falha","O mesmo pedido nunca vai duas vezes no duplo clique; se a sessão expira, o que foi digitado volta preenchido depois do login, e internet ruim não trava a tela."],
+     ["Rápido no celular","Telas pré-carregadas, navegação sem recarregar a página, arquivos compactados guardados no navegador e layout que não estoura para os lados."]],
    extra:[["Perfis de acesso",["Cliente da obra","Administrador","Gestor (sem ver valores em R$)","Padaria","Estoque","Motorista"]],
-     ["Segurança",["Senhas criptografadas","Bloqueio por tentativas, por usuário e pela conexão real","Sessão que expira","E-mail de acesso de IP novo","Conta desativada sai na hora, inclusive do celular","Trocar a senha derruba os acessos antigos","Aviso quando a senha de um administrador muda","Só responde nos domínios oficiais","Links enviados sempre com o domínio oficial","Fotos e XML conferidos pelo conteúdo do arquivo","Cada cliente só vê a própria empresa e obras","Fora do Google","Proteção CSRF, CSP, HTTPS obrigatório e cabeçalhos de segurança"]],
-     ["Auditoria de segurança",["Revisão pelo método security-audit da Cloudflare","Cada falha comprovada em teste isolado, com dados fictícios","Acesso testado com cada tipo de usuário","25 cenários de uso real: queda de internet, bateria, sessão expirada, duplo clique e mais"]],
-     ["LGPD e acessibilidade",["Página de privacidade, termos de uso e acessibilidade","Coleta só do necessário","GPS fora da rota não é gravado","Traçado do GPS apagado em 365 dias","Só o cookie de sessão","Contraste e rótulos conferidos (WCAG AA)","Páginas de erro amigáveis"]]],
+     ["Segurança",["Senhas criptografadas","Bloqueio por tentativas","Sessão que expira","E-mail de acesso de IP novo","Só responde nos domínios oficiais","Fora do Google","Proteção CSRF e cabeçalhos de segurança","Conta desativada perde o acesso na hora","Trocar a senha derruba os acessos antigos","Aviso quando a senha de um administrador muda","Links do WhatsApp e do QR só com o domínio oficial","Uploads conferidos pelo conteúdo do arquivo","Cada cliente vê só a própria empresa e obras","Nenhuma senha no código-fonte"]],
+     ["LGPD e acessibilidade",["Página de privacidade e termos de uso","GPS fora da rota não é gravado","Traçado do GPS apagado em 365 dias","Só o cookie de sessão","Contraste e rótulos conferidos (WCAG AA)"]],
+     ["Testado como no uso real",["Auditoria de segurança: só conta falha comprovada, testada em ambiente isolado com dados fictícios","25 cenários reais conferidos: queda de internet, bateria, sessão expirada, duplo clique, arquivo grande","Dezenas de envios de GPS ao mesmo tempo sem perder nenhum","Acesso testado entrando como cada tipo de usuário"]]],
    stack:[["Back-end",["Python","Flask","SQLAlchemy","Controle de acesso por perfil (RBAC)","Duas empresas no mesmo sistema"]],["Banco e documentos",["MySQL","openpyxl (Excel)","xhtml2pdf (PDF)","XML da NF-e (nfelib, lxml)","DANFE"]],["Mapas e rastreio",["Traccar Client","GPSLogger","OpenStreetMap","Rotas pelas ruas","TomTom (trânsito, opcional)"]],["Servidor",["Linux (VPS Hostinger)","Gunicorn","systemd","Backup com rclone no Google Drive","Git e GitHub"]]]},
   {id:"gsi-site", tag:"Site institucional", nome:"Site da GSI Alimentação",
    telas:[["gsi_site","Página inicial com vídeo, a GSI em números e chamada para cotação"],["gsi_site_quem","Quem somos: trajetória, missão, visão e valores"],["gsi_site_solucoes","Soluções: gestão de refeitórios, refeições transportadas, cardápios e eventos"],["gsi_site_cotacao","Cotação online com aviso de uso dos dados"],["gsi_site_connect","GSI Connect: publicações da nutricionista, notícias e avaliações"],["gsi_site_acessibilidade","Página de acessibilidade com canal para relatar problemas"]],
@@ -711,13 +711,12 @@ const casos = [
      ["Dados sem banco","Conteúdo guardado em arquivos JSON com trava de gravação, leve para a VPS."],
      ["Contra cópia","Só responde nos domínios oficiais, limite contra robôs, código publicado compactado e uma assinatura escondida para provar cópia."],
      ["Acesso ao GSI App","Ligação direta do site para o sistema usado por clientes, motoristas e equipe."],
-     ["Bonito ao compartilhar","Imagem, título e descrição próprios em cada página quando o link é mandado no WhatsApp e nas redes."],
-     ["Encontrado no Google","Título e descrição únicos por página, endereço canônico, sitemap e dados da empresa (razão social, CNPJ, endereço e telefone) no formato que o Google lê."],
-     ["Citado por IAs","Arquivo que apresenta a empresa ao ChatGPT, ao Gemini e ao Perplexity (GEO)."],
-     ["Muito mais leve","Vídeo da capa de 4,7 MB para 0,45 MB, animação de entrada de 4,7 MB para 2 MB e foto do mascote de 593 KB para 35 KB, com a mesma imagem na tela."],
-     ["WhatsApp sempre à mão","Botão fixo no celular, com a mensagem de cotação já pronta."]],
-   extra:[["Segurança do painel",["Senha criptografada","Bloqueio de 15 minutos após 5 erros","Proteção CSRF em todos os formulários","Aviso de login de IP novo","A sessão cai se a senha muda","Painel fora do Google e sem cache","Imagens enviadas conferidas pelo conteúdo","Política de conteúdo (CSP) e HTTPS obrigatório"]],
-     ["LGPD e acessibilidade",["Política de privacidade","Termos de uso","Página de acessibilidade","Razão social e CNPJ no rodapé","Aviso de uso de dados nos formulários","Só cookies essenciais, sem precisar de banner","Campos e botões com nome para leitores de tela"]],
+     ["Bonito ao compartilhar","Cada página com imagem, título e descrição próprios no WhatsApp e nas redes, e botão fixo de WhatsApp no celular com a mensagem de cotação pronta."],
+     ["Google (SEO)","Título e descrição únicos por página, endereço canônico, sitemap e os dados da empresa (razão social, CNPJ, endereço e telefone) no formato que o Google lê."],
+     ["Citado por IAs (GEO)","Um arquivo que apresenta a empresa ao ChatGPT, Gemini e Perplexity, para a GSI aparecer nas respostas."],
+     ["Mídia muito mais leve","Mesma imagem na tela com bem menos peso: vídeo da capa de 4,7 MB para 0,45 MB e foto do mascote de 593 KB para 35 KB."]],
+   extra:[["Segurança do painel",["Senha criptografada","Bloqueio de 15 minutos após 5 erros","Proteção CSRF em todos os formulários","Aviso de login de IP novo","Painel fora do Google","A sessão cai se a senha muda","Painel sem cache no navegador"]],
+     ["LGPD e acessibilidade",["Política de privacidade","Termos de uso","Página de acessibilidade","Razão social e CNPJ no rodapé","Aviso de uso de dados nos formulários","Campos e botões com nome para leitores de tela","Só cookies essenciais, sem banner de cookies"]],
      ["Para o visitante",["Responsivo para celular","Botões de WhatsApp e Instagram","Newsletter","Bibliotecas servidas pelo próprio site"]]],
    stack:[["Tecnologias",["Python","Flask","Flask-WTF","Jinja2","JSON","HTML, CSS e JavaScript","Swiper","IMask","Formspree","Gunicorn","Linux (VPS Hostinger)"]]]}
 ];
