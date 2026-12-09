@@ -355,7 +355,7 @@ dialog button{position:fixed;top:14px;right:14px;min-width:46px;min-height:46px;
     <div><b>UNIT · 2025</b>Bacharel em Sistemas de Informação</div>
     <div><b>4 produtos Nexora</b>estoque, refeitório, barbearias e estúdios, app de rádio</div>
     <div><b>2 sistemas no ar</b>site e gestão da GSI Alimentação, em uso diário</div>
-    <div><b>+1.400 testes</b>automatizados nos produtos</div>
+    <div><b>1.442 testes</b>automatizados, revisados em dezembro de 2026</div>
   </div>
 </div>
 
@@ -531,7 +531,7 @@ const entregas = [
   ["i-brand", "Com a marca da sua empresa", "Nome, logo e cores do cliente no sistema, nos relatórios, nas etiquetas e no terminal."],
   ["i-lock", "Segurança de verdade", "Senhas criptografadas, perfis de acesso, bloqueio de tentativas, proteção contra envio forjado e registro de quem fez cada ação."],
   ["i-doc", "LGPD, privacidade e termos de uso", "Política de privacidade dizendo o que é guardado, para quê e por quanto tempo, termos de uso e só o cookie necessário."],
-  ["i-access", "Acessibilidade", "Campos com nome para leitores de tela, botões descritos, navegação pelo teclado, zoom liberado e bom contraste."],
+  ["i-access", "Acessibilidade", "Campos com nome para leitores de tela, botões descritos, navegação pelo teclado, zoom liberado e bom contraste, conferidos com axe-core (WCAG 2.1 AA)."],
   ["i-phone", "No computador e no celular", "Telas que se ajustam a qualquer tamanho; quando faz sentido, instala no celular como aplicativo."],
   ["i-chart", "Painéis e relatórios", "Gráficos, relatórios para imprimir ou salvar em PDF e exportação em planilha que abre no Excel."],
   ["i-plug", "Integrações", "NF-e por XML, WhatsApp, impressora térmica, leitor de código de barras, GPS e Google Workspace."],
@@ -558,7 +558,7 @@ const produtos = [
      ["Relatórios","Posição do estoque, consumo por departamento e centro de custo, validades, curva ABC e estoque mínimo sugerido."],
      ["Etiquetas e avisos","Etiqueta com código de barras para a prateleira e alertas de estoque baixo e de validade."]],
    extra:[["Perfis de acesso",["Operador: lança saídas para os setores e consulta","Gestor: compras, ajustes, inventário e relatórios","Administrador: usuários e dados da empresa"]],
-     ["Segurança e dados",["Cada movimento guarda quem fez e quando","Nada é apagado: correções entram como ajuste","Operações com vários itens gravam tudo ou nada"]],
+     ["Segurança e dados",["Login trava após 5 senhas erradas e a sessão expira sozinha","Cada movimento guarda quem fez e quando","Nada é apagado: correções entram como ajuste","Operações com vários itens gravam tudo ou nada"]],
      ["Implantação",["Importação de produtos por planilha","Funciona na nuvem ou na rede interna","Exportação dos relatórios em planilha"]]],
    stack:[["Back-end",["Python 3","Flask 3","SQLAlchemy","Alembic (migrações)","Flask-Login","Flask-WTF (CSRF)"]],["Banco de dados",["MySQL","PyMySQL","SQLite para testes locais","Transações com bloqueio de linha"]],["Telas",["HTML, CSS e JavaScript","Jinja2","Chart.js","Bootstrap Icons","Layout responsivo"]],["Integrações",["NF-e (XML com xmltodict)","Código de barras Code 128 (python-barcode)","Leitor USB","Exportação CSV"]],["Segurança e servidor",["Licença com assinatura digital Ed25519 (cryptography)","Verificação em segundo plano (threading)","Gunicorn (Linux)","Waitress (Windows)","Testes com pytest"]]]},
   {id:"refeitorio", curto:"Refeitório", aba:"Refeitório corporativo", tag:"Refeitório corporativo", nome:"Nexora Refeitório",
@@ -577,7 +577,7 @@ const produtos = [
      ["Colaboradores","Cadastro com matrícula, departamento e cargo, ou importação da planilha do RH de uma vez."],
      ["Impressão do ticket","Agente pequeno no computador do terminal, com token, que imprime mesmo com o sistema na nuvem."]],
    extra:[["Perfis de acesso",["Colaborador: só usa o terminal","Gestor: libera e acompanha o próprio departamento","Auditor: consulta tudo, sem alterar","Administrador: cadastros, preços e terminal"]],
-     ["Segurança e dados",["Terminal só abre no computador ativado","Bloqueio após senhas erradas seguidas","Senhas criptografadas e histórico de lançamentos"]],
+     ["Segurança e dados",["Login trava após 5 senhas erradas e a sessão expira sozinha","Terminal só abre no computador ativado","Bloqueio após senhas erradas seguidas","Senhas criptografadas e histórico de lançamentos"]],
      ["Implantação",["Importação dos colaboradores do RH","Configuração de horários e preços","Exportação detalhada em planilha"]]],
    stack:[["Back-end",["Python 3","Flask 3","SQLAlchemy","Alembic (migrações)","Flask-Login","Flask-WTF (CSRF)"]],["Banco de dados",["MySQL","PyMySQL","SQLite para testes locais"]],["Telas",["HTML, CSS e JavaScript","Jinja2","Chart.js","Bootstrap Icons","Terminal em tela cheia"]],["Relatórios",["PDF no servidor (xhtml2pdf)","CSV que abre no Excel","Previsão de gasto (forecast)"]],["Hardware",["Impressora térmica ESC/POS (58 e 80 mm)","Agente de impressão em Python (servidor HTTP com várias threads)","Windows (pywin32) e Linux (CUPS)","Leitor de crachá"]],["Segurança e servidor",["Terminal autorizado por cookie assinado (itsdangerous)","Limite de tentativas","Licença Ed25519","Gunicorn e Waitress","Testes com pytest"]]]},
   {id:"studio", curto:"Studio", aba:"Barbearias e estúdios", tag:"Barbearias e estúdios de tatuagem", nome:"Nexora Studio",
