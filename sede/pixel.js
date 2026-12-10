@@ -1,0 +1,152 @@
+// Sede Nexora · utilitários de pixel art isométrica (desenho nítido, sem suavização)
+// © Nexora Team · Heitor Freitas Melo
+export const TW = 32, TH = 16;
+export const O = { x: 0, y: 0 }; // origem da sala na tela interna
+
+export const iso = (x, y, z = 0) => [Math.round(O.x + (x - y) * (TW / 2)), Math.round(O.y + (x + y) * (TH / 2) - z)];
+export function tela2tile(sx, sy) { const a = (sx - O.x) / (TW / 2), b = (sy - O.y) / (TH / 2); return [(a + b) / 2, (b - a) / 2]; }
+
+export function px(g, x, y, c, w = 1, h = 1) { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); }
+
+// preenchimento de polígono convexo por linhas (bordas nítidas)
+export function poly(g, pts, cor) {
+  g.fillStyle = cor;
+  let y0 = Infinity, y1 = -Infinity; pts.forEach(([, y]) => { y0 = Math.min(y0, y); y1 = Math.max(y1, y); });
+  for (let y = Math.ceil(y0); y < Math.ceil(y1); y++) {
+    const yc = y + 0.5; let xa = Infinity, xb = -Infinity;
+    for (let i = 0; i < pts.length; i++) {
+      const [ax, ay] = pts[i], [bx, by] = pts[(i + 1) % pts.length];
+      if ((yc >= Math.min(ay, by)) && (yc < Math.max(ay, by))) { const x = ax + ((yc - ay) / (by - ay)) * (bx - ax); xa = Math.min(xa, x); xb = Math.max(xb, x); }
+    }
+    if (xb > xa) g.fillRect(Math.round(xa), y, Math.round(xb) - Math.round(xa), 1);
+  }
+}
+export function linha(g, x0, y0, x1, y1, cor) {
+  g.fillStyle = cor; x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
+  const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let e = dx + dy;
+  for (let i = 0; i < 2000; i++) { g.fillRect(x0, y0, 1, 1); if (x0 === x1 && y0 === y1) break; const e2 = 2 * e; if (e2 >= dy) { e += dy; x0 += sx; } if (e2 <= dx) { e += dx; y0 += sy; } }
+}
+
+// clareia / escurece uma cor hex
+export function tom(hex, f) {
+  const n = parseInt(hex.slice(1), 16); let r = n >> 16, gg = (n >> 8) & 255, b = n & 255;
+  if (f > 0) { r += (255 - r) * f; gg += (255 - gg) * f; b += (255 - b) * f; } else { r *= 1 + f; gg *= 1 + f; b *= 1 + f; }
+  return '#' + [r, gg, b].map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+}
+
+// caixa isométrica: base de (x,y) a (x+w,y+d) em tiles, altura h px a partir de z
+export function caixa(g, x, y, w, d, h, z, cor, { topo, esq, dir, contorno = true } = {}) {
+  const t = topo || tom(cor, 0.18), l = esq || cor, r = dir || tom(cor, -0.22);
+  const A = iso(x, y, z + h), B = iso(x + w, y, z + h), Cc = iso(x + w, y + d, z + h), D = iso(x, y + d, z + h);
+  const B0 = iso(x + w, y, z), C0 = iso(x + w, y + d, z), D0 = iso(x, y + d, z);
+  if (h > 0) { poly(g, [D, Cc, C0, D0], l); poly(g, [Cc, B, B0, C0], r); }
+  poly(g, [A, B, Cc, D], t);
+  if (contorno) {
+    const k = tom(cor, -0.55);
+    linha(g, A[0], A[1], B[0], B[1], k); linha(g, B[0], B[1], Cc[0], Cc[1], k); linha(g, Cc[0], Cc[1], D[0], D[1], k); linha(g, D[0], D[1], A[0], A[1], k);
+    if (h > 0) { linha(g, D[0], D[1], D0[0], D0[1], k); linha(g, B[0], B[1], B0[0], B0[1], k); linha(g, Cc[0], Cc[1], C0[0], C0[1], k); linha(g, D0[0], D0[1], C0[0], C0[1], k); linha(g, C0[0], C0[1], B0[0], B0[1], k); }
+    linha(g, D[0], D[1], Cc[0], Cc[1], tom(t, 0.25));
+  }
+  return { x0: D0[0], x1: B0[0], y0: A[1], y1: C0[1] };
+}
+// retângulo pintado na parede esquerda (plano x=0) ou direita (plano y=0)
+export function paredeE(g, y0, y1, z0, z1, cor, x = 0) { poly(g, [iso(x, y0, z1), iso(x, y1, z1), iso(x, y1, z0), iso(x, y0, z0)], cor); }
+export function paredeD(g, x0, x1, z0, z1, cor, y = 0) { poly(g, [iso(x0, y, z1), iso(x1, y, z1), iso(x1, y, z0), iso(x0, y, z0)], cor); }
+// piso: losango de um tile
+export function piso(g, x, y, cor, w = 1, d = 1, z = 0) { poly(g, [iso(x, y, z), iso(x + w, y, z), iso(x + w, y + d, z), iso(x, y + d, z)], cor); }
+
+// desenha um mapa de pixels (linhas de texto + paleta), opcionalmente espelhado
+export function mapa(g, x, y, linhas, pal, esp = false) {
+  const w = Math.max(...linhas.map((l) => l.length));
+  for (let j = 0; j < linhas.length; j++) for (let i = 0; i < w; i++) { const ch = linhas[j][i]; if (!ch || ch === '.' || ch === ' ' || !pal[ch]) continue; g.fillStyle = pal[ch]; g.fillRect(Math.round(x + (esp ? w - 1 - i : i)), Math.round(y + j), 1, 1); }
+}
+
+// etiqueta em fonte pixel
+export function etiqueta(g, txt, cx, y, { cor = '#f4f2ff', fundo = 'rgba(14,11,34,.86)', borda = null, fonte = '8px Pixelify Sans' } = {}) {
+  g.font = fonte; const w = Math.ceil(g.measureText(txt).width) + 8, x = Math.round(cx - w / 2);
+  g.fillStyle = fundo; g.fillRect(x, y, w, 11); if (borda) { g.fillStyle = borda; g.fillRect(x, y + 10, w, 1); }
+  g.fillStyle = cor; g.textBaseline = 'top'; g.fillText(txt, x + 4, y + 2);
+  return { x0: x, x1: x + w, y0: y, y1: y + 11 };
+}
+
+// ---------- o Heitor em pixel art (16x28), 4 direções por espelhamento, 3 quadros de caminhada ----------
+const PAL = {
+  k: '#1b1424', H: '#3f2618', h: '#5e3a22', l: '#83552f', L: '#a06a3c',
+  S: '#f2c9a0', s: '#d9a479', G: '#e2b862', w: '#cfe6ff', e: '#1b1424', m: '#5e3a22',
+  C: '#5b6472', c: '#434b57', b: '#e9e9ef', J: '#2f3e5e', j: '#24304a', T: '#f4f4f8', t: '#b9bccb', n: '#3fc3ff',
+};
+// partes desenhadas com retângulos para permitir animação
+export function heitor(g, cx, by, { dir = 'se', quadro = 0, acao = null, t = 0 } = {}) {
+  const frente = dir === 'se' || dir === 'sw', esp = dir === 'sw' || dir === 'nw';
+  const x0 = Math.round(cx - 8), y0 = Math.round(by - 28);
+  const R = (x, y, c, w = 1, h = 1) => { g.fillStyle = PAL[c] || c; g.fillRect(x0 + (esp ? 16 - x - w : x), y0 + y, w, h); };
+  const passo = quadro === 1 ? 1 : quadro === 2 ? -1 : 0;
+  const pula = acao === 'pular' ? -Math.round(Math.abs(Math.sin(t * 9)) * 4) : 0;
+  const yo = pula + (quadro ? 0 : 0);
+  const Y = (y) => y + yo;
+  // sombra
+  g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(x0 + 3, y0 + 27, 10, 2); g.fillRect(x0 + 2, y0 + 28, 12, 1);
+  // pernas e tênis
+  const pe = (x, d) => { R(x, Y(20 + Math.min(0, d)), 'k', 4, 6 + Math.max(0, d)); R(x + 1, Y(20), 'J', 2, 5 + d); R(x + (frente ? 2 : 1), Y(20), 'j', 1, 5 + d); R(x, Y(25 + d), 'T', 4, 2); R(x, Y(26 + d), 't', 4, 1); };
+  pe(4, passo > 0 ? 1 : 0); pe(8, passo < 0 ? 1 : 0);
+  // tronco (camisa cinza de botão)
+  R(3, Y(12), 'k', 10, 9); R(4, Y(12), 'C', 8, 8); R(10, Y(13), 'c', 2, 7); R(4, Y(19), 'c', 8, 1);
+  if (frente) { R(7, Y(12), 'c', 2, 2); R(6, Y(12), 'C', 1, 1); R(8, Y(14), 'b'); R(8, Y(16), 'b'); R(8, Y(18), 'b'); R(5, Y(14), 'n'); }
+  // braços (balançam ao andar)
+  const ba = acao === 'acenar' ? null : passo;
+  const braco = (x, d) => { R(x, Y(12 + d), 'k', 3, 8); R(x + 1, Y(13 + d), 'C', 1, 5); R(x + 1, Y(18 + d), 'S', 1, 2); };
+  braco(1, ba === null ? 0 : -ba); if (acao === 'acenar') { const s = Math.sin(t * 14) > 0 ? 0 : 1; R(12 + s, Y(5), 'k', 3, 8); R(13 + s, Y(6), 'S', 1, 2); R(13 + s, Y(8), 'C', 1, 4); } else braco(12, ba);
+  if (acao === 'digitar') { R(12, Y(17), 'S', 2, 1); R(2, Y(17), 'S', 2, 1); }
+  // pescoço e cabeça
+  R(6, Y(11), 'k', 4, 2); R(7, Y(11), 's', 2, 1);
+  R(3, Y(3), 'k', 10, 9); R(4, Y(3), 'S', 8, 8); R(4, Y(9), 's', 8, 1);
+  if (frente) {
+    // orelhas
+    R(3, Y(6), 'S'); R(12, Y(6), 's');
+    // óculos redondos dourados e olhos
+    R(4, Y(5), 'G', 3, 1); R(4, Y(7), 'G', 3, 1); R(4, Y(6), 'G'); R(6, Y(6), 'G'); R(5, Y(6), 'e');
+    R(9, Y(5), 'G', 3, 1); R(9, Y(7), 'G', 3, 1); R(9, Y(6), 'G'); R(11, Y(6), 'G'); R(10, Y(6), 'e');
+    R(7, Y(6), 'G', 2, 1);
+    if (acao === 'piscar') { R(5, Y(6), 'S'); R(10, Y(6), 'S'); }
+    // nariz, bigode e cavanhaque
+    R(8, Y(8), 's'); R(6, Y(9), 'm', 4, 1); R(7, Y(10), 'm', 2, 1);
+    if (acao === 'feliz' || acao === 'acenar') { R(6, Y(9), 'm', 4, 1); R(7, Y(10), 'k', 2, 1); }
+  }
+  // cabelo cacheado com volume
+  const cab = frente ? [
+    '..kkkkkkkk..', '.kHlhLhlHhk.', 'kHhLhHlhLhHk', 'kHlhHLhHhlHk', 'kHHhHhHHhHHk', 'kHHk....kHHk', 'kHk......kHk',
+  ] : [
+    '..kkkkkkkk..', '.kHlhLhlHhk.', 'kHhLhHlhLhHk', 'kHlhHLhHhlHk', 'kHHhHhHHhHHk', 'kHhHhHHhHhHk', 'kHHhHhHhHHHk', 'kHhHHhHHhHHk', '.kHhHHHhHHk.', '..kkkkkkkk..',
+  ];
+  for (let j = 0; j < cab.length; j++) for (let i = 0; i < 12; i++) { const c = cab[j][i]; if (c === '.') continue; R(2 + i, Y(-1 + j), c); }
+}
+
+// ---------- animais ----------
+export function gato(g, cx, by, { esp = false, quadro = 0, dorme = false, t = 0 } = {}) {
+  const pal = { k: '#2a1a12', o: '#e8913a', O: '#c56f22', w: '#fff3e0', e: '#2d8a3c', p: '#f59fb0' };
+  const corpo = dorme ? ['....kkkk......', '..kkoOoOkk.kk.', '.kOoOoOoOokok.', 'kOoOoOoOoOoOk.', 'kwwoOoOoOwwk..', '.kkkkkkkkkk...'] :
+    quadro ? ['k.k..........', 'kok........k.', 'kooo......kok', 'kweo.kkkkkok.', 'koOoOoOoOok..', '.kOoOoOoOk...', '.k.k...k.k...'] :
+             ['k.k..........', 'kok.........k', 'kooo.......ko', 'kweo.kkkkkkok', 'koOoOoOoOok..', '.kOoOoOoOk...', '.kk.k..k.kk..'];
+  const x = Math.round(cx - 7), y = Math.round(by - corpo.length);
+  g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(x + 1, by, 11, 1);
+  mapa(g, x, y, corpo, pal, esp);
+  if (dorme) { g.fillStyle = '#cfe6ff'; g.font = '8px Pixelify Sans'; g.fillText('z', x + (esp ? -2 : 12), y - 4 - Math.round((t * 3) % 4)); }
+}
+export function cachorro(g, cx, by, { esp = false, quadro = 0, deitado = false, abana = 0 } = {}) {
+  const pal = { k: '#2a1a12', c: '#d4934a', C: '#b5733a', w: '#f6e3c4', n: '#1b1424', r: '#e0566b' };
+  const rabo = abana ? '.k' : 'k.';
+  const corpo = deitado ? ['.......kk.....', '......kcck....', 'kk.kkkkcnc....', 'kckcCcCcccck..', 'kcCcCcCcwwck..', '.kkkkkkkkkk...'] :
+    ['........kk....', '.......kcck...', rabo + '.....kcCnk..', 'kckkkkkkcck...', '.kcCcCcCcwk...', '.kcCcCcCcck...', quadro ? '.k.k...k.k....' : '..k.k...k.k...', quadro ? '.k..k..k..k...' : '..k.k...k.k...'];
+  const x = Math.round(cx - 7), y = Math.round(by - corpo.length);
+  g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(x + 1, by, 12, 1);
+  mapa(g, x, y, corpo, pal, esp);
+}
+export function papagaio(g, x, y, { quadro = 0, fala = false } = {}) {
+  const pal = { k: '#13221a', g: '#2fb14a', G: '#1f8a36', y: '#f3d23a', r: '#e2453a', b: '#3a7be0', w: '#ffffff', p: '#5e3a22' };
+  const s = quadro ? ['..kkk..', '.kyyrk.', '.kwkyk.', 'kgggyk.', 'kgGgk..', 'kgGgk..', 'kgbGk..', '.kbk...', '..k....'] : ['..kkk..', '.kyyrk.', '.kwkyk.', '.kgggk.', 'kgGgk..', 'kgGgk..', 'kgbGk..', '.kbk...', '..k....'];
+  mapa(g, x, y + (quadro ? 1 : 0), s, pal);
+  if (fala) { g.fillStyle = '#ffffff'; g.fillRect(x + 8, y - 4, 2, 2); }
+}
+export function peixe(g, x, y, cor, esp) { mapa(g, x, y, ['.kk.k', 'kccck', '.kk.k'], { k: tom(cor, -0.5), c: cor }, esp); }
+export function lagartixa(g, x, y, esp) { mapa(g, x, y, ['k...k.', '.kkkkkkk', 'k...k...'], { k: '#9bb07a' }, esp); }
+export function passaro(g, x, y, q) { mapa(g, x, y, q ? ['k...k', '.k.k.', '..k..'] : ['.....', 'kk.kk', '..k..'], { k: '#2a2a3a' }); }
