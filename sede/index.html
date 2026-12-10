@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sede Nexora · Heitor Freitas Melo</title>
+<meta name="description" content="Ande pela sede 3D da Nexora Team e experimente os sistemas funcionando: agenda de gravações, app de rádio, refeitório, estoque, barbearias e cases reais. Por Heitor Freitas Melo, Aracaju/SE.">
+<meta name="author" content="Nexora Team · Heitor Freitas Melo">
+<meta name="theme-color" content="#05030f">
+<link rel="canonical" href="https://heitorfmelo.github.io/sede/">
+<link rel="icon" href="img/favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Sede Nexora · ande pela sede e teste os sistemas">
+<meta property="og:description" content="Uma sede 3D onde cada sala é um produto ou case real da Nexora Team. Entre, ande e experimente.">
+<meta property="og:image" content="https://heitorfmelo.github.io/sede/img/og.jpg">
+<meta property="og:url" content="https://heitorfmelo.github.io/sede/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Sede Nexora","url":"https://heitorfmelo.github.io/sede/","inLanguage":["pt-BR","en"],"author":{"@type":"Person","name":"Heitor Freitas Melo","jobTitle":"Desenvolvedor Full Stack","worksFor":{"@type":"Organization","name":"Nexora Team"},"address":{"@type":"PostalAddress","addressLocality":"Aracaju","addressRegion":"SE","addressCountry":"BR"},"sameAs":["https://github.com/heitorfmelo","https://www.linkedin.com/in/heitor-freitas-melo-648511229"]}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style>
+:root{--bg:#05030f;--bg2:#0c0820;--card:rgba(16,11,40,.86);--line:rgba(150,130,255,.18);--txt:#ecebff;--muted:#9c98c4;--cyan:#3fc3ff;--violet:#8a6cff;--ok:#22ff88;--err:#ff4d6d;--warn:#ffb020;--c:#3fc3ff;--r:16px;--font:'Inter',system-ui,sans-serif;--disp:'Space Grotesk','Inter',sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--txt);font-family:var(--font);-webkit-font-smoothing:antialiased}
+body{overflow:hidden}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:8px}
+.mono{font-family:var(--mono)}
+.grad{background:linear-gradient(90deg,var(--cyan),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- layout ---------- */
+#app{display:grid;grid-template-columns:1fr minmax(380px,440px);height:100vh;height:100dvh}
+#cena{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#160d3d 0%,var(--bg) 70%)}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+#labels{position:absolute;inset:0;pointer-events:none;z-index:2}
+.lab{position:absolute;left:0;top:0;transform:translate(-9999px,0);pointer-events:auto;white-space:nowrap;font:600 .72rem var(--mono);letter-spacing:.04em;padding:5px 10px 5px 8px;border-radius:999px;border:1px solid color-mix(in srgb,var(--c) 70%,transparent);color:var(--c);background:rgba(6,4,18,.78);backdrop-filter:blur(6px);display:flex;gap:6px;align-items:center;transition:opacity .3s,box-shadow .3s,background .3s;will-change:transform}
+.lab:hover,.lab.alvo{background:color-mix(in srgb,var(--c) 22%,rgba(6,4,18,.9));box-shadow:0 0 18px color-mix(in srgb,var(--c) 55%,transparent)}
+.lab .ok{display:none;color:var(--ok)}.lab.visto .ok{display:inline}
+.lab.prox{animation:pulsa 1.4s ease-in-out infinite}
+@keyframes pulsa{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 25%,transparent),0 0 24px color-mix(in srgb,var(--c) 60%,transparent)}}
+
+/* HUD */
+.hud{position:absolute;z-index:3;display:flex;gap:10px;align-items:center}
+#hudL{top:18px;left:20px;flex-direction:column;align-items:flex-start;gap:8px}
+#marca{display:flex;align-items:center;gap:10px;text-decoration:none}
+#marca img{height:26px}
+#marca b{font:700 1.05rem var(--disp);letter-spacing:.02em}
+#marca span{display:block;font:500 .72rem var(--mono);color:var(--muted)}
+#tourbar{display:flex;align-items:center;gap:8px;font:600 .72rem var(--mono);color:var(--muted)}
+#segs{display:flex;gap:3px}
+#segs i{width:14px;height:8px;border-radius:3px;border:1px solid var(--line);background:rgba(255,255,255,.04);transition:background .4s,box-shadow .4s}
+#segs i.on{background:var(--c);border-color:transparent;box-shadow:0 0 8px var(--c)}
+#ceu{font:500 .7rem var(--mono);color:var(--muted)}
+#hudR{top:16px;right:16px}
+.ib{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:rgba(10,7,28,.7);backdrop-filter:blur(8px);display:grid;place-items:center;font-size:1rem;transition:border-color .2s,background .2s}
+.ib:hover{border-color:var(--cyan);background:rgba(63,195,255,.08)}
+.ib.txt{width:auto;padding:0 12px;font:600 .72rem var(--mono)}
+.ib[aria-pressed="false"] .on{display:none}.ib[aria-pressed="true"] .off{display:none}
+#dica{bottom:16px;left:20px;font:500 .66rem/1.5 var(--mono);color:var(--muted);max-width:30%;pointer-events:none}
+body.rotaon #dica{display:none}
+#rota{bottom:18px;left:50%;transform:translateX(-50%);display:none;padding:6px 6px 6px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(10,7,28,.82);backdrop-filter:blur(10px);font:600 .76rem var(--mono);white-space:nowrap}
+#rota.on{display:flex}
+#rota .btn{padding:8px 14px;font-size:.76rem}
+#dpad{left:18px;bottom:18px;display:none;width:120px;height:120px}
+#dpad button{position:absolute;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:rgba(10,7,28,.7);font-size:.8rem}
+#dpad .u{left:40px;top:0}#dpad .d{left:40px;bottom:0}#dpad .l{left:0;top:40px}#dpad .r{right:0;top:40px}
+.touch #dpad{display:block}
+.touch #dica{display:none}
+
+/* toast */
+#toast{position:absolute;z-index:6;top:76px;left:50%;transform:translate(-50%,-20px);opacity:0;pointer-events:none;transition:.4s cubic-bezier(.2,.9,.3,1.3);padding:12px 18px;border-radius:14px;border:1px solid var(--line);background:rgba(12,9,32,.92);backdrop-filter:blur(10px);font-size:.86rem;max-width:min(420px,90%);text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#toast b{display:block;font:700 1rem var(--disp);margin-bottom:2px}
+
+/* ---------- painel ---------- */
+#painel{position:relative;border-left:1px solid var(--line);background:linear-gradient(180deg,#0b0720,#070514);overflow-y:auto;overscroll-behavior:contain;scroll-behavior:smooth}
+#painel::before{content:"";position:sticky;top:0;display:block;height:3px;background:linear-gradient(90deg,var(--c),transparent);z-index:2}
+.pin{padding:22px 26px 36px}
+.kick{font:600 .7rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--c)}
+.pin h1,.pin h2{font:700 1.7rem/1.12 var(--disp);margin:8px 0 10px;letter-spacing:-.01em}
+.pin h3{font:700 .78rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:26px 0 12px;display:flex;align-items:center;gap:8px}
+.pin h3::after{content:"";flex:1;height:1px;background:var(--line)}
+.frase{color:#cfcdef;line-height:1.6;font-size:.95rem}
+.lista{list-style:none;display:grid;gap:8px;margin-top:4px}
+.lista li{position:relative;padding-left:20px;font-size:.9rem;line-height:1.45;color:#dcdaf5}
+.lista li::before{content:"";position:absolute;left:2px;top:.5em;width:8px;height:8px;border-radius:2px;background:var(--c);box-shadow:0 0 8px var(--c);transform:rotate(45deg)}
+.acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:12px;font:600 .84rem var(--font);text-decoration:none;border:1px solid var(--line);background:rgba(255,255,255,.04);transition:transform .15s,border-color .2s,background .2s}
+.btn:hover{transform:translateY(-1px);border-color:var(--c)}
+.btn.pri{border:0;color:#05030f;background:linear-gradient(90deg,var(--cyan),var(--violet))}
+.btn.wa{border:0;color:#04140a;background:#25d366}
+.voltar{font:600 .74rem var(--mono);color:var(--muted);display:flex;gap:6px;align-items:center;margin-bottom:14px}
+.voltar:hover{color:var(--txt)}
+
+/* ir para */
+.irpara{display:grid;gap:8px}
+.irpara button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.025);transition:border-color .2s,background .2s}
+.irpara button:hover{border-color:var(--c);background:color-mix(in srgb,var(--c) 8%,transparent)}
+.irpara .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 16%,transparent);font-size:1rem}
+.irpara .nm{flex:1;font-size:.9rem;font-weight:500}
+.irpara .st{font:600 .68rem var(--mono);color:var(--muted)}
+.irpara .st.v{color:var(--ok)}
+.irpara .st.n{color:var(--c)}
+
+/* demo */
+.demo{border:1px solid color-mix(in srgb,var(--c) 35%,var(--line));border-radius:var(--r);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 7%,transparent),rgba(255,255,255,.015));padding:16px;position:relative;overflow:hidden}
+.demo .tt{font:600 .7rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--c);display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.demo .tt::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);animation:pisca 1.6s infinite}
+@keyframes pisca{50%{opacity:.25}}
+.demo p.ajuda{font-size:.8rem;color:var(--muted);margin-bottom:10px;line-height:1.5}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:.8rem;transition:.15s}
+.chip:hover{border-color:var(--c)}
+.chip.on{background:color-mix(in srgb,var(--c) 22%,transparent);border-color:var(--c)}
+.chip:disabled{opacity:.4;cursor:not-allowed;text-decoration:line-through}
+.alerta{margin-top:12px;padding:10px 12px;border-radius:10px;font-size:.82rem;line-height:1.45;display:flex;gap:8px;animation:entra .35s cubic-bezier(.2,.9,.3,1.2)}
+.alerta.err{background:rgba(255,77,109,.12);border:1px solid rgba(255,77,109,.5);color:#ffc2cd}
+.alerta.ok{background:rgba(34,255,136,.1);border:1px solid rgba(34,255,136,.45);color:#c4ffe0}
+.alerta.warn{background:rgba(255,176,32,.1);border:1px solid rgba(255,176,32,.5);color:#ffe2ad}
+@keyframes entra{from{opacity:0;transform:translateY(6px)}}
+.linha{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:.84rem}
+.linha:last-child{border-bottom:0}
+.tag{font:600 .66rem var(--mono);padding:3px 8px;border-radius:999px;border:1px solid currentColor}
+.tag.ok{color:var(--ok)}.tag.err{color:var(--err)}.tag.warn{color:var(--warn)}
+.barra{height:10px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden;margin:8px 0}
+.barra i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--c),var(--violet));transition:width .5s cubic-bezier(.2,.9,.3,1)}
+.barra.baixo i{background:linear-gradient(90deg,var(--err),var(--warn))}
+.grade{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ticket{margin:12px auto 0;width:200px;background:#f4f1e8;color:#1a1a1a;font:500 .74rem var(--mono);padding:12px 14px 16px;border-radius:4px 4px 0 0;line-height:1.5;animation:imprime .9s steps(9) both;clip-path:polygon(0 0,100% 0,100% 100%,92% 96%,84% 100%,76% 96%,68% 100%,60% 96%,52% 100%,44% 96%,36% 100%,28% 96%,20% 100%,12% 96%,4% 100%,0 96%)}
+.ticket b{display:block;text-align:center;font-size:.86rem}
+@keyframes imprime{from{max-height:0;padding-top:0;padding-bottom:0}to{max-height:220px}}
+.fone{width:210px;margin:6px auto 0;border-radius:30px;border:2px solid #2a2450;background:#0a0818;padding:14px 14px 18px;position:relative;box-shadow:0 20px 40px rgba(0,0,0,.5),inset 0 0 0 4px #120e2c}
+.fone .notch{width:70px;height:16px;border-radius:0 0 12px 12px;background:#000;margin:-14px auto 10px}
+.capa{aspect-ratio:1;border-radius:16px;background:conic-gradient(from var(--g,0deg),#ff8a3d,#ff2bd6,#8a6cff,#3fc3ff,#ff8a3d);display:grid;place-items:center;font-size:2.2rem;position:relative;overflow:hidden}
+.capa.toca{animation:gira 6s linear infinite}
+@property --g{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes gira{to{--g:360deg}}
+.onda{display:flex;gap:3px;align-items:flex-end;height:22px;justify-content:center;margin:10px 0}
+.onda i{width:4px;border-radius:2px;background:var(--c);height:20%;transition:height .12s}
+.mapa{width:100%;height:auto;display:block;border-radius:12px;background:rgba(255,255,255,.02);border:1px solid var(--line)}
+.antesdepois{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;font-size:.8rem;line-height:1.45}
+.antesdepois div{padding:10px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+.antesdepois b{display:block;font:600 .66rem var(--mono);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px}
+.antesdepois .a b{color:var(--err)}.antesdepois .d b{color:var(--ok)}
+.chave{font:500 .72rem var(--mono);word-break:break-all;padding:10px;border-radius:10px;background:rgba(0,0,0,.35);border:1px solid var(--line);margin:8px 0}
+.chave .x{background:var(--err);color:#fff;border-radius:3px}
+.campo{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--txt);font:inherit;font-size:.88rem;margin-top:6px}
+.campo:focus{outline:none;border-color:var(--cyan)}
+label.lb{font:600 .7rem var(--mono);color:var(--muted);letter-spacing:.06em;display:block;margin-top:12px}
+
+/* telas */
+.telas{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.telas button{border-radius:12px;overflow:hidden;border:1px solid var(--line);aspect-ratio:16/10;position:relative;background:#0d0a24;transition:transform .2s,border-color .2s}
+.telas button:hover{transform:translateY(-2px);border-color:var(--c)}
+.telas img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.telas button:first-child{grid-column:span 2;aspect-ratio:16/9}
+
+/* cases */
+.case{border:1px solid var(--line);border-radius:var(--r);padding:14px;background:rgba(255,255,255,.02);margin-bottom:12px}
+.case header{display:flex;gap:10px;align-items:center}
+.case header .ic{font-size:1.3rem}
+.case b.t{font:700 1rem var(--disp)}
+.case small{display:block;font:500 .7rem var(--mono);color:var(--muted)}
+.case p{font-size:.82rem;line-height:1.5;color:#d4d2f0;margin-top:8px}
+.case a{display:inline-block;margin-top:8px;font:600 .74rem var(--mono);color:var(--c)}
+.nums{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}
+.nums div{padding:14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.02)}
+.nums b{display:block;font:700 1.7rem var(--disp)}
+.nums span{font-size:.76rem;color:var(--muted)}
+.tl{display:grid;gap:12px}
+.tl div{padding-left:16px;border-left:2px solid var(--line);position:relative}
+.tl div::before{content:"";position:absolute;left:-6px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.tl small{font:600 .68rem var(--mono);color:var(--c)}
+.tl b{display:block;font-size:.92rem;margin:2px 0}
+.tl span{font-size:.8rem;color:var(--muted);line-height:1.45}
+.pilhas{display:flex;flex-wrap:wrap;gap:6px}
+.pilhas span{font:500 .72rem var(--mono);padding:5px 9px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.foto{display:flex;gap:14px;align-items:center;margin-bottom:6px}
+.foto img{width:74px;height:74px;border-radius:20px;object-fit:cover;border:2px solid var(--c);box-shadow:0 0 22px color-mix(in srgb,var(--c) 40%,transparent)}
+.rodape{margin-top:30px;padding-top:16px;border-top:1px solid var(--line);font:500 .7rem var(--mono);color:var(--muted);line-height:1.6}
+
+/* lightbox */
+#luz{position:fixed;inset:0;z-index:30;background:rgba(3,2,10,.92);backdrop-filter:blur(8px);display:none;place-items:center;padding:4vh 4vw}
+#luz.on{display:grid}
+#luz img{max-width:100%;max-height:84vh;border-radius:14px;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+#luz .ib{position:absolute;top:16px;right:16px}
+#luz .nav{position:absolute;top:50%;transform:translateY(-50%)}
+#luz .ant{left:14px}#luz .seg{right:14px}
+
+/* ---------- intro ---------- */
+#intro{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#140b38,#05030f 70%);transition:opacity .7s,visibility .7s;padding:24px}
+#intro.fora{opacity:0;visibility:hidden}
+.ibox{width:min(560px,100%);text-align:center}
+.ibox .logo{width:min(220px,50vw);filter:drop-shadow(0 0 30px rgba(110,140,255,.45));animation:respira 3s ease-in-out infinite}
+@keyframes respira{50%{filter:drop-shadow(0 0 50px rgba(138,108,255,.7));transform:scale(1.02)}}
+.ibox h1{font:700 clamp(1.6rem,4vw,2.3rem) var(--disp);margin:18px 0 6px}
+.ibox .s{color:var(--muted);font-size:.92rem}
+#carga{margin:28px auto 0;width:min(340px,80%)}
+#carga .barra{height:6px}
+#carga small{font:500 .72rem var(--mono);color:var(--muted)}
+#perfis{display:none;margin-top:26px}
+#perfis.on{display:block;animation:entra .5s}
+#perfis h2{font:700 1.3rem var(--disp);margin-bottom:4px}
+#perfis p{color:var(--muted);font-size:.86rem;margin-bottom:16px}
+#perfis .op{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+#perfis button{padding:14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);text-align:left;font-size:.88rem;display:flex;gap:10px;align-items:center;transition:.2s}
+#perfis button:hover{border-color:var(--cyan);background:rgba(63,195,255,.07);transform:translateY(-2px)}
+#perfis button span{font-size:1.3rem}
+#perfis .ex{grid-column:span 2;justify-content:center;color:var(--muted)}
+#ilang{position:absolute;top:16px;right:16px}
+
+/* modo lista */
+body.lista #cena{display:none}
+body.lista #app{grid-template-columns:1fr}
+body.lista #painel{border:0;max-width:760px;margin:0 auto;width:100%}
+#semgl{display:none;font-size:.8rem;color:var(--warn);margin-bottom:12px}
+body.semgl #semgl{display:block}
+body.semgl #btnMapa{display:none}
+
+/* ---------- celular ---------- */
+@media (max-width:860px){
+  body{overflow:auto}
+  #app{display:block;height:auto}
+  #cena{height:62vh;height:62svh;min-height:380px;position:sticky;top:0;z-index:1}
+  #painel{border-left:0;border-top:1px solid var(--line);overflow:visible;position:relative;z-index:4;border-radius:22px 22px 0 0;margin-top:-18px;min-height:60vh;box-shadow:0 -20px 40px rgba(0,0,0,.5)}
+  .pin{padding:22px 18px 40px}
+  .pin h1,.pin h2{font-size:1.45rem}
+  #hudL{top:12px;left:12px}
+  #hudR{top:10px;right:10px;gap:6px}
+  .ib{width:36px;height:36px}
+  #marca span{display:none}
+  #rota{bottom:12px;left:auto;right:12px;transform:none;font-size:.7rem}
+  #dpad{transform:scale(.85);transform-origin:left bottom;left:10px;bottom:10px}
+  #perfis .op{grid-template-columns:1fr}
+  #perfis .ex{grid-column:auto}
+  .lab{font-size:.64rem;padding:4px 8px 4px 6px}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="intro" role="dialog" aria-modal="true" aria-labelledby="ititulo">
+  <button class="ib txt" id="ilang" type="button">English</button>
+  <div class="ibox">
+    <img class="logo" src="img/nexora.png" alt="Nexora">
+    <h1 id="ititulo"><span class="grad" data-t="titulo">Sede Nexora</span></h1>
+    <p class="s" data-t="sub">Heitor Freitas Melo · Nexora Team</p>
+    <div id="carga"><div class="barra"><i style="width:0%"></i></div><small aria-live="polite">…</small></div>
+    <div id="perfis">
+      <h2 id="pq">Qual é o seu negócio?</h2>
+      <p id="pqs"></p>
+      <div class="op"></div>
+    </div>
+  </div>
+</div>
+
+<div id="app">
+  <section id="cena" aria-label="Sede Nexora em 3D">
+    <canvas id="gl" tabindex="0" aria-label="Sede em 3D. Use as setas para andar ou o menu Ir para no painel."></canvas>
+    <div id="labels"></div>
+    <div class="hud" id="hudL">
+      <a id="marca" href="https://heitorfmelo.github.io/" aria-label="Voltar ao portfólio de Heitor Freitas Melo"><img src="img/nexora-simbolo.png" alt=""><div><b data-t="titulo">Sede Nexora</b><span data-t="sub">Heitor Freitas Melo · Nexora Team</span></div></a>
+      <div id="tourbar"><span data-t="tour">Tour</span><div id="segs"></div><span id="tourn">0/0</span></div>
+      <div id="ceu"></div>
+    </div>
+    <div class="hud" id="hudR">
+      <button class="ib" id="btnSom" type="button" aria-pressed="true" title="Som"><span class="on">🔊</span><span class="off">🔇</span></button>
+      <button class="ib" id="btnGirar" type="button" title="Girar a câmera">⟳</button>
+      <button class="ib txt" id="btnLang" type="button">EN</button>
+      <button class="ib txt" id="btnLista" type="button">☰</button>
+    </div>
+    <div class="hud" id="toast" role="status" aria-live="polite"></div>
+    <div class="hud" id="rota"><span id="rotatxt"></span><button class="btn pri" id="rotabtn" type="button">→</button></div>
+    <div class="hud" id="dpad" aria-hidden="true"><button class="u" data-k="up">▲</button><button class="l" data-k="left">◀</button><button class="r" data-k="right">▶</button><button class="d" data-k="down">▼</button></div>
+    <div class="hud" id="dica"></div>
+  </section>
+  <aside id="painel" aria-live="polite"><div class="pin" id="pin"></div></aside>
+</div>
+
+<div id="luz" role="dialog" aria-modal="true" aria-label="Tela ampliada"><img alt=""><button class="ib" id="luzX" type="button" aria-label="Fechar">✕</button><button class="ib nav ant" type="button" aria-label="Anterior">‹</button><button class="ib nav seg" type="button" aria-label="Próxima">›</button></div>
+
+<noscript><style>#intro,#app{display:none}body{overflow:auto}</style>
+<main style="max-width:680px;margin:0 auto;padding:40px 22px;line-height:1.6">
+<img src="img/nexora.png" alt="Nexora" width="180"><h1>Sede Nexora · Heitor Freitas Melo</h1>
+<p>Desenvolvedor Full Stack em Aracaju/SE e criador da Nexora Team. A sede 3D precisa de JavaScript, mas tudo está também no <a href="https://heitorfmelo.github.io/portfolio/">portfólio com telas</a>.</p>
+<ul><li>Nexora Agenda: gravações e escalas de equipe</li><li>Nexora Rádio: app da sua rádio</li><li>Nexora Refeitório: refeitório corporativo</li><li>Nexora Estoque: estoque e almoxarifado</li><li>Nexora Studio: barbearias e estúdios de tatuagem</li><li>Nexora Licenças: controle de clientes</li><li>Cases: GSI Alimentação, App Rádio Atalaia, Memorandos, GLPI</li></ul>
+<p><a href="https://wa.me/5579998500905">WhatsApp (79) 99850-0905</a> · <a href="mailto:heitormello260@gmail.com">heitormello260@gmail.com</a> · <a href="https://github.com/heitorfmelo">GitHub</a></p></main></noscript>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
