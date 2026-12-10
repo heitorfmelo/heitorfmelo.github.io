@@ -1,18 +1,21 @@
 // Sede Nexora · orquestra a sala, o painel, os minijogos, os segredos e o clima
 // © Nexora Team · Heitor Freitas Melo
-import { PREDIOS, ARCADE, TAGS, SEGREDO_TXT, CASES, IMG, WHATS } from './dados.js';
+import { PREDIOS, ARCADE, TAGS, SEGREDO_TXT, CASES, IMG, WHATS, FALAS, TUTORIAL } from './dados.js';
 import { som, acorda, setLigado, estaLigado, ambiente } from './som.js';
 import { climaAoVivo, interpretar, horaAracaju, CENARIOS, rotulo } from './clima.js';
 import { criarSala, CW, CH, ESTACOES } from './sala.js';
 import { criarJogos } from './jogos.js';
+import { focar, ligarPad, segurando } from './controle.js';
+import { criarDialogo } from './dialogo.js';
+import { heitor } from './pixel.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const CHAVE = 'sedeNexora.pixel.v1';
 const salvo = (() => { try { return JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch (e) { return {}; } })();
 const recente = salvo.t && Date.now() - salvo.t < 3600e3;
-const st = { lang: salvo.lang || (/^pt/i.test(navigator.language || 'pt') ? 'pt' : 'en'), visitas: new Set(salvo.visitas || []), segredos: new Set(salvo.segredos || []), jogos: salvo.jogos || {}, som: salvo.som !== false, fatos: salvo.fatos || 0 };
-const gravar = () => { try { localStorage.setItem(CHAVE, JSON.stringify({ t: Date.now(), lang: st.lang, visitas: [...st.visitas], segredos: [...st.segredos], jogos: st.jogos, som: st.som, fatos: st.fatos })); } catch (e) {} };
+const st = { lang: salvo.lang || (/^pt/i.test(navigator.language || 'pt') ? 'pt' : 'en'), visitas: new Set(salvo.visitas || []), segredos: new Set(salvo.segredos || []), jogos: salvo.jogos || {}, som: salvo.som !== false, fatos: salvo.fatos || 0, tut: !!salvo.tut };
+const gravar = () => { try { localStorage.setItem(CHAVE, JSON.stringify({ t: Date.now(), lang: st.lang, visitas: [...st.visitas], segredos: [...st.segredos], jogos: st.jogos, som: st.som, fatos: st.fatos, tut: st.tut })); } catch (e) {} };
 const L = (pt, en) => (st.lang === 'en' ? en : pt);
 const ITEM = (id) => { const p = id === 'arcade' ? ARCADE : PREDIOS.find((x) => x.id === id); return p && { ...p, ...p[st.lang] }; };
 const params = new URLSearchParams(location.search);
@@ -27,29 +30,30 @@ const sala = criarSala(canvas, {
 });
 let ultPasso = 0;
 sala.aoPasso = () => { const t = performance.now(); if (t - ultPasso > 90) { ultPasso = t; som.passo(); } };
-sala.aoChegar = (id) => { abrirEstacao(id); sala.usar(id); };
-sala.aoClique = (id, jaLa) => { acorda(); if (jaLa) { sala.usar(id); som.abre(); } else som.clique(); };
+sala.aoChegar = (id) => { abrirEstacao(id); sala.usar(id); conversaEstacao(id); };
+sala.aoClique = (id, jaLa) => { acorda(); if (jaLa) { sala.usar(id); conversaEstacao(id); } else som.clique(); };
 sala.aoSegredo = (id) => {
   acorda();
   const sons = { gato: () => miau(), cachorro: () => au(), papagaio: () => curupaco(), aquario: () => som.whoosh(), cafe: () => som.imprime() }; (sons[id] || som.clique)();
   let txt;
   if (id === 'papagaio') { const f = SEGREDO_TXT.papagaio; txt = f[st.fatos % f.length][st.lang === 'en' ? 1 : 0]; st.fatos++; }
   else txt = SEGREDO_TXT[id][0][st.lang === 'en' ? 1 : 0];
-  bolha(id, txt); descobre(id);
+  falaBicho(id, txt); descobre(id);
 };
-function descobre(id) { if (!st.segredos.has(id)) { st.segredos.add(id); gravar(); hud(); if (st.segredos.size === 6) setTimeout(() => { som.conquista(); bolha('papagaio', L('Curupaco! Você achou todos os segredos da sede! 🏆', 'Squawk! You found every secret in the HQ! 🏆'), 5000); }, 1500); } }
+function descobre(id) { if (!st.segredos.has(id)) { st.segredos.add(id); gravar(); hud(); if (st.segredos.size === 6) setTimeout(() => { som.conquista(); dlg.dizer([{ quem: 'Louro', retrato: '🦜', txt: L('Curupaco! Você achou todos os segredos da sede! 🏆', 'Squawk! You found every secret in the HQ! 🏆') }]); }, 900); } }
 // sons dos bichos (sintetizados)
 function miau() { som.aviso(); } function au() { som.buzina(); } function curupaco() { som.chip(); }
 
 // ---------- escala do canvas ----------
 let esc_ = 1, panoramico = false;
 function escala() {
-  const c = $('cena'), w = c.clientWidth - 16, h = c.clientHeight - 16;
+  const c = $('cena'), padH = $('pad').offsetHeight || 0, w = c.clientWidth - 16, h = c.clientHeight - 16 - padH;
   let s = Math.min(w / CW, h / CH); panoramico = false;
   if (w < 700 && h / CH > s * 1.15) { s = Math.min(h / CH, s * 1.7); panoramico = true; }
   if (s >= 2) s = Math.floor(s * 2) / 2; esc_ = s;
   canvas.style.width = Math.floor(CW * s) + 'px'; canvas.style.height = Math.floor(CH * s) + 'px';
   if (!panoramico) canvas.style.transform = '';
+  canvas.style.marginBottom = padH + 'px';
 }
 new ResizeObserver(escala).observe($('cena')); escala();
 // no celular a sala fica maior e acompanha o Heitor
@@ -63,14 +67,6 @@ let panX = null;
   requestAnimationFrame(segue);
 })();
 
-// ---------- balão de fala ----------
-let tBolha = 0;
-function bolha(id, txt, ms = 4200) {
-  const [x, y] = sala.posTela(id), r = canvas.getBoundingClientRect(), c = $('cena').getBoundingClientRect(), s = r.width / CW;
-  const b = $('bolha'); b.textContent = txt; b.style.left = Math.max(130, Math.min(c.width - 130, r.left - c.left + x * s)) + 'px'; b.style.top = Math.max(60, r.top - c.top + y * s - 8) + 'px'; b.classList.add('on');
-  clearTimeout(tBolha); tBolha = setTimeout(() => b.classList.remove('on'), ms);
-}
-
 // ---------- HUD ----------
 function hud() {
   const ids = ESTACOES.map((e) => e.id);
@@ -82,7 +78,7 @@ function textos() {
   document.querySelectorAll('[data-t]').forEach((n) => { n.textContent = { visitas: L('Visitas', 'Visits'), segredos: L('Segredos', 'Secrets') }[n.dataset.t]; });
   $('cargo').textContent = L('Desenvolvedor Full Stack · Nexora Team', 'Full Stack Developer · Nexora Team');
   $('btLang').textContent = st.lang === 'pt' ? 'EN' : 'PT';
-  $('dica').textContent = L('setas ou WASD para andar · clique numa estação ou num bicho · E para usar', 'arrows or WASD to walk · click a station or an animal · E to use');
+  $('dica').textContent = L('setas ou WASD andam · Z ou Enter usa e conversa · X volta · ou clique em tudo', 'arrows or WASD walk · Z or Enter uses and talks · X goes back · or click anything');
   $('ibtn').textContent = L('▶ Entrar na sede', '▶ Enter the HQ');
   $('imini').textContent = recente && st.visitas.size ? L('Bem-vindo de volta! Seu progresso continua salvo.', 'Welcome back! Your progress is still saved.') : L('Ande pela sede, conheça os sistemas e procure os segredos.', 'Walk around the HQ, meet the systems and look for secrets.');
   mostraClima(); hud();
@@ -109,7 +105,7 @@ let atual = null;
 function lista() {
   return ESTACOES.map((e) => { const p = ITEM(e.id), j = p.jogo && st.jogos[p.jogo]; return `<button type="button" data-ir="${e.id}" style="--c:${p.cor}"><span class="ic">${p.icone}</span>${esc(TAGS[st.lang][e.id])}${j ? `<span class="est">${'★'.repeat(j.est)}${'☆'.repeat(3 - j.est)}</span>` : st.visitas.has(e.id) ? '<span class="ok">✓</span>' : ''}</button>`; }).join('');
 }
-function ligaLista() { $('pin').querySelectorAll('[data-ir]').forEach((b) => b.addEventListener('click', () => { acorda(); sala.irPara(b.dataset.ir); som.clique(); if (matchMedia('(max-width:900px)').matches) window.scrollTo({ top: 0, behavior: 'smooth' }); })); }
+function ligaLista() { $('pin').querySelectorAll('[data-ir]').forEach((b) => b.addEventListener('click', () => { acorda(); sala.irPara(b.dataset.ir); som.clique(); fechaFicha(); })); }
 function inicio() {
   atual = null; $('caminho').textContent = '~/sede-nexora'; $('painel').style.setProperty('--c', 'var(--cyan)');
   $('pin').innerHTML = `<p class="kick">${L('ficha do dev', 'dev sheet')}</p><h2 class="pin-h">${L('Oi, eu sou o Heitor 👋', "Hi, I'm Heitor 👋")}</h2>
@@ -156,8 +152,7 @@ function abrirEstacao(id, silencioso) {
   if (id === 'arcade') descobre('arcade');
   if (!silencioso) {
     som.abre(); history.replaceState(null, '', '#' + id); $('pin').scrollTop = 0;
-    if (matchMedia('(max-width:900px)').matches) setTimeout(() => window.scrollTo({ top: $('painel').offsetTop - Math.round(innerHeight * 0.3), behavior: 'smooth' }), 300);
-    if (novo && st.visitas.size === ESTACOES.length) setTimeout(() => { som.conquista(); bolha('papagaio', L('Curupaco! Você visitou a sede inteira! Passa no Contato e fala com o Heitor.', 'Squawk! You visited the whole HQ! Stop by Contact and talk to Heitor.'), 5500); }, 900);
+    if (novo && st.visitas.size === ESTACOES.length) setTimeout(() => { som.conquista(); }, 600);
   }
 }
 
@@ -166,25 +161,40 @@ const jogos = criarJogos($('jogo'), {
   lang: () => st.lang, recorde: (id) => st.jogos[id],
   registrar(id, r) { const a = st.jogos[id]; if (!a || r.pontos > a.pontos) st.jogos[id] = { pontos: r.pontos, est: Math.max(r.est, a ? a.est : 0) }; else a.est = Math.max(a.est, r.est); gravar(); },
 });
-async function jogar(jogo, id) { acorda(); await jogos.jogar(jogo); abrirEstacao(id, true); canvas.focus({ preventScroll: true }); }
+async function jogar(jogo, id) { acorda(); if (dlg.aberto()) dlg.fechar(); fechaFicha(); await jogos.jogar(jogo); abrirEstacao(id, true); canvas.focus({ preventScroll: true }); }
 
-// ---------- controles ----------
-const DIR = { nw: [-1, 0], ne: [0, -1], sw: [0, 1], se: [1, 0] };
-const TECLA = { ArrowLeft: 'nw', KeyA: 'nw', ArrowUp: 'ne', KeyW: 'ne', ArrowDown: 'sw', KeyS: 'sw', ArrowRight: 'se', KeyD: 'se' };
-const seguro = new Set(); let repete = 0;
-addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { $('luz').classList.remove('on'); return; }
-  if (!iniciado || jogos.ativo() || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
-  const d = TECLA[e.code]; if (d) { e.preventDefault(); acorda(); seguro.add(d); sala.passo(...DIR[d]); }
-  if (e.code === 'KeyE' || e.code === 'Space' || e.code === 'Enter') { const n = sala.noPonto(); if (n) { e.preventDefault(); sala.usar(n.id); abrirEstacao(n.id); } }
+// ---------- controle (cruz + A + B) e diálogos ----------
+const dlg = criarDialogo($('dlg'));
+ligarPad($('pad'));
+const ISO = { cima: [0, -1], baixo: [0, 1], esq: [-1, 0], dir: [1, 0] };
+focar({
+  dir: (d) => { if (!iniciado) return; acorda(); sala.mover(...ISO[d]); },
+  a: () => { if (!iniciado) return entrar(); acorda(); const n = sala.noPonto(); if (n) { sala.usar(n.id); conversaEstacao(n.id); return; } const b = sala.bichoPerto(); if (b) sala.clicaBicho(b); },
+  b: () => { $('luz').classList.remove('on'); if ($('painel').classList.contains('aberto')) fechaFicha(); },
 });
-addEventListener('keyup', (e) => { const d = TECLA[e.code]; if (d) seguro.delete(d); });
-setInterval(() => { seguro.forEach((d) => sala.passo(...DIR[d])); }, 60);
-$('dpad').querySelectorAll('button').forEach((b) => {
-  const d = b.dataset.d; let id = 0;
-  b.addEventListener('pointerdown', (e) => { e.preventDefault(); acorda(); sala.passo(...DIR[d]); clearInterval(id); id = setInterval(() => sala.passo(...DIR[d]), 70); });
-  ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => b.addEventListener(ev, () => clearInterval(id)));
-});
+setInterval(() => { if (!iniciado || dlg.aberto() || jogos.ativo()) return; Object.keys(ISO).forEach((d) => { if (segurando(d)) sala.mover(...ISO[d]); }); }, 70);
+// retrato do Heitor em pixel para a caixa de diálogo
+const RET = (() => { const c = document.createElement('canvas'); c.width = 16; c.height = 15; const g = c.getContext('2d'); heitor(g, 8, 29, { dir: 'se' }); return `<img class="pxr" src="${c.toDataURL()}" alt="">`; })();
+function falaBicho(id, txt) { const NB = { gato: ['🐱', 'Pipoca'], cachorro: ['🐶', 'Caramelo'], papagaio: ['🦜', 'Louro'], aquario: ['🐠', L('Aquário', 'Aquarium')], cafe: ['☕', L('Café', 'Coffee')] }; const [r, n] = NB[id] || ['✨', id]; dlg.dizer([{ quem: n, retrato: r, txt }]); }
+async function conversaEstacao(id) {
+  if (jogos.ativo()) return; if (dlg.aberto()) dlg.fechar();
+  const p = ITEM(id), f = FALAS[id] ? FALAS[id][st.lang === 'en' ? 1 : 0] : [p.frase];
+  const ops = id === 'farol' ? [{ rotulo: '💬 WhatsApp', valor: 'wa' }, { rotulo: L('📋 Ver contatos', '📋 See contacts'), valor: 'det' }, { rotulo: L('✖ Sair', '✖ Leave'), valor: null }]
+    : [{ rotulo: `🎮 ${L('Jogar', 'Play')}: ${p.jogoNome}`, valor: 'jogar' }, { rotulo: id === 'escritorio' ? L('🏆 Ver os cases', '🏆 See the cases') : L('📋 Ver detalhes e telas', '📋 Details and screens'), valor: 'det' }, { rotulo: L('✖ Sair', '✖ Leave'), valor: null }];
+  const r = await dlg.dizer(f.map((txt) => ({ quem: 'Heitor', retrato: RET, txt })), ops);
+  if (r === 'jogar') jogar(p.jogo, id);
+  else if (r === 'wa') window.open(`https://wa.me/${WHATS}?text=${encodeURIComponent(L('Olá Heitor! Passei pela Sede Nexora e quero conversar sobre um projeto.', 'Hi Heitor! I visited Nexora HQ and want to talk about a project.'))}`, '_blank', 'noopener');
+  else if (r === 'det') mostraPainel();
+}
+const celular = () => matchMedia('(max-width:900px)').matches;
+function abreFicha() { $('painel').classList.add('aberto'); }
+function fechaFicha() { $('painel').classList.remove('aberto'); canvas.focus({ preventScroll: true }); }
+$('btFicha').addEventListener('click', () => { som.clique(); $('painel').classList.toggle('aberto'); });
+$('fechaFicha').addEventListener('click', fechaFicha);
+function mostraPainel() {
+  if (celular()) abreFicha();
+  else { $('painel').classList.remove('pisca'); void $('painel').offsetWidth; $('painel').classList.add('pisca'); }
+}
 $('btSom').addEventListener('click', () => { acorda(); st.som = !estaLigado(); setLigado(st.som); $('btSom').textContent = st.som ? '🔊' : '🔇'; gravar(); if (st.som && clima) ambiente('chuva', clima.chuva * 0.25); });
 $('btSom').textContent = st.som ? '🔊' : '🔇';
 $('btLang').addEventListener('click', () => { st.lang = st.lang === 'pt' ? 'en' : 'pt'; gravar(); textos(); som.clique(); });
@@ -198,8 +208,13 @@ function entrar() {
   if (iniciado) return; iniciado = true; acorda(); $('intro').classList.add('fora'); canvas.focus({ preventScroll: true });
   if (clima) ambiente('chuva', clima.chuva * 0.25);
   sala.eu.acao = 'acenar'; sala.eu.tAcao = 2.2; som.abre();
-  const h = location.hash.slice(1); if (ITEM(h)) setTimeout(() => sala.irPara(h), 500);
-  else setTimeout(() => bolha('papagaio', L('Curupaco! Bem-vindo à Sede Nexora! Clica em mim pra saber curiosidades.', 'Squawk! Welcome to Nexora HQ! Click me for fun facts.'), 5000), 900);
+  const h = location.hash.slice(1); if (ITEM(h)) { setTimeout(() => sala.irPara(h), 500); return; }
+  const T = TUTORIAL[st.lang], toque = matchMedia('(pointer:coarse)').matches;
+  setTimeout(async () => {
+    if (st.tut) { await dlg.dizer([{ quem: 'Louro', retrato: '🦜', txt: T.volta }]); return; }
+    await dlg.dizer([{ quem: 'Louro', retrato: '🦜', txt: T.louro1 }, { quem: 'Heitor', retrato: RET, txt: T.heitor1 }, { quem: 'Heitor', retrato: RET, txt: toque ? T.cel : T.pc }, { quem: 'Louro', retrato: '🦜', txt: T.louro2 }]);
+    st.tut = true; gravar();
+  }, 700);
 }
 async function iniciar() {
   textos();
