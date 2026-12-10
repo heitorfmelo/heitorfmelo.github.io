@@ -145,16 +145,16 @@
   .marquee b{color:var(--text)}.marquee i{font-style:normal;color:var(--cyan)}
   @keyframes mq{to{transform:translateX(-50%)}}
   @media (prefers-reduced-motion:reduce){.marquee .track,.css3d .cube{animation:none}}
-  #labels{position:fixed;inset:0;z-index:2;pointer-events:none}
+  #labels{position:fixed;inset:0;z-index:0;pointer-events:none}
   .olab{position:absolute;left:0;top:0;margin:-34px 0 0 14px;font-size:.72rem;padding:4px 10px;border-radius:999px;border:1px solid var(--c);color:var(--c);background:rgba(5,3,15,.75);pointer-events:none;transition:opacity .4s;white-space:nowrap;box-shadow:0 0 18px -4px var(--c)}
   @media(max-width:720px){.olab{display:none}}
   #prog{position:fixed;top:0;left:0;height:3px;width:0;z-index:20;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--pink));box-shadow:0 0 12px var(--cyan)}
   #cur{position:fixed;width:420px;height:420px;border-radius:50%;pointer-events:none;z-index:0;background:radial-gradient(circle,rgba(0,229,255,.10),transparent 65%);left:0;top:0;transform:translate(-600px,-600px);will-change:transform}
-  .nums{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;max-width:1240px;margin:0 auto;padding:60px 6vw 0}
+  .nums{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;max-width:1240px;margin:0 auto;padding:60px 6vw 0}
   .num{padding:22px;border-radius:18px;border:1px solid var(--line);background:rgba(14,10,36,.88);text-align:left}
   .num b{display:block;font-size:2.6rem;line-height:1;background:linear-gradient(90deg,var(--cyan),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
   .num span{color:var(--muted);font-size:.9rem}
-  @media(max-width:720px){.nums{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:720px){.nums{grid-template-columns:repeat(2,1fr)}.nums .num:last-child{grid-column:span 2}}
   /* case rádio: celular 3D */
   .radio-case{display:grid;grid-template-columns:1fr 340px;gap:40px;align-items:center;padding:40px;border-radius:26px;background:linear-gradient(135deg,rgba(248,113,113,.08),rgba(139,92,246,.08));border:1px solid var(--line);margin-top:28px}
   @media(max-width:860px){.radio-case{grid-template-columns:1fr;padding:26px}}
@@ -222,6 +222,7 @@
   <div class="num reveal"><b data-n="7">0</b><span>cases de sucesso</span></div>
   <div class="num reveal"><b data-n="10" data-s="+">0</b><span>projetos entregues e em uso</span></div>
   <div class="num reveal"><b data-n="60" data-s="+">0</b><span>tecnologias no dia a dia</span></div>
+  <div class="num reveal"><b data-n="2285">0</b><span>testes automatizados</span></div>
 </div>
 
 <main>
@@ -484,8 +485,8 @@
   const cio = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return; cio.unobserve(e.target);
     const b = e.target, n = +b.dataset.n, suf = b.dataset.s || ''; let k = 0;
-    const step = () => { k++; b.textContent = Math.round(n * Math.min(1, k / 40)) + (k >= 40 ? suf : ''); if (k < 40) requestAnimationFrame(step); };
-    reduce ? (b.textContent = n + suf) : step();
+    const step = () => { k++; b.textContent = Math.round(n * Math.min(1, k / 40)).toLocaleString('pt-BR') + (k >= 40 ? suf : ''); if (k < 40) requestAnimationFrame(step); };
+    reduce ? (b.textContent = n.toLocaleString('pt-BR') + suf) : step();
   }), { threshold: .6 });
   document.querySelectorAll('.num b').forEach(b => cio.observe(b));
 
