@@ -4,6 +4,7 @@
 
 ## Produtos à venda
 - Nexora Estoque: controle de estoque e almoxarifado com lotes, validade, kits, nota fiscal pelo XML, sugestão de compra e curva ABC.
+- Nexora Agenda: gravações ao vivo, de estúdio e externas e escalas de equipe para emissoras e produtoras, sem escalar ninguém em dois lugares ao mesmo tempo.
 - Nexora Refeitório: liberação de refeições, terminal com ticket, fechamento por departamento e previsão de gasto.
 - Nexora Studio: site de agendamento e gestão para barbearias e estúdios de tatuagem, por assinatura mensal.
 - Nexora Rádio: aplicativo de rádio com a marca da emissora, para Android e iPhone.
@@ -14,10 +15,12 @@
 - Site da GSI Alimentação: site institucional com painel, cotação e assistente.
 
 ## Cases
-- Escalas e gravações, memorandos no Google Workspace e e-mails do GLPI.
+- App Rádio Atalaia, publicado na Google Play e na App Store.
+- Escalas e gravações e refeitório corporativo na TV Atalaia, memorandos no Google Workspace e e-mails do GLPI.
 
 ## Contato
 - WhatsApp: (79) 99850-0905
 - Portfólio 3D: https://heitorfmelo.github.io/
+- Sede Nexora (sede 3D navegável com demonstrações dos sistemas): https://heitorfmelo.github.io/sede/
 - Portfólio com as telas: https://heitorfmelo.github.io/portfolio/
 - Orçamento sem compromisso pelo WhatsApp.
