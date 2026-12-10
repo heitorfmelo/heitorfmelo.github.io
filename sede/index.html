@@ -2,62 +2,54 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Sede Nexora · a ilha de Heitor Freitas Melo</title>
-<meta name="description" content="Explore a ilha 3D da Nexora Team com um robô inspirado no Heitor, no clima real de Aracaju. Cada prédio é um sistema de verdade, com minijogo para aprender brincando.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sede Nexora · Heitor Freitas Melo</title>
+<meta name="description" content="A sede da Nexora em pixel art: ande com o Heitor, conheça cada sistema numa estação, jogue minigames e brinque com a Pipoca, o Caramelo e o Louro. Com o clima real de Aracaju na janela.">
 <meta name="author" content="Nexora Team · Heitor Freitas Melo">
-<meta name="theme-color" content="#0b0820">
+<meta name="theme-color" content="#14102e">
 <link rel="canonical" href="https://heitorfmelo.github.io/sede/">
 <link rel="icon" href="img/favicon.png">
-<meta property="og:type" content="website">
-<meta property="og:locale" content="pt_BR">
-<meta property="og:title" content="Sede Nexora · explore a ilha e jogue com os sistemas">
-<meta property="og:description" content="Uma ilha 3D com o clima real de Aracaju. Cada prédio é um sistema da Nexora Team com um minijogo. Ande, colecione chips e aprenda brincando.">
-<meta property="og:image" content="https://heitorfmelo.github.io/sede/img/og.jpg">
-<meta property="og:url" content="https://heitorfmelo.github.io/sede/">
+<meta property="og:type" content="website"><meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Sede Nexora · o portfólio do Heitor em pixel art">
+<meta property="og:description" content="Ande pela sede, jogue com os sistemas e conheça a Pipoca, o Caramelo e o Louro. Com o clima real de Aracaju na janela.">
+<meta property="og:image" content="https://heitorfmelo.github.io/sede/img/og.jpg"><meta property="og:url" content="https://heitorfmelo.github.io/sede/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Sede Nexora","url":"https://heitorfmelo.github.io/sede/","inLanguage":["pt-BR","en"],"genre":"Exploração educativa","gamePlatform":"Web","author":{"@type":"Person","name":"Heitor Freitas Melo","jobTitle":"Desenvolvedor Full Stack","worksFor":{"@type":"Organization","name":"Nexora Team"},"address":{"@type":"PostalAddress","addressLocality":"Aracaju","addressRegion":"SE","addressCountry":"BR"}}}</script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=VT323&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
-<canvas id="gl" tabindex="0" aria-label="Ilha da Sede Nexora em 3D"></canvas>
-
-<div class="hud hudmundo" id="hE"><a id="marca" class="vidro" href="https://heitorfmelo.github.io/" aria-label="Portfólio de Heitor Freitas Melo"><img src="img/nexora-simbolo.png" alt=""><b data-t="titulo">Sede Nexora</b></a><div id="prog" class="vidro"><span id="pP">🏢 0/9</span><span id="pJ">🎮 0/8</span><span id="pC">💠 0/12</span></div></div>
-<div class="hud hudmundo vidro" id="missao" aria-live="polite"><span id="seta">➤</span><div class="txt"><small data-t="missao">Missão</small><span id="mtxt"></span></div></div>
-<div class="hud" id="hD"><div id="clima" class="vidro"><span class="ic">⛅</span><span id="ctxt">…</span></div><button class="ib vidro" id="btSom" type="button" aria-pressed="true" title="Som">🔊</button><button class="ib vidro" id="btMenu" type="button" title="Menu">☰</button></div>
-<div class="hud hudmundo vidro" id="mini"><canvas id="miniC" width="340" height="340" aria-label="Minimapa"></canvas></div>
-<div class="hud hudmundo vidro" id="prompt"><kbd>E</kbd><span class="ic" id="pIc"></span><div><b id="pNome"></b><small id="pSub"></small></div></div>
-<div class="hud vidro" id="toast" role="status"></div>
-<div class="hud vidro" id="hudJogo"></div>
-<div id="joyZona" aria-hidden="true"></div><div id="joy"><i></i></div>
-<div class="hud hudmundo" id="btsToque"><button class="vidro" id="btPulo" type="button" aria-label="Pular">⤒</button><button id="btAcao" type="button" aria-label="Entrar">E</button></div>
-
-<div class="janela" id="card"><div class="cartao" id="cardIn"></div></div>
-<div class="janela" id="menu"><div class="cartao" id="menuIn"></div></div>
+<div id="app">
+  <section id="cena" aria-label="Sala da Sede Nexora">
+    <canvas id="sala" tabindex="0" aria-label="Sede Nexora em pixel art. Use as setas para andar ou o menu Ir para no painel."></canvas>
+    <div id="bolha" role="status" aria-live="polite"></div>
+    <div class="hud" id="hudE">
+      <h1 id="nome">HEITOR FREITAS MELO</h1><p id="cargo">Desenvolvedor Full Stack · Nexora Team</p>
+      <div class="barra"><span data-t="visitas">Visitas</span><i id="segV"></i><b id="numV">0/10</b></div>
+      <div class="barra"><span data-t="segredos">Segredos</span><i id="segS"></i><b id="numS">0/6</b></div>
+    </div>
+    <div class="hud" id="hudD">
+      <div id="clima" class="pix" title=""><span id="climaIc">⛅</span><span id="climaTx">…</span></div>
+      <button class="pix ib" id="btSom" type="button" aria-label="Som">🔊</button>
+      <button class="pix ib" id="btLang" type="button">EN</button>
+    </div>
+    <div id="dpad" aria-label="Andar"><button type="button" data-d="nw" aria-label="cima esquerda"><i style="transform:rotate(-45deg)">▲</i></button><button type="button" data-d="ne" aria-label="cima direita"><i style="transform:rotate(45deg)">▲</i></button><button type="button" data-d="sw" aria-label="baixo esquerda"><i style="transform:rotate(-135deg)">▲</i></button><button type="button" data-d="se" aria-label="baixo direita"><i style="transform:rotate(135deg)">▲</i></button></div>
+    <p id="dica"></p>
+  </section>
+  <aside id="painel"><div id="term"><span class="pt">●</span><span class="pt a">●</span><span class="pt v">●</span><code id="caminho">~/sede-nexora</code></div><div id="pin"></div></aside>
+</div>
 <div id="jogo"></div>
-<div id="luz" role="dialog" aria-modal="true"><img alt=""><button class="ib" type="button" id="luzX" aria-label="Fechar">✕</button></div>
-
-<div id="intro" role="dialog" aria-modal="true" aria-labelledby="ititulo">
-  <button class="vidro" id="ilang" type="button">English</button>
+<div id="luz" role="dialog" aria-modal="true"><img alt=""><button type="button" id="luzX" aria-label="Fechar">✕</button></div>
+<div id="intro">
   <div class="ibox">
-    <img class="logo" src="img/nexora.png" alt="Nexora">
-    <h1 id="ititulo"><span class="grad" data-t="titulo">Sede Nexora</span></h1>
-    <p class="s" data-t="sub"></p>
-    <div id="iclima" class="vidro"><span class="ic">⛅</span><div><b id="iclimaT">…</b><small data-t="igual"></small></div></div>
-    <div class="ctrl" id="ictrl"></div>
-    <button class="btn pri" id="ibtn" type="button" disabled>…</button>
-    <p id="iextra"></p>
+    <img src="img/nexora.png" alt="Nexora" class="ilogo">
+    <p class="iload" id="iload">carregando a sede…</p>
+    <div class="ibar"><i id="ibar"></i></div>
+    <button class="btn pri esconde" id="ibtn" type="button">▶ Entrar na sede</button>
+    <p class="imini" id="imini"></p>
   </div>
 </div>
-
-<noscript><style>#intro,.hud{display:none}html,body{overflow:auto}</style>
-<main style="max-width:680px;margin:0 auto;padding:40px 22px;line-height:1.6;position:relative;z-index:60;background:#0b0820">
-<img src="img/nexora.png" alt="Nexora" width="180"><h1>Sede Nexora · Heitor Freitas Melo</h1>
-<p>A ilha 3D precisa de JavaScript. Todo o conteúdo está no <a href="https://heitorfmelo.github.io/portfolio/">portfólio com telas</a>.</p>
-<p><a href="https://wa.me/5579998500905">WhatsApp (79) 99850-0905</a> · <a href="mailto:heitormello260@gmail.com">heitormello260@gmail.com</a></p></main></noscript>
+<noscript><style>#app,#intro{display:none}</style><main style="max-width:640px;margin:40px auto;padding:20px;font-family:sans-serif;color:#eee"><h1>Sede Nexora · Heitor Freitas Melo</h1><p>Desenvolvedor Full Stack em Aracaju/SE. A sede em pixel art precisa de JavaScript; tudo está no <a href="../portfolio/" style="color:#5fd3ff">portfólio com telas</a>.</p><p><a href="https://wa.me/5579998500905" style="color:#5fd3ff">WhatsApp (79) 99850-0905</a> · <a href="mailto:heitormello260@gmail.com" style="color:#5fd3ff">heitormello260@gmail.com</a></p></main></noscript>
 <script type="module" src="app.js"></script>
 </body>
 </html>
