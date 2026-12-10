@@ -1,0 +1,23 @@
+# Heitor Freitas Melo · Nexora Team
+
+> Desenvolvedor full stack em Aracaju (SE), bacharel em Sistemas de Informação pela UNIT. Cria e vende sistemas web e aplicativos com a marca Nexora Team e desenvolve sistemas sob medida para empresas.
+
+## Produtos à venda
+- Nexora Estoque: controle de estoque e almoxarifado com lotes, validade, kits, nota fiscal pelo XML, sugestão de compra e curva ABC.
+- Nexora Refeitório: liberação de refeições, terminal com ticket, fechamento por departamento e previsão de gasto.
+- Nexora Studio: site de agendamento e gestão para barbearias e estúdios de tatuagem, por assinatura mensal.
+- Nexora Rádio: aplicativo de rádio com a marca da emissora, para Android e iPhone.
+- Nexora Licenças: central de licenças e atualizações que acompanha os sistemas.
+
+## Sob medida, em produção
+- GSI App (GSI Alimentação): pedidos das obras, rotas com GPS, entrega comprovada, medição, nota fiscal eletrônica, custos e margem.
+- Site da GSI Alimentação: site institucional com painel, cotação e assistente.
+
+## Cases
+- Escalas e gravações, memorandos no Google Workspace e e-mails do GLPI.
+
+## Contato
+- WhatsApp: (79) 99850-0905
+- Portfólio 3D: https://heitorfmelo.github.io/
+- Portfólio com as telas: https://heitorfmelo.github.io/portfolio/
+- Orçamento sem compromisso pelo WhatsApp.
