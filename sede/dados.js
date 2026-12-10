@@ -104,3 +104,32 @@ export const CASES = [
   { icone: '✉️', link: 'https://github.com/heitorfmelo/glpi-notificacoes', img: 'glpi_1', pt: ['E-mails do GLPI', 'Sete e-mails com a marca e um botão para a próxima ação.'], en: ['GLPI emails', 'Seven branded emails with one next-action button.'] },
   { icone: '🌐', link: 'https://gsialimentacao.com', img: 'gsi_site', pt: ['Site GSI Alimentação', 'Cotação online, SEO e GEO, vídeo da capa 10x mais leve.'], en: ['GSI Alimentação website', 'Online quotes, SEO and GEO, hero video 10x lighter.'] },
 ];
+
+// nomes curtos nas etiquetas da sala
+export const TAGS = {
+  pt: { escritorio: 'Mesa do Heitor', licencas: 'Cofre', estoque: 'Estoque', gsi: 'Pátio GSI', radio: 'Rádio', agenda: 'Estúdio', studio: 'Barbearia', refeitorio: 'Refeitório', arcade: 'Fliperama', farol: 'Contato',
+    gato: 'Gata Pipoca', cachorro: 'Caramelo', papagaio: 'Louro José', aquario: 'Aquário', cafe: 'Café' },
+  en: { escritorio: "Heitor's desk", licencas: 'Vault', estoque: 'Stock', gsi: 'GSI yard', radio: 'Radio', agenda: 'Studio', studio: 'Barbershop', refeitorio: 'Cafeteria', arcade: 'Arcade', farol: 'Contact',
+    gato: 'Pipoca the cat', cachorro: 'Caramelo', papagaio: 'Louro the parrot', aquario: 'Aquarium', cafe: 'Coffee' },
+};
+export const ARCADE = { id: 'arcade', cor: '#8a6cff', icone: '🕹️', jogo: 'cobrinha',
+  pt: { nome: 'Fliperama', prod: 'segredo da sede', frase: 'Uma pausa entre um deploy e outro. Coma os chips da Nexora sem bater na parede.', itens: [['🕹️', 'Setas ou deslize para virar'], ['💠', 'Cada chip vale 10 pontos'], ['🏆', 'Bata o seu recorde']], jogoNome: 'Cobrinha Nexora' },
+  en: { nome: 'Arcade', prod: 'HQ secret', frase: 'A break between deploys. Eat the Nexora chips without hitting the wall.', itens: [['🕹️', 'Arrows or swipe to turn'], ['💠', 'Each chip is worth 10 points'], ['🏆', 'Beat your best score']], jogoNome: 'Nexora Snake' } };
+// o que acontece ao clicar nos bichos e cantinhos
+export const SEGREDO_TXT = {
+  gato: [['Miau! A Pipoca adora dormir no tapete quentinho.', 'Meow! Pipoca loves napping on the warm rug.']],
+  cachorro: [['Au au! O Caramelo segue o Heitor pela sede inteira.', 'Woof! Caramelo follows Heitor all over the HQ.']],
+  aquario: [['Blub blub. Os peixes não têm deploy, mas nadam o dia inteiro.', 'Blub blub. The fish never deploy, but they swim all day.']],
+  cafe: [['☕ Pausa pro café. Código bom também precisa de pausa.', '☕ Coffee break. Good code needs breaks too.']],
+  papagaio: FATOS_PAP(),
+};
+function FATOS_PAP() { return [
+  ['Curupaco! Os produtos Nexora somam 2.285 testes automatizados!', 'Squawk! Nexora products add up to 2,285 automated tests!'],
+  ['Curupaco! O app da Rádio Atalaia está na Play Store e na App Store!', 'Squawk! The Rádio Atalaia app is on the Play Store and App Store!'],
+  ['O sistema da GSI emite nota fiscal direto na SEFAZ! Curupaco!', 'The GSI system issues e-invoices straight to SEFAZ! Squawk!'],
+  ['O app dos motoristas funciona até sem internet! Curupaco!', 'The driver app works even offline! Squawk!'],
+  ['O Nexora Agenda nasceu na TV Atalaia! Curupaco!', 'Nexora Agenda was born at TV Atalaia! Squawk!'],
+  ['Mexeu na chave da licença, não abre! Ed25519! Curupaco!', 'Tamper with the license key and it will not open! Ed25519! Squawk!'],
+  ['O Heitor é formado em Sistemas de Informação pela UNIT! Curupaco!', 'Heitor has a degree in Information Systems from UNIT! Squawk!'],
+  ['Olha a janela: o tempo aqui é o mesmo de Aracaju agora! Curupaco!', 'Look at the window: the weather here is the same as Aracaju right now! Squawk!'],
+]; }
