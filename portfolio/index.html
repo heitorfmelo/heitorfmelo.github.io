@@ -361,9 +361,9 @@ dialog button{position:fixed;top:14px;right:14px;min-width:46px;min-height:46px;
 <div class="strip">
   <div class="wrap">
     <div><b>UNIT · 2025</b>Bacharel em Sistemas de Informação</div>
-    <div><b>4 produtos Nexora</b>estoque, refeitório, barbearias e estúdios, app de rádio</div>
+    <div><b>5 produtos Nexora</b>estoque, refeitório, gravações e escalas, barbearias e estúdios, app de rádio</div>
     <div><b>2 sistemas no ar</b>site e gestão da GSI Alimentação, em uso diário</div>
-    <div><b>2.073 testes</b>automatizados, revisados em dezembro de 2026</div>
+    <div><b>2.285 testes</b>automatizados, revisados em dezembro de 2026</div>
   </div>
 </div>
 
@@ -376,7 +376,7 @@ dialog button{position:fixed;top:14px;right:14px;min-width:46px;min-height:46px;
 
 <section class="band soft" id="sistemas">
   <div class="wrap">
-    <div class="sec-head"><h2>Os sistemas que eu criei e vendo</h2><p>Quatro sistemas completos e testados, vendidos com a minha marca, a Nexora Team, com dados de demonstração para você ver funcionando antes de decidir. Cada um recebe o nome, a logo e as cores da sua empresa.</p></div>
+    <div class="sec-head"><h2>Os sistemas que eu criei e vendo</h2><p>Cinco sistemas completos e testados, vendidos com a minha marca, a Nexora Team, com dados de demonstração para você ver funcionando antes de decidir. Cada um recebe o nome, a logo e as cores da sua empresa.</p></div>
     <div class="tabs" role="tablist" aria-label="Sistemas" id="tabs"></div>
     <div id="produtos"></div>
   </div>
@@ -394,8 +394,8 @@ dialog button{position:fixed;top:14px;right:14px;min-width:46px;min-height:46px;
     <div class="sec-head"><h2>Cases de sucesso</h2><p>Sistemas e automações que entreguei e que mudaram a rotina das equipes. Também faço esse tipo de trabalho para a sua empresa.</p></div>
 
     <article class="caseL">
-      <div class="caseL__img"><div class="frame"><div class="bar"><i></i><i></i><i></i></div><button class="main" type="button" aria-label="Ampliar imagem"><img src="img/escalas.jpg" alt="Agenda de gravações da semana com a escala da equipe (ilustração com dados fictícios)" width="1440" height="900"></button></div>
-        <p class="cap">Agenda da semana e nova gravação com a equipe sugerida (ilustração com dados fictícios)</p></div>
+      <div class="caseL__img"><div class="frame"><div class="bar"><i></i><i></i><i></i></div><button class="main" type="button" aria-label="Ampliar imagem"><img src="img/escalas.jpg" alt="Agenda de gravações da semana com a equipe de cada gravação (Nexora Agenda, dados fictícios)" width="1440" height="900"></button></div>
+        <p class="cap">Agenda da semana com a escala de cada gravação: hoje vendido como Nexora Agenda (tela real, dados fictícios)</p></div>
       <div class="caseL__body">
         <span class="tag">TV Atalaia (Record TV) · sistema interno</span>
         <h3>Gravações e escalas das equipes</h3>
@@ -409,7 +409,7 @@ dialog button{position:fixed;top:14px;right:14px;min-width:46px;min-height:46px;
           <div><b>Conferência</b>avisa quem já está ocupado</div>
           <div><b>Escala</b>setores veem a semana</div>
         </div>
-        <ul class="mini"><li>A tela se adapta ao tipo de gravação e mostra só as funções e as pessoas que fazem sentido</li><li>Evita escalar a mesma pessoa em dois lugares ao mesmo tempo</li><li>Cadastro de funcionários, departamentos, programas e clientes externos</li><li>Feito em camadas (rotas, serviços e repositórios), com migrações do banco versionadas</li><li>Em Docker com Gunicorn: o mesmo ambiente no teste e na produção</li></ul>
+        <ul class="mini"><li>A tela se adapta ao tipo de gravação e mostra só as funções e as pessoas que fazem sentido</li><li>Evita escalar a mesma pessoa em dois lugares ao mesmo tempo</li><li>Cadastro de funcionários, departamentos, programas e clientes externos</li><li>Feito em camadas (rotas, serviços e repositórios), com migrações do banco versionadas</li><li>Em Docker com Gunicorn: o mesmo ambiente no teste e na produção</li><li>Virou produto: o Nexora Agenda, com quadro do dia na TV do corredor</li></ul>
         <div class="chips"><span class="chip">Python</span><span class="chip">Flask</span><span class="chip">SQLAlchemy</span><span class="chip">Flask-Migrate (Alembic)</span><span class="chip">MySQL</span><span class="chip">Docker</span><span class="chip">Gunicorn</span><span class="chip">JavaScript</span></div>
       </div>
     </article>
@@ -588,6 +588,7 @@ const produtos = [
      ["Segurança e dados",["Login trava após 5 senhas erradas e a sessão expira sozinha","Terminal só abre no computador ativado","Bloqueio após senhas erradas seguidas","Senhas criptografadas e histórico de lançamentos","Gestor só vê e libera o próprio setor, conferido por testes"]],
      ["Implantação",["Importação dos colaboradores do RH","Configuração de horários e preços","Exportação detalhada em planilha"]]],
    stack:[["Back-end",["Python 3","Flask 3","SQLAlchemy","Alembic (migrações)","Flask-Login","Flask-WTF (CSRF)"]],["Banco de dados",["MySQL","PyMySQL","SQLite para testes locais"]],["Telas",["HTML, CSS e JavaScript","Jinja2","Chart.js","Bootstrap Icons","Terminal em tela cheia"]],["Relatórios",["PDF no servidor (xhtml2pdf)","CSV que abre no Excel","Previsão de gasto (forecast)"]],["Hardware",["Impressora térmica ESC/POS (58 e 80 mm)","Agente de impressão em Python (servidor HTTP com várias threads)","Windows (pywin32) e Linux (CUPS)","Leitor de crachá"]],["Segurança e servidor",["Terminal autorizado por cookie assinado (itsdangerous)","Limite de tentativas","Licença Ed25519","Gunicorn e Waitress","174 testes com pytest (cada tela aberta por cada perfil)"]]]},
+  {"id": "agenda", "curto": "Agenda", "aba": "Gravações e escalas", "tag": "Emissoras e produtoras", "nome": "Nexora Agenda", "pitch": "Cada gravação com a equipe certa, na hora certa. Ao vivo, estúdio e externas na mesma agenda, sem ninguém escalado em dois lugares, e a programação do dia na TV do corredor.", "who": "Para emissoras de TV, produtoras e rádios com vídeo que organizam gravações e equipes por planilha, mensagem e quadro na parede.", "feat": ["Acaba com a planilha e o vai e volta no WhatsApp", "Nunca escala a mesma pessoa em dois lugares", "Toda a equipe vê o dia na TV do corredor"], "telas": [["agenda_lista", "Agenda da semana: horário, tipo, local e a equipe de cada gravação, com o que está no ar em destaque"], ["agenda_quadro", "Quadro do dia na TV do corredor: relógio, luz de no ar e aviso quando a programação muda"], ["agenda_gravacao", "Nova gravação: a equipe é montada na tela e quem já está ocupado no horário é recusado"], ["agenda_relatorios", "Relatórios: gravações por mês e por programa e horas trabalhadas por pessoa"]], "mods": [["Agenda da semana", "Gravações agrupadas por dia, com horário grande, tipo, local, observação e a equipe. Filtro por tipo e período e busca por programa, pessoa ou função."], ["Três tipos de gravação", "Ao vivo entra sem escala; estúdio escolhe a função de cada pessoa; externa usa a função do cadastro e não repete função na mesma equipe."], ["Sem escala dupla", "Cada gravação tem duração. Se alguém já está em outra gravação no mesmo horário, o sistema recusa e diz onde a pessoa está."], ["Quadro da TV", "Estúdio e externas lado a lado, relógio grande e luz vermelha de no ar. Atualiza sozinho e avisa, com som, quando algo muda."], ["Repetir na semana seguinte", "A pauta que se repete é copiada com um clique: mesma produção, horário e equipe, uma semana depois."], ["Relatórios", "Gravações e horas por mês, por programa e por pessoa, com Excel e CSV prontos."], ["Cadastros", "Programas, produções, clientes externos, funções, funcionários e setores, que marcam quem trabalha no estúdio e quem sai para externas."]], "extra": [["Perfis de acesso", ["Consulta: vê a agenda, o quadro e os relatórios", "Programação: agenda e monta as equipes", "Administrador: usuários, setores e o endereço do quadro"]], ["Segurança e dados", ["Login trava após 5 senhas erradas e a sessão expira sozinha", "Quadro da TV abre só com endereço secreto, trocável", "Nomes entram como texto: nada de código injetado na TV", "212 testes, cada tela aberta por cada perfil"]], ["Implantação", ["Setores e funções de emissora prontos para ajustar", "Cadastro da equipe e dos programas", "Endereço do quadro aberto na TV em tela cheia"]]], "stack": [["Back-end", ["Python 3", "Flask 3", "SQLAlchemy", "Alembic (migrações)", "Flask-Login", "Flask-WTF (CSRF)"]], ["Banco de dados", ["MySQL", "PyMySQL", "SQLite para testes locais"]], ["Telas", ["HTML, CSS e JavaScript", "Jinja2", "Bootstrap Icons", "Quadro de TV que se atualiza sozinho", "Tema claro e escuro"]], ["Relatórios", ["Excel (openpyxl)", "CSV que abre no Excel"]], ["Segurança e servidor", ["Limite de tentativas", "Licença Ed25519", "Gunicorn e Waitress", "212 testes com pytest (cada tela aberta por cada perfil)"]]]},
   {id:"studio", curto:"Studio", aba:"Barbearias e estúdios", tag:"Barbearias e estúdios de tatuagem", nome:"Nexora Studio",
    pitch:"Agenda, clientes, equipe, estoque e financeiro em um só lugar, com um site de agendamento próprio onde o cliente escolhe o horário livre sem criar conta.",
    who:"Para barbearias, estúdios de tatuagem e negócios com hora marcada. Vendida como assinatura mensal, com um painel para eu administrar os assinantes.",
@@ -629,7 +630,7 @@ const produtos = [
    stack:[["Mobile",["Flutter","Dart","just_audio","just_audio_background","audio_session","Provider"]],["Telas",["Material 3","Google Fonts","CustomPainter (régua de sintonia)","cached_network_image","Font Awesome"]],["Aparelho",["connectivity_plus","shared_preferences","volume_controller","url_launcher","share_plus","Ícones e abertura gerados por cliente"]],["Integrações",["Metadados ICY da transmissão","Busca de capas do iTunes","Firebase Analytics (opcional)","Android Auto"]],["Segurança e qualidade",["Licença Ed25519 (cryptography)","Testes com flutter_test e fake_async","Testes de acessibilidade","Análise estática sem avisos"]]]},
   {id:"licencas", curto:"Licenças", aba:"Licença e suporte", tag:"Para quem compra os sistemas", nome:"Nexora Licenças",
    pitch:"Licença, atualização e suporte. Cada instalação fica ligada à minha central de licenças. Acompanho a versão, o uso e a validade de cada cliente e aplico atualizações sem precisar de visita.",
-   who:"Vale para todos os produtos: Nexora Estoque, Refeitório, Studio e Rádio, na nuvem, no servidor do cliente ou nas lojas de aplicativos.",
+   who:"Vale para todos os produtos: Nexora Estoque, Refeitório, Agenda, Studio e Rádio, na nuvem, no servidor do cliente ou nas lojas de aplicativos.",
    feat:["Licença por cliente com validade e número de computadores","Aviso no sistema antes do vencimento","Continua funcionando até 7 dias sem internet","Liberação com assinatura digital, que não pode ser falsificada","Atualizações do banco de dados sem perder informação"],
    telas:[["licencas_painel","Nexora Licenças: licenças em uso, vencimentos e conexões de cada cliente"],["licencas_licenca","Ficha da licença com instalações, validade e histórico"]],
    mods:[], extra:[],
@@ -751,7 +752,7 @@ const skills = [
   ["Integrações", ["NF-e (leitura de XML)","SEFAZ (dados fiscais)","WhatsApp por link","Traccar (GPS)","OpenStreetMap e TomTom","Impressora térmica ESC/POS","Código de barras Code 128 e leitor USB","QR Code","Metadados ICY de rádio","API de busca do iTunes","Google Apps Script (Planilhas, Docs, Drive, e-mail)","GLPI","E-mail SMTP"]],
   ["Documentos e relatórios", ["PDF gerado no servidor (xhtml2pdf)","CSV que abre no Excel","Exportação em Excel e PDF","Relatórios para impressão","Etiquetas com código de barras","HTML de e-mail compatível com Outlook","Documentos Google gerados por modelo"]],
   ["Infraestrutura e DevOps", ["Linux","VPS (Hostinger)","Gunicorn","Waitress (Windows)","Docker e Docker Compose","Serviços systemd","Deploy por SSH e FileZilla","Domínios e HTTPS","Zabbix","Grafana","Git e GitHub"]],
-  ["Qualidade", ["Testes automatizados com pytest","2.073 testes: Studio 1.401, Estoque 262, Refeitório 174, Licenças 84, Rádio 78, GLPI 50 e Memorandos 24","Playwright (testes e capturas no navegador)","GitHub Actions","Testes de widget no Flutter","Testes de acessibilidade","Testes de ponta a ponta","Análise estática (flutter analyze)","Dados de demonstração (seed)","Documentação de instalação e uso"]],
+  ["Qualidade", ["Testes automatizados com pytest","2.285 testes: Studio 1.401, Estoque 262, Agenda 212, Refeitório 174, Licenças 84, Rádio 78, GLPI 50 e Memorandos 24","Playwright (testes e capturas no navegador)","GitHub Actions","Testes de widget no Flutter","Testes de acessibilidade","Testes de ponta a ponta","Análise estática (flutter analyze)","Dados de demonstração (seed)","Documentação de instalação e uso"]],
   ["Suporte, redes e operação", ["Suporte N1 e N2","Redes e provisionamento","Equipamentos Huawei","Help desk e CRM (VOALLE)","ITSM com GLPI","Análise de SLA","Atendimento Reclame Aqui","Controle de estoque de equipamentos"]],
   ["Gestão e negócio", ["Levantamento de requisitos","Mapeamento de processos","Coordenação de equipes de campo","Treinamento de usuários","Implantação em clientes","Suporte pós-venda"]]
 ];
