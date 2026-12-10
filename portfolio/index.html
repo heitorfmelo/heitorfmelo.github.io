@@ -14,10 +14,17 @@
 <meta property="og:url" content="https://heitorfmelo.github.io/portfolio/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a4f96">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="canonical" href="https://heitorfmelo.github.io/portfolio/">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="author" content="Heitor Freitas Melo">
+<meta name="copyright" content="Heitor Freitas Melo · Nexora Team. Cópia proibida (Leis 9.610/1998 e 9.279/1996).">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Heitor Freitas Melo">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://heitorfmelo.github.io/portfolio/#heitor", "name": "Heitor Freitas Melo", "jobTitle": "Desenvolvedor Full Stack", "url": "https://heitorfmelo.github.io/portfolio/", "telephone": "+55-79-99850-0905", "address": {"@type": "PostalAddress", "addressLocality": "Aracaju", "addressRegion": "SE", "addressCountry": "BR"}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "Universidade Tiradentes (UNIT)"}, "knowsAbout": ["Python", "Flask", "MySQL", "Flutter", "Sistemas web", "Controle de estoque", "Gestão de refeitório", "Agendamento online", "LGPD", "Acessibilidade"], "sameAs": ["https://github.com/heitorfmelo", "https://www.linkedin.com/in/heitor-freitas-melo-648511229"]}, {"@type": "ProfessionalService", "name": "Nexora Team", "founder": {"@id": "https://heitorfmelo.github.io/portfolio/#heitor"}, "areaServed": "Brasil", "address": {"@type": "PostalAddress", "addressLocality": "Aracaju", "addressRegion": "SE", "addressCountry": "BR"}, "telephone": "+55-79-99850-0905", "url": "https://heitorfmelo.github.io/portfolio/", "description": "Sistemas web e aplicativos sob medida: estoque, refeitório, agendamento para barbearias e estúdios de tatuagem, app de rádio, pedidos e entregas."}]}</script>
 <style>
+@font-face{font-family:"Archivo";src:url(fonts/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
 /* VOICE a professional selling real systems to managers: confident, detailed, plain-spoken
    IDEA a catalogue of working software, each system shown by its real screens and everything it does
    PICTURE fanned stack of real screens beside the pitch; GSI shown live on a night band
@@ -356,7 +363,7 @@ dialog button{position:fixed;top:14px;right:14px;min-width:46px;min-height:46px;
     <div><b>UNIT · 2025</b>Bacharel em Sistemas de Informação</div>
     <div><b>4 produtos Nexora</b>estoque, refeitório, barbearias e estúdios, app de rádio</div>
     <div><b>2 sistemas no ar</b>site e gestão da GSI Alimentação, em uso diário</div>
-    <div><b>1.442 testes</b>automatizados, revisados em dezembro de 2026</div>
+    <div><b>1.984 testes</b>automatizados, revisados em dezembro de 2026</div>
   </div>
 </div>
 
@@ -561,7 +568,7 @@ const produtos = [
    extra:[["Perfis de acesso",["Operador: lança saídas para os setores e consulta","Gestor: compras, ajustes, inventário e relatórios","Administrador: usuários e dados da empresa"]],
      ["Segurança e dados",["Login trava após 5 senhas erradas e a sessão expira sozinha","Cada movimento guarda quem fez e quando","Nada é apagado: correções entram como ajuste","Operações com vários itens gravam tudo ou nada"]],
      ["Implantação",["Importação de produtos por planilha","Funciona na nuvem ou na rede interna","Exportação dos relatórios em planilha"]]],
-   stack:[["Back-end",["Python 3","Flask 3","SQLAlchemy","Alembic (migrações)","Flask-Login","Flask-WTF (CSRF)"]],["Banco de dados",["MySQL","PyMySQL","SQLite para testes locais","Transações com bloqueio de linha"]],["Telas",["HTML, CSS e JavaScript","Jinja2","Chart.js","Bootstrap Icons","Layout responsivo"]],["Integrações",["NF-e (XML com xmltodict)","Código de barras Code 128 (python-barcode)","Leitor USB","Exportação CSV"]],["Segurança e servidor",["Licença com assinatura digital Ed25519 (cryptography)","Verificação em segundo plano (threading)","Gunicorn (Linux)","Waitress (Windows)","Testes com pytest"]]]},
+   stack:[["Back-end",["Python 3","Flask 3","SQLAlchemy","Alembic (migrações)","Flask-Login","Flask-WTF (CSRF)"]],["Banco de dados",["MySQL","PyMySQL","SQLite para testes locais","Transações com bloqueio de linha"]],["Telas",["HTML, CSS e JavaScript","Jinja2","Chart.js","Bootstrap Icons","Layout responsivo"]],["Integrações",["NF-e (XML com xmltodict)","Código de barras Code 128 (python-barcode)","Leitor USB","Exportação CSV"]],["Segurança e servidor",["Licença com assinatura digital Ed25519 (cryptography)","Verificação em segundo plano (threading)","Gunicorn (Linux)","Waitress (Windows)","255 testes com pytest (cada tela aberta por cada perfil)"]]]},
   {id:"refeitorio", curto:"Refeitório", aba:"Refeitório corporativo", tag:"Refeitório corporativo", nome:"Nexora Refeitório",
    pitch:"Cada refeição liberada, servida e cobrada do setor certo. O gestor libera a equipe, o colaborador registra no terminal e o fechamento sai pronto para o financeiro.",
    who:"Para empresas com refeitório próprio ou terceirizado que precisam controlar quem come, quanto custa e de qual centro de custo sai.",
@@ -580,7 +587,7 @@ const produtos = [
    extra:[["Perfis de acesso",["Colaborador: só usa o terminal","Gestor: libera e acompanha o próprio departamento","Auditor: consulta tudo, sem alterar","Administrador: cadastros, preços e terminal"]],
      ["Segurança e dados",["Login trava após 5 senhas erradas e a sessão expira sozinha","Terminal só abre no computador ativado","Bloqueio após senhas erradas seguidas","Senhas criptografadas e histórico de lançamentos"]],
      ["Implantação",["Importação dos colaboradores do RH","Configuração de horários e preços","Exportação detalhada em planilha"]]],
-   stack:[["Back-end",["Python 3","Flask 3","SQLAlchemy","Alembic (migrações)","Flask-Login","Flask-WTF (CSRF)"]],["Banco de dados",["MySQL","PyMySQL","SQLite para testes locais"]],["Telas",["HTML, CSS e JavaScript","Jinja2","Chart.js","Bootstrap Icons","Terminal em tela cheia"]],["Relatórios",["PDF no servidor (xhtml2pdf)","CSV que abre no Excel","Previsão de gasto (forecast)"]],["Hardware",["Impressora térmica ESC/POS (58 e 80 mm)","Agente de impressão em Python (servidor HTTP com várias threads)","Windows (pywin32) e Linux (CUPS)","Leitor de crachá"]],["Segurança e servidor",["Terminal autorizado por cookie assinado (itsdangerous)","Limite de tentativas","Licença Ed25519","Gunicorn e Waitress","Testes com pytest"]]]},
+   stack:[["Back-end",["Python 3","Flask 3","SQLAlchemy","Alembic (migrações)","Flask-Login","Flask-WTF (CSRF)"]],["Banco de dados",["MySQL","PyMySQL","SQLite para testes locais"]],["Telas",["HTML, CSS e JavaScript","Jinja2","Chart.js","Bootstrap Icons","Terminal em tela cheia"]],["Relatórios",["PDF no servidor (xhtml2pdf)","CSV que abre no Excel","Previsão de gasto (forecast)"]],["Hardware",["Impressora térmica ESC/POS (58 e 80 mm)","Agente de impressão em Python (servidor HTTP com várias threads)","Windows (pywin32) e Linux (CUPS)","Leitor de crachá"]],["Segurança e servidor",["Terminal autorizado por cookie assinado (itsdangerous)","Limite de tentativas","Licença Ed25519","Gunicorn e Waitress","167 testes com pytest (cada tela aberta por cada perfil)"]]]},
   {id:"studio", curto:"Studio", aba:"Barbearias e estúdios", tag:"Barbearias e estúdios de tatuagem", nome:"Nexora Studio",
    pitch:"Agenda, clientes, equipe, estoque e financeiro em um só lugar, com um site de agendamento próprio onde o cliente escolhe o horário livre sem criar conta.",
    who:"Para barbearias, estúdios de tatuagem e negócios com hora marcada. Vendida como assinatura mensal, com um painel para eu administrar os assinantes.",
@@ -598,7 +605,7 @@ const produtos = [
    extra:[["Perfis de acesso",["Proprietário e gerente: tudo do negócio","Profissional: só a própria agenda e clientes","Cliente: agenda, remarca e avalia"]],
      ["Segurança e LGPD",["Senhas com Argon2 e limite de tentativas","Fotos sem dados de localização (EXIF removido)","Cliente exporta os dados e exclui a conta","Termos de uso e política de privacidade"]],
      ["Instalação",["Instala no celular como aplicativo","Cada negócio vê só os próprios dados","Hospedada e mantida por mim"]]],
-   stack:[["Back-end",["Python 3","Flask 3.1","SQLAlchemy 2.1","Alembic","Flask-Login","Flask-WTF (CSRF)","Flask-Limiter","E-mail em segundo plano (threading)"]],["Banco de dados",["MySQL e MariaDB","PyMySQL","SQLite com WAL para desenvolvimento","Vários negócios no mesmo banco (multi-tenant)"]],["Telas",["Bootstrap 5","Bootstrap Icons","FullCalendar","Chart.js","SweetAlert2","Jinja2","PWA (instala no celular, service worker)"]],["Segurança",["Argon2id","Controle de acesso por perfil (RBAC)","Pillow: validação de imagem e remoção de EXIF","Limite de tentativas","Exportação e exclusão de dados (LGPD)"]],["Servidor e qualidade",["Docker e Docker Compose","Gunicorn","QR Code (segno)","1.398 testes com pytest em MySQL"]]]},
+   stack:[["Back-end",["Python 3","Flask 3.1","SQLAlchemy 2.1","Alembic","Flask-Login","Flask-WTF (CSRF)","Flask-Limiter","E-mail em segundo plano (threading)"]],["Banco de dados",["MySQL e MariaDB","PyMySQL","SQLite com WAL para desenvolvimento","Vários negócios no mesmo banco (multi-tenant)"]],["Telas",["Bootstrap 5","Bootstrap Icons","FullCalendar","Chart.js","SweetAlert2","Jinja2","PWA (instala no celular, service worker)"]],["Segurança",["Argon2id","Controle de acesso por perfil (RBAC)","Pillow: validação de imagem e remoção de EXIF","Limite de tentativas","Exportação e exclusão de dados (LGPD)"]],["Servidor e qualidade",["Docker e Docker Compose","Gunicorn","QR Code (segno)","1.401 testes com pytest em MySQL"]]]},
   {id:"radio", curto:"Rádio", aba:"App para emissoras", tag:"Aplicativo para emissoras de rádio", nome:"Nexora Rádio", celular:true,
    pitch:"O aplicativo da sua rádio na Play Store e na App Store, com o nome, a logo e as cores da emissora. Toca com a tela bloqueada, mostra a música do momento e reúne todas as rádios do grupo num app só.",
    who:"Para emissoras e grupos de comunicação que querem o próprio aplicativo sem desenvolver do zero. Um app por cliente, publicado na conta da emissora e controlado pela Nexora Licenças.",
@@ -618,7 +625,7 @@ const produtos = [
      ["Modo demonstração","Simula a transmissão para apresentar o app ao cliente antes de publicar."]],
    extra:[["Acessibilidade",["TalkBack e VoiceOver com nome em todos os botões","Aviso falado quando a música muda","Fonte ampliada até 200% sem quebrar a tela","Contraste e área de toque conferidos por testes","Respeita a opção de reduzir animações"]],
      ["LGPD e termos de uso",["Sem cadastro e sem localização","Política, termos e página de acessibilidade com os dados da emissora","Estatísticas só com consentimento, revogável no menu"]],
-     ["Licença e publicação",["Bloqueio pela Nexora Licenças, com assinatura digital","Se a central cair, os ouvintes continuam ouvindo","Android e iPhone com o mesmo código","36 testes automatizados"]]],
+     ["Licença e publicação",["Bloqueio pela Nexora Licenças, com assinatura digital","Se a central cair, os ouvintes continuam ouvindo","Android e iPhone com o mesmo código","78 testes automatizados"]]],
    stack:[["Mobile",["Flutter","Dart","just_audio","just_audio_background","audio_session","Provider"]],["Telas",["Material 3","Google Fonts","CustomPainter (régua de sintonia)","cached_network_image","Font Awesome"]],["Aparelho",["connectivity_plus","shared_preferences","volume_controller","url_launcher","share_plus","Ícones e abertura gerados por cliente"]],["Integrações",["Metadados ICY da transmissão","Busca de capas do iTunes","Firebase Analytics (opcional)","Android Auto"]],["Segurança e qualidade",["Licença Ed25519 (cryptography)","Testes com flutter_test e fake_async","Testes de acessibilidade","Análise estática sem avisos"]]]},
   {id:"licencas", curto:"Licenças", aba:"Licença e suporte", tag:"Para quem compra os sistemas", nome:"Nexora Licenças",
    pitch:"Licença, atualização e suporte. Cada instalação fica ligada à minha central de licenças. Acompanho a versão, o uso e a validade de cada cliente e aplico atualizações sem precisar de visita.",
@@ -744,7 +751,7 @@ const skills = [
   ["Integrações", ["NF-e (leitura de XML)","SEFAZ (dados fiscais)","WhatsApp por link","Traccar (GPS)","OpenStreetMap e TomTom","Impressora térmica ESC/POS","Código de barras Code 128 e leitor USB","QR Code","Metadados ICY de rádio","API de busca do iTunes","Google Apps Script (Planilhas, Docs, Drive, e-mail)","GLPI","E-mail SMTP"]],
   ["Documentos e relatórios", ["PDF gerado no servidor (xhtml2pdf)","CSV que abre no Excel","Exportação em Excel e PDF","Relatórios para impressão","Etiquetas com código de barras","HTML de e-mail compatível com Outlook","Documentos Google gerados por modelo"]],
   ["Infraestrutura e DevOps", ["Linux","VPS (Hostinger)","Gunicorn","Waitress (Windows)","Docker e Docker Compose","Serviços systemd","Deploy por SSH e FileZilla","Domínios e HTTPS","Zabbix","Grafana","Git e GitHub"]],
-  ["Qualidade", ["Testes automatizados com pytest","1.398 testes no Nexora Studio e 1.442 somando os produtos","Playwright (testes e capturas no navegador)","GitHub Actions","Testes de widget no Flutter","Testes de acessibilidade","Testes de ponta a ponta","Análise estática (flutter analyze)","Dados de demonstração (seed)","Documentação de instalação e uso"]],
+  ["Qualidade", ["Testes automatizados com pytest","1.984 testes nos produtos: Studio 1.401, Estoque 255, Refeitório 167, Licenças 83 e Rádio 78","Playwright (testes e capturas no navegador)","GitHub Actions","Testes de widget no Flutter","Testes de acessibilidade","Testes de ponta a ponta","Análise estática (flutter analyze)","Dados de demonstração (seed)","Documentação de instalação e uso"]],
   ["Suporte, redes e operação", ["Suporte N1 e N2","Redes e provisionamento","Equipamentos Huawei","Help desk e CRM (VOALLE)","ITSM com GLPI","Análise de SLA","Atendimento Reclame Aqui","Controle de estoque de equipamentos"]],
   ["Gestão e negócio", ["Levantamento de requisitos","Mapeamento de processos","Coordenação de equipes de campo","Treinamento de usuários","Implantação em clientes","Suporte pós-venda"]]
 ];
