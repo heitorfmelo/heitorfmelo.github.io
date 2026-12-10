@@ -1,221 +1,338 @@
-// Sede Nexora · orquestra intro, 3D, painel, roteiro e progresso
+// Sede Nexora · orquestra intro, mundo, HUD, missões, cartões, minijogos e clima
 // © Nexora Team · Heitor Freitas Melo
-import { SALAS, UI, PERFIS } from './dados.js';
-import { som, acorda, setLigado, estaLigado } from './som.js';
-import { criarPainel } from './painel.js';
+import { UI, PREDIOS, FATOS, CASES, IMG, WHATS } from './dados.js';
+import { som, acorda, setLigado, estaLigado, ambiente, radio } from './som.js';
+import { climaAoVivo, interpretar, horaAracaju, CENARIOS, rotulo } from './clima.js';
+import { criarJogos } from './jogos.js';
 
 const $ = (id) => document.getElementById(id);
-const CHAVE = 'sedeNexora.v1';
-const guarda = {
-  ler() { try { return JSON.parse(localStorage.getItem(CHAVE)) || null; } catch (e) { return null; } },
-  gravar(o) { try { localStorage.setItem(CHAVE, JSON.stringify(o)); } catch (e) { /* navegação privada */ } },
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const CHAVE = 'sedeNexora.ilha.v2';
+const ler = () => { try { return JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch (e) { return {}; } };
+const salvo = ler();
+const st = {
+  lang: salvo.lang || (/^pt/i.test(navigator.language || 'pt') ? 'pt' : 'en'),
+  visitados: new Set(salvo.visitados || []), jogos: salvo.jogos || {}, chips: new Set(salvo.chips || []),
+  interesses: new Set(salvo.interesses || []), certificado: !!salvo.certificado, andou: !!salvo.andou, som: salvo.som !== false,
 };
-const toque = matchMedia('(pointer:coarse)').matches;
-const celular = () => matchMedia('(max-width:860px)').matches;
-if (toque) document.body.classList.add('touch');
+const gravar = () => { try { localStorage.setItem(CHAVE, JSON.stringify({ lang: st.lang, visitados: [...st.visitados], jogos: st.jogos, chips: [...st.chips], interesses: [...st.interesses], certificado: st.certificado, andou: st.andou, som: st.som })); } catch (e) { /* privado */ } };
+const T = (k) => UI[st.lang][k];
+const P = (id) => { const p = PREDIOS.find((x) => x.id === id); return p && { ...p, ...p[st.lang] }; };
+const toque = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
+if (toque) document.body.classList.add('toque');
+const params = new URLSearchParams(location.search);
+const TOTAL_JOGOS = PREDIOS.filter((p) => p.jogo).length;
 
-// ---------- estado ----------
-const salvo = guarda.ler();
-const recente = salvo && Date.now() - salvo.t < 3600e3;
-let lang = (salvo && salvo.lang) || (/^pt/i.test(navigator.language || 'pt') ? 'pt' : 'en');
-const visitados = new Set(recente ? salvo.visitados : []);
-const interesses = new Set(recente ? salvo.interesses || [] : []);
-let rota = recente ? salvo.rota || [] : [];
-let inicio = recente ? salvo.inicio : Date.now();
-let fimEm = recente ? salvo.fimEm || 0 : 0;
-let salaAtual = null, cena = null;
-if (!recente) inicio = Date.now();
-const persistir = () => guarda.gravar({ t: Date.now(), lang, visitados: [...visitados], interesses: [...interesses], rota, inicio, fimEm });
-const T = (k) => UI[lang][k];
-const S = (id) => { const s = SALAS.find((x) => x.id === id); return s && { ...s, ...s[lang] }; };
-const proxima = () => rota.find((id) => !visitados.has(id)) || null;
+let mundo = null, climaAtual = null, cenarioForcado = params.get('clima') || null, iniciado = false, janelaAberta = null;
+setLigado(st.som);
 
-// ---------- painel ----------
-const painel = criarPainel($('pin'), {
-  lang: () => lang, get cena() { return cena; }, visitados, interesses,
-  rota: () => rota, proxima, irPara, abrirLuz, modoLista,
-  foco(id) { if (celular() && cena) { const r = $('cena').getBoundingClientRect(); if (r.bottom < 120) toast('👀', lang === 'en' ? 'The room reacted in 3D. Scroll up to see it.' : 'A sala reagiu no 3D. Suba a tela para ver.'); } },
-  mostraSala(id) { if (cena) toast(S(id).icone, (lang === 'en' ? 'Look at the room ' : 'Olhe a sala ') + S(id).nome + (lang === 'en' ? ' in 3D' : ' no 3D')); },
-});
-
-// ---------- textos / idioma ----------
+// ---------- idioma ----------
 function aplicaIdioma() {
-  document.documentElement.lang = lang === 'en' ? 'en' : 'pt-BR';
+  document.documentElement.lang = st.lang === 'en' ? 'en' : 'pt-BR';
   document.querySelectorAll('[data-t]').forEach((n) => { n.textContent = T(n.dataset.t); });
-  $('btnLang').textContent = lang === 'pt' ? 'EN' : 'PT';
   $('ilang').textContent = T('idioma');
-  $('btnLang').title = T('idioma'); $('btnSom').title = T('som'); $('btnGirar').title = T('girar'); $('btnLista').title = T('simples');
-  $('dica').textContent = toque ? T('dicaToque') : T('dica');
-  montaRotulos(); atualizaHud(); atualizaCeu();
-  salaAtual ? painel.sala(salaAtual) : painel.geral();
-  if ($('perfis').classList.contains('on')) montaPerfis();
+  $('ictrl').innerHTML = (toque ? T('ctrlCel') : T('ctrlPc')).map(([k, v]) => `<span><kbd>${k}</kbd>${v}</span>`).join('');
+  $('ibtn').textContent = mundo ? (temProgresso() ? (st.lang === 'en' ? 'Continue exploring' : 'Continuar explorando') : T('comecar')) : T('carregando') + '…';
+  $('iextra').innerHTML = `<a href="../portfolio/">${T('leitura')}</a>${temProgresso() ? ` · <button type="button" id="zerar">${st.lang === 'en' ? 'start over' : 'recomeçar do zero'}</button>` : ''}`;
+  const z = $('zerar'); z && z.addEventListener('click', () => { try { localStorage.removeItem(CHAVE); } catch (e) {} location.reload(); });
+  mostraClima(); atualizaHud();
 }
-function trocaIdioma() { lang = lang === 'pt' ? 'en' : 'pt'; persistir(); aplicaIdioma(); som.clique(); }
+const temProgresso = () => st.visitados.size + st.chips.size + Object.keys(st.jogos).length > 0;
+
+// ---------- clima ----------
+const iconeClima = (e) => (e.trovoada ? '⛈️' : e.chuva > 0.5 ? '🌧️' : e.chuva > 0 ? '🌦️' : e.neblina ? '🌫️' : e.hora < 5.6 || e.hora > 18.4 ? (e.nuvens > 0.6 ? '☁️' : '🌙') : e.nuvens > 0.75 ? '☁️' : e.nuvens > 0.35 ? '⛅' : '☀️');
+function mostraClima() {
+  if (!climaAtual) return;
+  const e = climaAtual, d = T('climas')[rotulo(e.codigo)], ic = iconeClima(e);
+  const t = e.temp !== undefined ? `${e.temp}°C · ` : '';
+  document.querySelector('#clima .ic').textContent = ic; $('ctxt').innerHTML = `${t}<small>${d}${cenarioForcado ? '' : ' · Aracaju'}</small>`;
+  document.querySelector('#iclima .ic').textContent = ic; $('iclimaT').textContent = `${T('climaAgora')}: ${t}${d}`;
+}
+async function atualizaClima() {
+  if (cenarioForcado && CENARIOS[cenarioForcado]) climaAtual = CENARIOS[cenarioForcado]();
+  else { const vivo = await climaAoVivo(); climaAtual = vivo; }
+  aplicaClima();
+}
+function aplicaClima() {
+  if (!climaAtual) return;
+  if (!cenarioForcado) climaAtual = { ...interpretar(climaAtual.codigo, null, 0, horaAracaju()), ...climaAtual, hora: horaAracaju() };
+  if (mundo) mundo.setClima(climaAtual);
+  if (iniciado) { ambiente('chuva', climaAtual.chuva * 0.32); ambiente('mar', 0.05); }
+  mostraClima();
+}
+setInterval(() => { if (!cenarioForcado) aplicaClima(); }, 60e3);
+setInterval(() => { if (!cenarioForcado) atualizaClima(); }, 10 * 60e3);
 
 // ---------- HUD ----------
 function atualizaHud() {
-  $('segs').innerHTML = SALAS.map((s) => `<i class="${visitados.has(s.id) ? 'on' : ''}" style="--c:${s.cor}" title="${S(s.id).nome}"></i>`).join('');
-  $('tourn').textContent = `${visitados.size}/${SALAS.length}`;
-  const p = proxima();
-  $('rota').classList.toggle('on', !!rota.length); document.body.classList.toggle('rotaon', !!rota.length);
-  if (rota.length) {
-    $('rotatxt').textContent = p ? `${T('proxima')}: ${S(p).icone} ${S(p).nome}` : `✓ ${T('fim')}`;
-    $('rotabtn').textContent = p ? '→' : '💬';
-  }
-  document.querySelectorAll('.lab').forEach((l) => { l.classList.toggle('visto', visitados.has(l.dataset.id)); l.classList.toggle('prox', l.dataset.id === p); l.classList.toggle('alvo', l.dataset.id === salaAtual); });
-  if (cena) cena.destaca(p ? [p] : []);
+  $('pP').textContent = `🏢 ${st.visitados.size}/${PREDIOS.length}`;
+  $('pJ').textContent = `🎮 ${Object.keys(st.jogos).length}/${TOTAL_JOGOS}`;
+  $('pC').textContent = `💠 ${st.chips.size}/12`;
+  missao();
 }
-function atualizaCeu() {
-  if (!cena) { $('ceu').textContent = ''; return; }
-  const c = cena.ceu(); $('ceu').textContent = `${c.dia ? '☀️' : '🌙'} ${c.hora} · ${c.dia ? T('dia') : T('noite')}`;
-}
-setInterval(atualizaCeu, 60e3);
-
+function pulsa(id) { const e = $(id); e.classList.remove('pulsa'); void e.offsetWidth; e.classList.add('pulsa'); }
 let tToast = 0;
-function toast(ic, txt, titulo) {
-  const t = $('toast'); t.innerHTML = `${titulo ? `<b>${ic} ${titulo}</b>` : ic + ' '}${txt}`; t.classList.add('on');
-  clearTimeout(tToast); tToast = setTimeout(() => t.classList.remove('on'), titulo ? 6000 : 3200);
+function toast(ic, titulo, txt, ms = 4200) { const t = $('toast'); t.innerHTML = `<span class="ic">${ic}</span><div><b>${esc(titulo)}</b>${txt ? `<p>${txt}</p>` : ''}</div>`; t.classList.add('on'); clearTimeout(tToast); tToast = setTimeout(() => t.classList.remove('on'), ms); }
+
+// ---------- missões e seta ----------
+let alvoMissao = null;
+function missao() {
+  if (!mundo) return;
+  const pos = mundo.posicao(); let txt, alvo = null;
+  const pertoDe = (lista) => lista.sort((a, b) => Math.hypot(a.x - pos.x, a.z - pos.z) - Math.hypot(b.x - pos.x, b.z - pos.z))[0];
+  const portas = (filtro) => mundo.alvos.filter(filtro).map((a) => ({ x: a.x, z: a.z, id: a.id }));
+  const chipsLivres = mundo.chips.filter((c) => !c.pego).map((c) => ({ x: c.g.position.x, z: c.g.position.z }));
+  const faltaP = PREDIOS.length - st.visitados.size, faltaJ = TOTAL_JOGOS - Object.keys(st.jogos).length, faltaC = 12 - st.chips.size;
+  if (!st.andou) txt = T('m1');
+  else if (!st.chips.size) { txt = T('m2'); alvo = pertoDe(chipsLivres); }
+  else if (!st.visitados.size) { txt = T('m3'); alvo = pertoDe(portas(() => true)); }
+  else if (!Object.keys(st.jogos).length) { txt = T('m4'); alvo = pertoDe(portas((a) => P(a.id).jogo)); }
+  else if (faltaP + faltaJ + faltaC > 0) { txt = T('mLivre')(faltaP, faltaJ, faltaC); alvo = pertoDe(portas((a) => !st.visitados.has(a.id) || (P(a.id).jogo && !st.jogos[P(a.id).jogo]))) || pertoDe(chipsLivres); }
+  else { txt = T('mFim'); alvo = pertoDe(portas((a) => a.id === 'farol')); }
+  $('mtxt').textContent = txt; alvoMissao = alvo;
+  $('seta').style.visibility = alvo ? 'visible' : 'hidden';
+}
+function giraSeta() {
+  if (!alvoMissao || !mundo) return;
+  const p = mundo.posicao(), yaw = mundo.yaw(), dx = alvoMissao.x - p.x, dz = alvoMissao.z - p.z;
+  const fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw);
+  const ang = Math.atan2(dx * rx + dz * rz, dx * fx + dz * fz);
+  $('seta').style.transform = `rotate(${ang - Math.PI / 2}rad)`;
+  $('seta').title = `${Math.round(Math.hypot(dx, dz))} m`;
 }
 
-// ---------- rótulos 3D ----------
-function montaRotulos() {
-  $('labels').innerHTML = SALAS.map((s) => `<button class="lab" type="button" data-id="${s.id}" style="--c:${s.cor}" tabindex="-1"><span>${s.icone}</span><span>${S(s.id).nome}</span><span class="ok">✓</span></button>`).join('');
-  document.querySelectorAll('.lab').forEach((b) => b.addEventListener('click', () => { acorda(); irPara(b.dataset.id); }));
+// ---------- minimapa ----------
+const mc = $('miniC'), mg = mc.getContext('2d');
+let fundoMapa = null;
+function desenhaFundoMapa(tam) {
+  const c = document.createElement('canvas'); c.width = c.height = tam; const g = c.getContext('2d'); const m = mundo.mapa, esc = tam / 2 / (m.AREIA + 12), cx = tam / 2;
+  g.fillStyle = '#1b6e9a'; g.fillRect(0, 0, tam, tam);
+  const ilha = (R, cor) => { g.fillStyle = cor; g.beginPath(); for (let i = 0; i <= 120; i++) { const a = (i / 120) * Math.PI * 2, r = R * m.forma(a) * esc; g.lineTo(cx + r * Math.sin(a), cx - r * Math.cos(a)); } g.fill(); };
+  ilha(m.AREIA + 4, '#3fa7c9'); ilha(m.AREIA, '#ead7a4'); ilha(m.ILHA, '#6fb455');
+  g.strokeStyle = '#e6dccb'; g.lineWidth = 3.2 * esc; g.beginPath(); g.arc(cx, cx, m.ANEL * esc, 0, Math.PI * 2); g.stroke();
+  g.fillStyle = '#e6dccb'; g.beginPath(); g.arc(cx, cx, m.PRACA * esc, 0, Math.PI * 2); g.fill();
+  return { c, esc, cx };
 }
+function desenhaMapa(ctx, tam, grande) {
+  if (!mundo) return;
+  if (!fundoMapa || fundoMapa.c.width !== tam) fundoMapa = desenhaFundoMapa(tam);
+  const { c, esc: k, cx } = fundoMapa; ctx.drawImage(c, 0, 0, tam, tam);
+  const xy = (x, z) => [cx + x * k, cx + z * k];
+  mundo.alvos.forEach((a) => { const p = P(a.id), [x, y] = xy(a.x, a.z); ctx.fillStyle = p.cor; ctx.beginPath(); ctx.arc(x, y, grande ? 9 : 7, 0, 7); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); if (st.visitados.has(a.id)) { ctx.fillStyle = '#fff'; ctx.font = `bold ${grande ? 11 : 9}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('✓', x, y + 1); } if (grande) { ctx.font = '18px sans-serif'; ctx.fillText(p.icone, x, y - 20); } });
+  mundo.chips.forEach((ch) => { if (ch.pego) return; const [x, y] = xy(ch.g.position.x, ch.g.position.z); ctx.fillStyle = '#7fe3ff'; ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI / 4); ctx.fillRect(-3, -3, 6, 6); ctx.restore(); });
+  const p = mundo.posicao(), [x, y] = xy(p.x, p.z), r = mundo.rumo();
+  ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI - r); ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#07051a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, -11); ctx.lineTo(7, 8); ctx.lineTo(0, 4); ctx.lineTo(-7, 8); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+  if (alvoMissao) { const [ax, ay] = xy(alvoMissao.x, alvoMissao.z); ctx.strokeStyle = '#ffd54a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(ax, ay, grande ? 14 : 11, 0, 7); ctx.stroke(); }
+}
+$('miniC').addEventListener('click', () => abrirMenu());
 
-// ---------- navegação ----------
-function irPara(id) {
-  som.clique();
-  if (!id) { salaAtual = null; painel.parar(); painel.geral(); history.replaceState(null, '', location.pathname + location.search); atualizaHud(); return; }
-  if (!cena || document.body.classList.contains('lista')) { abrir(id); return; }
-  const e = cena.estacoes[id];
-  if (e.parada.distanceTo(cena.heroi.position) < 0.6) { abrir(id); return; }
-  cena.irSala(id);
-  if (celular()) { const r = $('cena').getBoundingClientRect(); if (r.top < -80) window.scrollTo({ top: 0, behavior: 'smooth' }); }
+// ---------- interação com prédios ----------
+let pertoId = null;
+function atualizaPrompt() {
+  const id = janelaAberta || document.body.classList.contains('dirigindo') ? null : mundo.perto();
+  if (id === pertoId) return; pertoId = id;
+  const pr = $('prompt');
+  if (!id) { pr.classList.remove('on'); $('btAcao').classList.remove('on'); return; }
+  const p = P(id); pr.style.setProperty('--c', p.cor);
+  $('pIc').textContent = p.icone; $('pNome').textContent = `${T('entrar')} · ${p.nome}`; $('pSub').textContent = p.prod;
+  pr.classList.add('on'); $('btAcao').classList.add('on'); som.clique();
 }
-function abrir(id) {
-  if (!S(id)) return;
-  const nova = !visitados.has(id);
-  salaAtual = id; visitados.add(id);
-  painel.sala(id); som.abre();
+function interagir() { if (pertoId) abrirCard(pertoId); }
+$('prompt').addEventListener('click', interagir);
+
+function pausa(v) { if (mundo) { mundo.ctrl.pausado = v; Object.keys(mundo.ctrl.teclas).forEach((k) => (mundo.ctrl.teclas[k] = 0)); mundo.ctrl.joy.x = mundo.ctrl.joy.y = 0; } }
+function abrirJanela(id) { janelaAberta = id; $(id).classList.add('on'); pausa(true); atualizaPrompt(); }
+function fecharJanela() { if (!janelaAberta) return; $(janelaAberta).classList.remove('on'); janelaAberta = null; pausa(false); $('gl').focus({ preventScroll: true }); pertoId = null; }
+['card', 'menu'].forEach((id) => $(id).addEventListener('click', (e) => { if (e.target.id === id) fecharJanela(); }));
+
+function abrirCard(id) {
+  const p = P(id); if (!p) return;
+  const novo = !st.visitados.has(id); st.visitados.add(id); gravar(); if (novo) { pulsa('pP'); mundo.robo.acenar(); }
+  const c = $('cardIn'); c.style.setProperty('--c', p.cor); $('card').style.setProperty('--c', p.cor);
+  const rec = p.jogo && st.jogos[p.jogo];
+  let extra = '';
+  if (id === 'escritorio') {
+    extra = `<h4 class="sec">${st.lang === 'en' ? 'Success cases' : 'Cases de sucesso'}</h4><div class="cases">${CASES.map((k) => `<a href="${k.link}" target="_blank" rel="noopener"><img loading="lazy" src="${IMG}${k.img}.jpg" alt=""><div><b>${k.icone} ${esc(k[st.lang][0])}</b><span>${esc(k[st.lang][1])}</span></div></a>`).join('')}</div>
+      <div class="acoes" style="margin-top:14px"><a class="btn" href="https://github.com/heitorfmelo" target="_blank" rel="noopener">🐙 GitHub</a><a class="btn" href="https://www.linkedin.com/in/heitor-freitas-melo-648511229" target="_blank" rel="noopener">💼 LinkedIn</a><a class="btn" href="../portfolio/" target="_blank" rel="noopener">📁 ${st.lang === 'en' ? 'Portfolio' : 'Portfólio'}</a></div>`;
+  }
+  if (id === 'farol') {
+    const prods = PREDIOS.filter((x) => x.repo && x.id !== 'gsi');
+    const marc = new Set([...st.interesses].length ? st.interesses : [...st.visitados].filter((v) => prods.some((x) => x.id === v)));
+    extra = `<label class="lb">${st.lang === 'en' ? 'Your name' : 'Seu nome'}</label><input class="campo" id="fNome" maxlength="40" autocomplete="name">
+      <label class="lb">${st.lang === 'en' ? 'Interested in' : 'Interesse'}</label><div class="chips" id="fChips">${prods.map((x) => `<button type="button" class="chip ${marc.has(x.id) ? 'on' : ''}" data-p="${x.id}">${x.icone} ${esc(x[st.lang].prod)}</button>`).join('')}<button type="button" class="chip ${marc.has('sob') ? 'on' : ''}" data-p="sob">🛠️ ${st.lang === 'en' ? 'Custom system' : 'Sistema sob medida'}</button></div>
+      <label class="lb">${st.lang === 'en' ? 'Tell me about your operation' : 'Conta um pouco da operação'}</label><textarea class="campo" id="fMsg" rows="3" maxlength="400"></textarea>
+      <div class="acoes" style="margin-top:14px"><button class="btn wa" type="button" id="fEnv">💬 ${st.lang === 'en' ? 'Send on WhatsApp' : 'Enviar no WhatsApp'}</button><a class="btn" href="mailto:heitormello260@gmail.com">✉️ E-mail</a></div>`;
+  }
+  c.innerHTML = `<button class="ib fecha" type="button" id="cX" aria-label="Fechar">✕</button>
+    <div class="cab">${id === 'escritorio' ? `<img class="foto" src="${IMG}heitor.jpg" alt="Heitor Freitas Melo">` : `<span class="ic">${p.icone}</span>`}<div><small>${esc(p.prod)}</small><h2>${esc(p.nome)}</h2></div></div>
+    <p class="frase">${esc(p.frase)}</p>
+    <div class="itens">${p.itens.map(([i, t]) => `<div><span>${i}</span>${esc(t)}</div>`).join('')}</div>
+    ${p.jogo ? `<div class="jogarbox"><span class="ic">🎮</span><div><b>${esc(p.jogoNome)}</b><small>${st.lang === 'en' ? 'mini game · learn by playing' : 'minijogo · aprenda jogando'}${rec ? ` · <span class="recorde">${T('recorde')}: ${rec.pontos} ${'★'.repeat(rec.est)}</span>` : ''}</small></div><button class="btn pri" type="button" id="cJogar">▶ ${T('jogar')}</button></div>` : ''}
+    ${p.telas && p.telas.length ? `<h4 class="sec">${T('telas')}</h4><div class="telas">${p.telas.map((n, i) => `<button type="button" data-t="${i}"><img loading="lazy" src="${IMG}${n}.jpg" alt=""></button>`).join('')}</div>` : ''}
+    ${p.repo ? `<div class="acoes"><a class="btn" href="https://github.com/heitorfmelo/${p.repo}" target="_blank" rel="noopener">🐙 ${T('vitrine')}</a><a class="btn wa" id="cQuero" href="https://wa.me/${WHATS}?text=${encodeURIComponent(T('msgWhats')(p.prod))}" target="_blank" rel="noopener">💬 ${T('quero')}</a></div>` : ''}
+    ${extra}`;
+  $('cX').addEventListener('click', fecharJanela);
+  c.querySelectorAll('[data-t]').forEach((b) => b.addEventListener('click', () => { const l = $('luz'); l.querySelector('img').src = IMG + p.telas[+b.dataset.t] + '.jpg'; l.classList.add('on'); }));
+  const q = $('cQuero'); q && q.addEventListener('click', () => { st.interesses.add(id); gravar(); });
+  const j = $('cJogar'); j && j.addEventListener('click', () => jogar(p.jogo, id));
+  if (id === 'farol') {
+    c.querySelectorAll('#fChips [data-p]').forEach((b) => b.addEventListener('click', () => { b.classList.toggle('on'); b.classList.contains('on') ? st.interesses.add(b.dataset.p) : st.interesses.delete(b.dataset.p); gravar(); som.clique(); }));
+    $('fEnv').addEventListener('click', () => {
+      const itens = [...c.querySelectorAll('#fChips .on')].map((b) => b.textContent.replace(/^\S+\s/, '')).join(', ');
+      let m = T('msgWhats')(itens); const n = $('fNome').value.trim(), t = $('fMsg').value.trim();
+      if (n) m += (st.lang === 'en' ? '\nName: ' : '\nNome: ') + n; if (t) m += '\n' + t;
+      som.ok(); window.open(`https://wa.me/${WHATS}?text=${encodeURIComponent(m)}`, '_blank', 'noopener');
+    });
+  }
+  abrirJanela('card'); som.abre(); atualizaHud(); verificaFim();
   history.replaceState(null, '', '#' + id);
-  $('painel').scrollTop = 0;
-  if (celular() && !document.body.classList.contains('lista')) setTimeout(() => window.scrollTo({ top: $('painel').offsetTop - Math.round(innerHeight * 0.4), behavior: 'smooth' }), 350);
-  atualizaHud(); persistir();
-  if (nova && visitados.size === SALAS.length && !fimEm) {
-    fimEm = Date.now(); persistir();
-    const s = Math.round((fimEm - inicio) / 1000), tempo = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-    setTimeout(() => { som.conquista(); cena && cena.confete(); toast('🏆', T('completoTxt')(tempo), T('completo')); }, 500);
+}
+
+// ---------- minijogos ----------
+const jogos = criarJogos($('jogo'), {
+  lang: () => st.lang, T, get mundo() { return mundo; }, hudJogo: $('hudJogo'),
+  aviso: (ic, txt) => toast(ic, txt, '', 2600),
+  antesDeDirigir: () => { document.body.classList.add('dirigindo'); },
+  depoisDeDirigir: () => { document.body.classList.remove('dirigindo'); ambiente('motor', 0); },
+  registrar(id, r) {
+    const a = st.jogos[id]; const novo = !a;
+    if (!a || r.pontos > a.pontos) st.jogos[id] = { pontos: r.pontos, est: Math.max(r.est, a ? a.est : 0) };
+    else st.jogos[id].est = Math.max(a.est, r.est);
+    gravar(); if (novo) pulsa('pJ');
+  },
+});
+async function jogar(jogo, predio) {
+  $('card').classList.remove('on'); const antes = janelaAberta; janelaAberta = 'jogo';
+  if (jogo === 'gsi') { pausa(false); } else pausa(true);
+  const r = await jogos.jogar(jogo);
+  janelaAberta = null; pausa(false);
+  if (r) { if (r.est >= 2) mundo.robo.comemorar(); else mundo.robo.acenar(); }
+  atualizaHud(); verificaFim();
+  if (jogo !== 'gsi' && antes === 'card') abrirCard(predio);
+}
+
+// ---------- chips ----------
+function aoChip(i) {
+  if (st.chips.has(i)) return; st.chips.add(i); gravar(); som.chip(); pulsa('pC');
+  const f = FATOS[i % FATOS.length][st.lang === 'en' ? 1 : 0];
+  toast('💠', `${T('chipNovo')} · ${st.chips.size}/12`, esc(f), 5200); atualizaHud(); verificaFim();
+}
+
+// ---------- fim ----------
+function verificaFim() {
+  if (st.certificado) return;
+  if (st.visitados.size === PREDIOS.length && Object.keys(st.jogos).length === TOTAL_JOGOS && st.chips.size === 12) {
+    st.certificado = true; gravar();
+    const pts = Object.values(st.jogos).reduce((s, j) => s + j.pontos, 0);
+    setTimeout(() => {
+      mundo.fogos(); mundo.robo.comemorar(); som.conquista();
+      const c = $('menuIn'); c.style.setProperty('--c', '#ffd54a');
+      c.innerHTML = `<button class="ib fecha" type="button" id="mX">✕</button><div class="cert"><div class="selo">🏆</div><h2>${T('certTit')}</h2><p class="frase">${T('certTxt')(pts)}</p><div class="acoes" style="justify-content:center;margin-top:16px"><a class="btn wa" href="https://wa.me/${WHATS}?text=${encodeURIComponent(T('msgWhats')('') + (st.lang === 'en' ? ` (I finished the island with ${pts} points!)` : ` (Zerei a ilha com ${pts} pontos!)`))}" target="_blank" rel="noopener">💬 WhatsApp</a><button class="btn pri" type="button" id="mOk">${T('voltar')}</button></div></div>`;
+      abrirJanela('menu'); $('mX').addEventListener('click', fecharJanela); $('mOk').addEventListener('click', fecharJanela);
+    }, 1200);
   }
 }
 
-// ---------- modo lista ----------
-function modoLista(v) {
-  if (!cena && !v) return;
-  document.body.classList.toggle('lista', v);
-  $('btnLista').textContent = v ? '🧊' : '☰';
-  if (v) { salaAtual = null; painel.geral(); }
+// ---------- menu ----------
+function abrirMenu() {
+  const c = $('menuIn'); c.style.setProperty('--c', 'var(--cyan)');
+  const climas = [['', T('aoVivo')], ['sol', '☀️'], ['nublado', '☁️'], ['chuva', '🌧️'], ['trovoada', '⛈️'], ['por-do-sol', '🌅'], ['noite', '🌙']];
+  c.innerHTML = `<button class="ib fecha" type="button" id="mX" aria-label="Fechar">✕</button>
+    <div class="cab"><span class="ic">🗺️</span><div><small>${T('menu')}</small><h2>${T('mapa')}</h2></div></div>
+    <canvas id="mapaG" width="640" height="640"></canvas>
+    <div class="lugares">${PREDIOS.map((p) => `<button type="button" data-ir="${p.id}" style="--c:${p.cor}"><span>${p.icone}</span>${esc(p[st.lang].nome)}${st.visitados.has(p.id) ? '<em>✓</em>' : ''}</button>`).join('')}</div>
+    <h4 class="sec">${T('clima')}</h4><div class="opcoes">${climas.map(([k, n]) => `<button type="button" class="chip ${(cenarioForcado || '') === k ? 'on' : ''}" data-clima="${k}">${n}</button>`).join('')}</div>
+    <h4 class="sec">${T('qualidade')} · ${T('som')}</h4><div class="opcoes"><button type="button" class="chip ${params.has('leve') ? 'on' : ''}" data-q="leve">${T('leve')}</button><button type="button" class="chip ${params.has('leve') ? '' : 'on'}" data-q="alta">${T('alta')}</button><button type="button" class="chip" id="mLang">${T('idioma')}</button><button type="button" class="chip ${estaLigado() ? 'on' : ''}" id="mSom">🔊 ${T('som')}</button></div>
+    <h4 class="sec">Links</h4><div class="acoes"><a class="btn" href="../portfolio/">📁 ${T('leitura')}</a><a class="btn" href="../">🧊 ${T('site3d')}</a></div>`;
+  const cv = $('mapaG'); desenhaMapa(cv.getContext('2d'), 640, true);
+  $('mX').addEventListener('click', fecharJanela);
+  c.querySelectorAll('[data-ir]').forEach((b) => b.addEventListener('click', () => { mundo.teleporta(b.dataset.ir); som.whoosh(); fecharJanela(); }));
+  c.querySelectorAll('[data-clima]').forEach((b) => b.addEventListener('click', () => { cenarioForcado = b.dataset.clima || null; atualizaClima(); c.querySelectorAll('[data-clima]').forEach((x) => x.classList.toggle('on', x === b)); som.clique(); }));
+  c.querySelectorAll('[data-q]').forEach((b) => b.addEventListener('click', () => { const u = new URL(location.href); b.dataset.q === 'leve' ? u.searchParams.set('leve', '1') : u.searchParams.delete('leve'); location.href = u.toString(); }));
+  $('mLang').addEventListener('click', () => { st.lang = st.lang === 'pt' ? 'en' : 'pt'; gravar(); aplicaIdioma(); abrirMenu(); });
+  $('mSom').addEventListener('click', alternaSom);
+  abrirJanela('menu'); som.abre();
 }
-
-// ---------- lightbox ----------
-let luz = { l: [], i: 0 };
-function abrirLuz(lista, i) { luz = { l: lista, i }; mostraLuz(); $('luz').classList.add('on'); $('luzX').focus(); }
-function mostraLuz() { $('luz').querySelector('img').src = luz.l[luz.i]; }
+function alternaSom() { acorda(); st.som = !estaLigado(); setLigado(st.som); gravar(); $('btSom').textContent = st.som ? '🔊' : '🔇'; $('btSom').setAttribute('aria-pressed', st.som); const m = $('mSom'); m && m.classList.toggle('on', st.som); if (st.som && iniciado) { ambiente('mar', 0.05); ambiente('chuva', (climaAtual?.chuva || 0) * 0.32); } }
+$('btSom').addEventListener('click', alternaSom); $('btSom').textContent = st.som ? '🔊' : '🔇';
+$('btMenu').addEventListener('click', () => (janelaAberta === 'menu' ? fecharJanela() : abrirMenu()));
 $('luzX').addEventListener('click', () => $('luz').classList.remove('on'));
 $('luz').addEventListener('click', (e) => { if (e.target.id === 'luz') $('luz').classList.remove('on'); });
-$('luz').querySelector('.ant').addEventListener('click', () => { luz.i = (luz.i + luz.l.length - 1) % luz.l.length; mostraLuz(); });
-$('luz').querySelector('.seg').addEventListener('click', () => { luz.i = (luz.i + 1) % luz.l.length; mostraLuz(); });
 
-// ---------- controles ----------
-const mapaTecla = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
+// ---------- teclado ----------
+const mapa = { KeyW: 'f', ArrowUp: 'f', KeyS: 't', ArrowDown: 't', KeyA: 'e', ArrowLeft: 'e', KeyD: 'd', ArrowRight: 'd', ShiftLeft: 'corre', ShiftRight: 'corre' };
 const emCampo = (e) => /INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
 addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { $('luz').classList.remove('on'); return; }
-  if ($('luz').classList.contains('on')) { if (e.key === 'ArrowLeft') $('luz').querySelector('.ant').click(); if (e.key === 'ArrowRight') $('luz').querySelector('.seg').click(); return; }
-  if (emCampo(e) || !cena || document.body.classList.contains('lista') || !$('intro').classList.contains('fora')) return;
-  const k = mapaTecla[e.code];
-  if (k) { cena.teclas[k] = 1; acorda(); if (e.target === document.body || e.target.id === 'gl') e.preventDefault(); }
-  if (e.code === 'KeyE' || ((e.code === 'Space' || e.code === 'Enter') && e.target.id === 'gl')) { const id = cena.maisPerto(); if (id) { e.preventDefault(); abrir(id); } }
+  const dirigindo = document.body.classList.contains('dirigindo');
+  if (e.key === 'Escape') { if ($('luz').classList.contains('on')) return $('luz').classList.remove('on'); if (jogos.ativo() || dirigindo) return; fecharJanela(); return; }
+  if (!mundo || !iniciado || emCampo(e) || jogos.ativo() || (janelaAberta && !dirigindo)) return;
+  const k = mapa[e.code]; if (k) { mundo.ctrl.teclas[k] = 1; e.preventDefault(); acorda(); }
+  if (e.code === 'Space') { e.preventDefault(); mundo.pular(); }
+  if (e.code === 'KeyE' || e.code === 'Enter') interagir();
+  if (e.code === 'KeyM') abrirMenu();
 });
-addEventListener('keyup', (e) => { const k = mapaTecla[e.code]; if (k && cena) cena.teclas[k] = 0; });
-addEventListener('blur', () => { if (cena) Object.keys(cena.teclas).forEach((k) => (cena.teclas[k] = 0)); });
-document.querySelectorAll('#dpad button').forEach((b) => {
-  const k = b.dataset.k; const on = (v) => (e) => { e.preventDefault(); if (cena) cena.teclas[k] = v; acorda(); };
-  b.addEventListener('pointerdown', on(1)); ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => b.addEventListener(ev, on(0)));
-});
-$('btnSom').addEventListener('click', () => { acorda(); const v = !estaLigado(); setLigado(v); $('btnSom').setAttribute('aria-pressed', v); if (v) som.clique(); });
-$('btnGirar').addEventListener('click', () => { cena && cena.girar(); som.whoosh(); });
-$('btnLang').addEventListener('click', trocaIdioma);
-$('ilang').addEventListener('click', trocaIdioma);
-$('btnLista').addEventListener('click', () => modoLista(!document.body.classList.contains('lista')));
-$('rotabtn').addEventListener('click', () => { const p = proxima(); irPara(p || 'contato'); });
-addEventListener('pointerdown', acorda, { once: true });
+addEventListener('keyup', (e) => { const k = mapa[e.code]; if (k && mundo) mundo.ctrl.teclas[k] = 0; });
+addEventListener('blur', () => { if (mundo) Object.keys(mundo.ctrl.teclas).forEach((k) => (mundo.ctrl.teclas[k] = 0)); });
 
-// ---------- intro ----------
-function montaPerfis() {
-  const box = $('perfis');
-  if (recente && visitados.size && !box.dataset.novo) {
-    $('pq').textContent = T('voltou');
-    $('pqs').textContent = `${visitados.size}/${SALAS.length} ${T('visitadas')}`;
-    box.querySelector('.op').innerHTML = `<button type="button" data-c="1"><span>▶</span>${T('continuar')}</button><button type="button" data-c="0"><span>↺</span>${T('recomecar')}</button>`;
-    box.querySelectorAll('[data-c]').forEach((b) => b.addEventListener('click', () => {
-      acorda(); som.ok();
-      if (b.dataset.c === '0') { visitados.clear(); rota = []; inicio = Date.now(); fimEm = 0; box.dataset.novo = 1; persistir(); montaPerfis(); return; }
-      entrar(proxima());
-    }));
-    return;
-  }
-  $('pq').textContent = T('pergunta'); $('pqs').textContent = T('perguntaSub');
-  box.querySelector('.op').innerHTML = PERFIS.map((p) => `<button type="button" data-p="${p.id}"><span>${p.icone}</span>${p[lang]}</button>`).join('') + `<button type="button" class="ex" data-p="">🧭 ${T('explorar')}</button>`;
-  box.querySelectorAll('[data-p]').forEach((b) => b.addEventListener('click', () => {
-    acorda(); som.ok();
-    const p = PERFIS.find((x) => x.id === b.dataset.p); rota = p ? [...p.rota] : []; inicio = Date.now(); persistir();
-    entrar(rota[0] || null);
-  }));
-  box.querySelector('button').focus();
-}
-function entrar(primeira) {
+// ---------- toque: joystick, câmera, pulo ----------
+const joy = $('joy'), joyK = joy.querySelector('i'); let joyId = null, joyC = null;
+$('joyZona').addEventListener('pointerdown', (e) => { if (!mundo || janelaAberta && janelaAberta !== 'jogo') return; acorda(); joyId = e.pointerId; joyC = { x: e.clientX, y: e.clientY }; joy.style.display = 'block'; joy.style.left = e.clientX + 'px'; joy.style.top = e.clientY + 'px'; joyK.style.transform = ''; $('joyZona').setPointerCapture(e.pointerId); });
+$('joyZona').addEventListener('pointermove', (e) => { if (e.pointerId !== joyId) return; let dx = e.clientX - joyC.x, dy = e.clientY - joyC.y; const d = Math.hypot(dx, dy), R = 56; if (d > R) { dx *= R / d; dy *= R / d; } joyK.style.transform = `translate(${dx}px,${dy}px)`; mundo.ctrl.joy.x = dx / R; mundo.ctrl.joy.y = -dy / R; });
+const soltaJoy = (e) => { if (e.pointerId !== joyId) return; joyId = null; joy.style.display = 'none'; if (mundo) { mundo.ctrl.joy.x = 0; mundo.ctrl.joy.y = 0; } };
+['pointerup', 'pointercancel'].forEach((ev) => $('joyZona').addEventListener(ev, soltaJoy));
+let camToque = null;
+$('gl').addEventListener('pointerdown', (e) => { if (e.pointerType !== 'touch') return; acorda(); camToque = { id: e.pointerId, x: e.clientX, y: e.clientY }; });
+$('gl').addEventListener('pointermove', (e) => { if (!camToque || e.pointerId !== camToque.id || !mundo) return; mundo.girar((e.clientX - camToque.x) * 1.4, (e.clientY - camToque.y) * 1.2); camToque.x = e.clientX; camToque.y = e.clientY; });
+['pointerup', 'pointercancel'].forEach((ev) => $('gl').addEventListener(ev, (e) => { if (camToque && e.pointerId === camToque.id) camToque = null; }));
+$('btPulo').addEventListener('pointerdown', (e) => { e.preventDefault(); acorda(); mundo && mundo.pular(); });
+$('btAcao').addEventListener('pointerdown', (e) => { e.preventDefault(); interagir(); });
+
+// ---------- início ----------
+$('ilang').addEventListener('click', () => { st.lang = st.lang === 'pt' ? 'en' : 'pt'; gravar(); aplicaIdioma(); });
+$('ibtn').addEventListener('click', entrar);
+function entrar() {
+  if (!mundo || iniciado) return; iniciado = true; acorda();
   $('intro').classList.add('fora'); $('gl').focus({ preventScroll: true });
+  ambiente('mar', 0.05); ambiente('chuva', (climaAtual?.chuva || 0) * 0.32);
+  mundo.robo.acenar(); som.abre();
+  const h = location.hash.slice(1); if (P(h)) { mundo.teleporta(h); setTimeout(() => abrirCard(h), 500); }
+  else toast('👋', st.lang === 'en' ? 'Hi! I am the Heitor-bot.' : 'Oi! Eu sou o robô Heitor.', st.lang === 'en' ? 'Walk around, grab chips and enter the buildings. Each one is a real system with a mini game.' : 'Ande pela ilha, pegue os chips e entre nos prédios. Cada um é um sistema de verdade, com minijogo.', 6500);
   atualizaHud();
-  if (primeira) setTimeout(() => irPara(primeira), 650);
-  else { painel.geral(); toast('🧭', toque ? T('dicaToque') : T('dica')); }
 }
 
 async function iniciar() {
   aplicaIdioma();
-  const barra = $('carga').querySelector('i'), msg = $('carga').querySelector('small');
-  let fase = 0; const fases = T('carregando');
-  const passo = setInterval(() => { fase = Math.min(fase + 1, fases.length - 1); barra.style.width = ((fase + 1) / fases.length) * 100 + '%'; msg.textContent = fases[fase]; }, 380);
-  msg.textContent = fases[0]; barra.style.width = '12%';
-
-  // 3D
-  const temGl = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } })();
-  if (temGl) {
+  const climaP = atualizaClima().catch(() => {});
+  let ok = false;
+  try {
+    const c = document.createElement('canvas'); ok = !!(c.getContext('webgl2') || c.getContext('webgl'));
+  } catch (e) { ok = false; }
+  if (ok) {
     try {
-      const { criarCena } = await import('./cena.js');
-      const baixa = toque || (navigator.hardwareConcurrency || 8) <= 4 || /leve/.test(location.search);
-      cena = criarCena($('gl'), SALAS, { baixa, passo: () => som.passo(), clique: (id) => { acorda(); irPara(id); }, gesto: acorda });
-      cena.aoChegar = (id) => abrir(id);
-      cena.aoPerto = (id) => { if (id && id !== salaAtual) abrir(id); };
-      const labs = () => document.querySelectorAll('.lab');
-      cena.aoQuadro = () => {
-        labs().forEach((l) => { const e = cena.estacoes[l.dataset.id]; const [x, y] = cena.projeta(e.topo); l.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`; });
+      const { criarMundo } = await import('./mundo.js');
+      const leve = params.has('leve') || (toque && (navigator.hardwareConcurrency || 4) <= 4);
+      let ultMotor = 0;
+      mundo = criarMundo($('gl'), {
+        leve, gesto: acorda,
+        passo: (agua) => (agua ? som.passoAgua() : som.passo()), pulo: () => som.pulo(), trovao: () => som.trovao(), fogos: () => som.fogos(),
+        motor: (v) => { const t = performance.now(); if (t - ultMotor > 120) { ultMotor = t; ambiente('motor', 0.05 + v * 0.004, 45 + v * 6); } },
+      });
+      if (params.has('debug')) window.__sede = { mundo, st };
+      mundo.aoChip = aoChip; mundo.aoPouso = () => som.aterrissa();
+      st.chips.forEach((i) => { const ch = mundo.chips[i]; if (ch) { ch.pego = true; ch.g.visible = false; } });
+      const inicio = mundo.posicao().clone(); let tMapa = 0, tMis = 0;
+      mundo.aoQuadro = (dt) => {
+        if (!iniciado) return;
+        if (!st.andou && mundo.posicao().distanceTo(inicio) > 6) { st.andou = true; gravar(); missao(); }
+        atualizaPrompt(); giraSeta();
+        tMapa += dt; if (tMapa > 0.1) { tMapa = 0; desenhaMapa(mg, mc.width, false); }
+        tMis += dt; if (tMis > 1) { tMis = 0; missao(); }
       };
-    } catch (err) { console.warn('3D indisponível', err); cena = null; }
+    } catch (err) { console.warn('3D indisponível', err); mundo = null; }
   }
-  if (!cena) { document.body.classList.add('lista', 'semgl'); }
-  aplicaIdioma();
-
-  await new Promise((r) => setTimeout(r, 1900));
-  clearInterval(passo); barra.style.width = '100%'; msg.textContent = fases[fases.length - 1];
-
-  const hash = location.hash.slice(1);
-  if (S(hash)) {
-    if (cena) cena.teleporta(hash);
-    $('intro').classList.add('fora'); abrir(hash); return;
-  }
-  $('carga').style.display = 'none';
-  $('perfis').classList.add('on'); montaPerfis();
+  await climaP; if (mundo && climaAtual) mundo.setClima(climaAtual);
+  if (!mundo) { $('ibtn').outerHTML = `<p>${T('semGl')}</p><a class="btn pri" href="../portfolio/">📁 ${T('leitura')}</a>`; return; }
+  $('ibtn').disabled = false; aplicaIdioma();
+  if (params.has('auto')) entrar();
 }
-addEventListener('hashchange', () => { const h = location.hash.slice(1); if (S(h) && h !== salaAtual) irPara(h); });
 iniciar();
