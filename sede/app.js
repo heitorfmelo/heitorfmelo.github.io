@@ -25,7 +25,7 @@ let clima = null, cenario = params.get('clima');
 // ---------- sala ----------
 const canvas = $('sala');
 const sala = criarSala(canvas, {
-  nome: (id) => TAGS[st.lang][id] || id, cor: (id) => (ITEM(id) || { cor: '#5fd3ff' }).cor, visto: (id) => st.visitas.has(id), dica: true,
+  area: () => area(), nome: (id) => TAGS[st.lang][id] || id, cor: (id) => (ITEM(id) || { cor: '#5fd3ff' }).cor, visto: (id) => st.visitas.has(id), dica: true,
   gesto: () => acorda(), trovao: () => som.trovao(),
 });
 let ultPasso = 0;
@@ -44,28 +44,11 @@ function descobre(id) { if (!st.segredos.has(id)) { st.segredos.add(id); gravar(
 // sons dos bichos (sintetizados)
 function miau() { som.aviso(); } function au() { som.buzina(); } function curupaco() { som.chip(); }
 
-// ---------- escala do canvas ----------
-let esc_ = 1, panoramico = false;
-function escala() {
-  const c = $('cena'), padH = $('pad').offsetHeight || 0, w = c.clientWidth - 16, h = c.clientHeight - 16 - padH;
-  let s = Math.min(w / CW, h / CH); panoramico = false;
-  if (w < 700 && h / CH > s * 1.15) { s = Math.min(h / CH, s * 1.7); panoramico = true; }
-  if (s >= 2) s = Math.floor(s * 2) / 2; esc_ = s;
-  canvas.style.width = Math.floor(CW * s) + 'px'; canvas.style.height = Math.floor(CH * s) + 'px';
-  if (!panoramico) canvas.style.transform = '';
-  canvas.style.marginBottom = padH + 'px';
-}
-new ResizeObserver(escala).observe($('cena')); escala();
-// no celular a sala fica maior e acompanha o Heitor
-let panX = null;
-(function segue() {
-  if (panoramico) {
-    const cw = $('cena').clientWidth, larg = CW * esc_, [x] = sala.posEu();
-    const alvo = Math.max(cw - larg - 8, Math.min(8, cw / 2 - x * esc_)) - (cw - larg) / 2;
-    panX = panX === null ? alvo : panX + (alvo - panX) * 0.08; canvas.style.transform = `translateX(${panX.toFixed(1)}px)`;
-  }
-  requestAnimationFrame(segue);
-})();
+// ---------- câmera ----------
+// a sala ocupa a tela toda e a câmera (dentro do canvas) acompanha o Heitor nos dois eixos
+function area() { const c = $('cena'), pad = $('pad'), padH = pad && getComputedStyle(pad).display !== 'none' ? pad.offsetHeight : 0, cel = c.clientWidth < 900;
+  return { w: c.clientWidth, h: c.clientHeight - padH, topo: cel ? $('hudE').offsetHeight + 18 : 0, base: cel ? 96 : 40 }; }
+new ResizeObserver(() => sala.ajusta()).observe($('cena')); requestAnimationFrame(() => sala.ajusta());
 
 // ---------- HUD ----------
 function hud() {
@@ -123,7 +106,7 @@ function abrirEstacao(id, silencioso) {
   const rec = p.jogo && st.jogos[p.jogo];
   let extra = '';
   if (id === 'escritorio') extra = `<div class="eu"><img class="foto" src="${IMG}heitor.jpg" alt="Heitor Freitas Melo"><p class="txt">${L('Bacharel em Sistemas de Informação (UNIT). Antes da Nexora, dev e infra na TV Atalaia e suporte de redes na NETIZ.', 'B.Sc. in Information Systems (UNIT). Before Nexora, dev and infra at TV Atalaia and network support at NETIZ.')}</p></div>
-    <p class="secao">${L('mural de cases', 'case wall')}</p><div class="cases">${CASES.map((k) => `<a href="${k.link}" target="_blank" rel="noopener"><img loading="lazy" src="${IMG}${k.img}.jpg" alt=""><div><b>${k.icone} ${esc(k[st.lang][0])}</b><span>${esc(k[st.lang][1])}</span></div></a>`).join('')}</div>
+    <p class="secao">${L('mural de cases', 'case wall')}</p><div class="cases">${CASES.map((k) => `<a href="${k.link}" target="_blank" rel="noopener"><img src="${IMG}${k.img}.jpg" alt="" decoding="async"><div><b>${k.icone} ${esc(k[st.lang][0])}</b><span>${esc(k[st.lang][1])}</span></div></a>`).join('')}</div>
     <div class="acoes"><a class="btn" href="https://github.com/heitorfmelo" target="_blank" rel="noopener">🐙 GitHub</a><a class="btn" href="https://www.linkedin.com/in/heitor-freitas-melo-648511229" target="_blank" rel="noopener">💼 LinkedIn</a><a class="btn" href="https://instagram.com/_heitor77" target="_blank" rel="noopener">📸 Instagram</a></div>`;
   if (id === 'farol') extra = `<label class="lb">${L('seu nome', 'your name')}</label><input class="campo" id="fNome" maxlength="40" autocomplete="name">
     <label class="lb">${L('interesse', 'interested in')}</label><div class="chips" id="fChips">${PREDIOS.filter((x) => x.repo && x.id !== 'gsi').map((x) => `<button type="button" class="chip ${st.visitas.has(x.id) ? 'on' : ''}" data-n="${esc(x[st.lang].prod)}">${x.icone} ${esc(x[st.lang].prod)}</button>`).join('')}<button type="button" class="chip" data-n="${L('sistema sob medida', 'custom system')}">🛠️ ${L('Sob medida', 'Custom')}</button></div>
@@ -133,13 +116,14 @@ function abrirEstacao(id, silencioso) {
     <p class="kick">${esc(p.prod)}</p><h2 class="pin-h">${p.icone} ${esc(p.nome)}</h2><p class="txt">${esc(p.frase)}</p>
     <ul class="itens">${p.itens.map(([i, t]) => `<li><span>${i}</span>${esc(t)}</li>`).join('')}</ul>
     ${p.jogo ? `<button class="btn jg" type="button" id="jogar">🎮 ${L('Jogar', 'Play')}: ${esc(p.jogoNome)}</button>${rec ? `<p class="recorde">${L('seu recorde', 'your best')}: ${rec.pontos} ${'★'.repeat(rec.est)}${'☆'.repeat(3 - rec.est)}</p>` : ''}` : ''}
-    ${p.telas && p.telas.length ? `<p class="secao">${L('telas reais', 'real screens')}</p><div class="telas">${p.telas.map((n, i) => `<button type="button" data-tl="${i}"><img loading="lazy" src="${IMG}${n}.jpg" alt=""></button>`).join('')}</div>` : ''}
+    ${p.telas && p.telas.length ? `<p class="secao">${L('telas reais', 'real screens')}</p><div class="telas">${p.telas.map((n, i) => `<button type="button" data-tl="${i}"><img src="${IMG}${n}.jpg" alt="${L('Tela', 'Screen')} ${i + 1}" decoding="async"></button>`).join('')}</div>` : ''}
     ${p.repo ? `<div class="acoes"><a class="btn" href="https://github.com/heitorfmelo/${p.repo}" target="_blank" rel="noopener">🐙 ${L('Vitrine no GitHub', 'GitHub showcase')}</a><a class="btn wa" href="https://wa.me/${WHATS}?text=${encodeURIComponent(L(`Olá Heitor! Vi o ${p.prod} na Sede Nexora e quero saber mais.`, `Hi Heitor! I saw ${p.prod} in Nexora HQ and want to know more.`))}" target="_blank" rel="noopener">💬 ${L('Quero isso', 'I want this')}</a></div>` : ''}
     ${extra}
     <p class="secao">${L('ir para', 'go to')}</p><div class="irpara">${lista()}</div>`;
   $('vInicio').addEventListener('click', inicio);
   const j = $('jogar'); j && j.addEventListener('click', () => jogar(p.jogo, id));
-  $('pin').querySelectorAll('[data-tl]').forEach((b) => b.addEventListener('click', () => { $('luz').querySelector('img').src = IMG + p.telas[+b.dataset.tl] + '.jpg'; $('luz').classList.add('on'); }));
+  $('pin').querySelectorAll('[data-tl]').forEach((b) => b.addEventListener('click', () => abrirGaleria(p.telas.map((n) => IMG + n + '.jpg'), +b.dataset.tl, p.nome)));
+  $('pin').querySelectorAll('.telas img').forEach((im) => { const marca = () => { if (im.naturalHeight > im.naturalWidth) im.parentElement.classList.add('retrato'); }; im.complete ? marca() : im.addEventListener('load', marca); im.addEventListener('error', () => im.parentElement.classList.add('falhou')); });
   if (id === 'farol') {
     $('fChips').querySelectorAll('.chip').forEach((b) => b.addEventListener('click', () => { b.classList.toggle('on'); som.clique(); }));
     $('fEnv').addEventListener('click', () => {
@@ -155,6 +139,16 @@ function abrirEstacao(id, silencioso) {
     if (novo && st.visitas.size === ESTACOES.length) setTimeout(() => { som.conquista(); }, 600);
   }
 }
+
+// ---------- galeria de telas ----------
+let gal = { l: [], i: 0, nome: '' }, soltarGal = null;
+function mostraGal() { const im = $('luz').querySelector('img'); im.classList.remove('ok'); im.onload = () => im.classList.add('ok'); im.src = gal.l[gal.i]; $('luzCap').textContent = `${gal.nome} · ${gal.i + 1}/${gal.l.length}`; ['luzAnt', 'luzSeg'].forEach((id) => { $(id).style.display = gal.l.length > 1 ? '' : 'none'; }); }
+function abrirGaleria(l, i, nome) { gal = { l, i, nome }; mostraGal(); $('luz').classList.add('on'); som.abre(); if (!soltarGal) soltarGal = focar({ dir: (d) => { if (d === 'esq' || d === 'cima') passaGal(-1); if (d === 'dir' || d === 'baixo') passaGal(1); }, a: () => passaGal(1), b: fechaGal }); }
+function passaGal(d) { if (gal.l.length < 2) return; gal.i = (gal.i + d + gal.l.length) % gal.l.length; som.tique(); mostraGal(); }
+function fechaGal() { $('luz').classList.remove('on'); if (soltarGal) { soltarGal(); soltarGal = null; } }
+$('luzAnt').addEventListener('click', (e) => { e.stopPropagation(); passaGal(-1); });
+$('luzSeg').addEventListener('click', (e) => { e.stopPropagation(); passaGal(1); });
+{ let x0 = null; $('luz').addEventListener('pointerdown', (e) => { x0 = e.clientX; }); $('luz').addEventListener('pointerup', (e) => { if (x0 !== null && Math.abs(e.clientX - x0) > 50) passaGal(e.clientX < x0 ? 1 : -1); x0 = null; }); }
 
 // ---------- minijogos ----------
 const jogos = criarJogos($('jogo'), {
@@ -198,8 +192,8 @@ function mostraPainel() {
 $('btSom').addEventListener('click', () => { acorda(); st.som = !estaLigado(); setLigado(st.som); $('btSom').textContent = st.som ? '🔊' : '🔇'; gravar(); if (st.som && clima) ambiente('chuva', clima.chuva * 0.25); });
 $('btSom').textContent = st.som ? '🔊' : '🔇';
 $('btLang').addEventListener('click', () => { st.lang = st.lang === 'pt' ? 'en' : 'pt'; gravar(); textos(); som.clique(); });
-$('luzX').addEventListener('click', () => $('luz').classList.remove('on'));
-$('luz').addEventListener('click', (e) => { if (e.target.id === 'luz') $('luz').classList.remove('on'); });
+$('luzX').addEventListener('click', fechaGal);
+$('luz').addEventListener('click', (e) => { if (e.target.id === 'luz') fechaGal(); });
 
 // ---------- início ----------
 let iniciado = false;
