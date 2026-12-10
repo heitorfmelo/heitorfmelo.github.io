@@ -22,7 +22,7 @@
 <div id="app">
   <section id="cena" aria-label="Sala da Sede Nexora">
     <canvas id="sala" tabindex="0" aria-label="Sede Nexora em pixel art. Use as setas para andar ou o menu Ir para no painel."></canvas>
-    <div id="bolha" role="status" aria-live="polite"></div>
+    
     <div class="hud" id="hudE">
       <h1 id="nome">HEITOR FREITAS MELO</h1><p id="cargo">Desenvolvedor Full Stack · Nexora Team</p>
       <div class="barra"><span data-t="visitas">Visitas</span><i id="segV"></i><b id="numV">0/10</b></div>
@@ -32,11 +32,13 @@
       <div id="clima" class="pix" title=""><span id="climaIc">⛅</span><span id="climaTx">…</span></div>
       <button class="pix ib" id="btSom" type="button" aria-label="Som">🔊</button>
       <button class="pix ib" id="btLang" type="button">EN</button>
+      <button class="pix ib" id="btFicha" type="button" aria-label="Ficha">📋</button>
     </div>
-    <div id="dpad" aria-label="Andar"><button type="button" data-d="nw" aria-label="cima esquerda"><i style="transform:rotate(-45deg)">▲</i></button><button type="button" data-d="ne" aria-label="cima direita"><i style="transform:rotate(45deg)">▲</i></button><button type="button" data-d="sw" aria-label="baixo esquerda"><i style="transform:rotate(-135deg)">▲</i></button><button type="button" data-d="se" aria-label="baixo direita"><i style="transform:rotate(135deg)">▲</i></button></div>
+    <div id="dlg" aria-live="polite"></div>
+    <div id="pad" class="gpad iso" aria-label="Controle"><div class="cruz"><button type="button" data-pad="cima" aria-label="cima">▲</button><button type="button" data-pad="esq" aria-label="esquerda">◀</button><button type="button" data-pad="dir" aria-label="direita">▶</button><button type="button" data-pad="baixo" aria-label="baixo">▼</button></div><p class="padtx">A: usar · falar<br>B: voltar</p><div class="ab"><button type="button" data-pad="b" class="bb" aria-label="B">B</button><button type="button" data-pad="a" class="ba" aria-label="A">A</button></div></div>
     <p id="dica"></p>
   </section>
-  <aside id="painel"><div id="term"><span class="pt">●</span><span class="pt a">●</span><span class="pt v">●</span><code id="caminho">~/sede-nexora</code></div><div id="pin"></div></aside>
+  <aside id="painel"><div id="term"><span class="pt">●</span><span class="pt a">●</span><span class="pt v">●</span><code id="caminho">~/sede-nexora</code><button type="button" id="fechaFicha" aria-label="Fechar">✕</button></div><div id="pin"></div></aside>
 </div>
 <div id="jogo"></div>
 <div id="luz" role="dialog" aria-modal="true"><img alt=""><button type="button" id="luzX" aria-label="Fechar">✕</button></div>

@@ -357,5 +357,12 @@ export function criarSala(canvas, op = {}) {
     set aoChegar(f) { aoChegar = f; }, set aoClique(f) { aoClique = f; }, set aoSegredo(f) { aoSegredo = f; }, set aoPasso(f) { aoPasso = f; },
     posTela(id) { const e = ESTACOES.find((s) => s.id === id) || { tag: { gato: [gatoS.px + 0.5, gatoS.py + 0.5, 18], cachorro: [cao.px + 0.5, cao.py + 0.5, 20], papagaio: [4.5, 0.4, 54], aquario: [1, 11.5, 40], cafe: [5.5, 0.5, 44] }[id] || [7, 6, 30] }; const [x, y, z] = e.tag; return iso(x, y, z); },
     noite, SEGREDOS, posEu: () => iso(eu.px + 0.5, eu.py + 0.5, 14),
+    bichoPerto() {
+      const ex = eu.px + 0.5, ey = eu.py + 0.5, d = (x, y) => Math.hypot(ex - x, ey - y);
+      const l = [['gato', gatoS.px + 0.5, gatoS.py + 0.5], ['cachorro', cao.px + 0.5, cao.py + 0.5], ['papagaio', 4.5, 0.5], ['cafe', 5.5, 0.5], ['aquario', 1, 11.5]].map(([id, x, y]) => [id, d(x, y)]).filter(([, v]) => v < 1.7).sort((a, b) => a[1] - b[1]);
+      return l.length ? l[0][0] : null;
+    },
+    mover(dx, dy) { passo(dx, dy); },
+    parado: () => !eu.rota.length,
   };
 }

@@ -1,6 +1,7 @@
 // Sede Nexora · minijogos em pixel art: uma regra, 30 segundos, aprendizado no final
 // © Nexora Team · Heitor Freitas Melo
 import { som, radio as radioSom } from './som.js';
+import { focar, ligarPad } from './controle.js';
 import { heitor, tom } from './pixel.js';
 
 const GW = 320, GH = 200;
@@ -12,69 +13,84 @@ export function criarJogos(raiz, ctx) {
   const L = (pt, en) => (ctx.lang() === 'en' ? en : pt);
   let ativo = null;
 
+  const PAD = `<div class="gpad"><div class="cruz"><button type="button" data-pad="cima" aria-label="cima">▲</button><button type="button" data-pad="esq" aria-label="esquerda">◀</button><button type="button" data-pad="dir" aria-label="direita">▶</button><button type="button" data-pad="baixo" aria-label="baixo">▼</button></div><div class="ab"><button type="button" data-pad="b" class="bb" aria-label="B">B</button><button type="button" data-pad="a" class="ba" aria-label="A">A</button></div></div>`;
   function abrir(def) {
     return new Promise((resolve) => {
       raiz.classList.add('on');
       raiz.innerHTML = `<div class="jcard" role="dialog" aria-modal="true"><header class="jtop"><b>${esc(def.titulo)}</b><span class="jhud" id="jhud"></span><button class="jx" id="jx" type="button" aria-label="Fechar">✕</button></header>
-        <div class="jtela"><canvas id="jc" width="${GW}" height="${GH}"></canvas>${def.html || ''}</div>
-        <div class="jtoque" id="jtoque">${def.toque || ''}</div><div class="jbaixo" id="jbaixo"><p>${def.regraLonga}</p></div></div>`;
+        <div class="jtela"><canvas id="jc" width="${GW}" height="${GH}"></canvas></div>
+        <p class="jctl">${def.ctl}</p>${PAD}<div class="jbaixo" id="jbaixo"></div></div>`;
+      ligarPad(raiz);
       const cv = raiz.querySelector('#jc'), g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
-      const s = { t: 0, pts: 0, resta: def.dur || 0, fase: 'intro', conta: 3, teclas: {}, msg: '', tMsg: 0, ptr: null, fim: false };
+      const s = { t: 0, pts: 0, resta: def.dur || 0, fase: 'intro', conta: 3.6, teclas: {}, msg: '', tMsg: 0, ptr: null, sel: 0, tremor: 0, parts: [], combo: 0, tCombo: 0 };
       const api = {
-        soma(n, x, y, txt) { s.pts = Math.max(0, s.pts + n); s.flut = s.flut || []; s.flut.push({ x, y, txt: txt || (n > 0 ? '+' + n : String(n)), cor: n >= 0 ? '#22e58a' : '#ff4d6d', v: 1 }); n > 0 ? som.acerto() : som.erro(); },
-        msg(m) { s.msg = m; s.tMsg = 1.6; },
+        soma(n, x, y, txt) {
+          if (n > 0 && x !== undefined) { s.combo++; s.tCombo = 2.2; if (s.combo >= 3) { const b = Math.min(10, Math.floor(s.combo / 3) * 2); n += b; } for (let k = 0; k < 10; k++) s.parts.push({ x, y, vx: rnd(-60, 60), vy: rnd(-90, -20), v: 0.7, c: sorteia(['#ffd54a', '#5fd3ff', '#22e58a', '#ff6bd6']) }); }
+          if (n < 0) { s.combo = 0; s.tremor = 0.25; try { navigator.vibrate && navigator.vibrate(40); } catch (e) {} }
+          s.pts = Math.max(0, s.pts + n); s.flut = s.flut || []; if (x !== undefined) s.flut.push({ x, y, txt: txt || (n > 0 ? '+' + n : String(n)), cor: n >= 0 ? '#22e58a' : '#ff4d6d', v: 1 }); n > 0 ? som.acerto() : som.erro();
+        },
+        msg(m) { s.msg = m; s.tMsg = 1.8; },
         acabar() { terminar(); },
       };
       def.init(s, api);
-      let ult = performance.now(), raf = 0, vivo = true;
+      let ult = performance.now(), raf = 0, vivo = true, final = null;
       function texto(t, x, y, { tam = 8, cor = '#f4f2ff', alin = 'center', sombra = true } = {}) { g.font = `${tam}px "Pixelify Sans"`; g.textAlign = alin; g.textBaseline = 'top'; if (sombra) { g.fillStyle = 'rgba(0,0,0,.55)'; g.fillText(t, x + 1, y + 1); } g.fillStyle = cor; g.fillText(t, x, y); }
       api.texto = texto;
-      function hud() { raiz.querySelector('#jhud').innerHTML = `${def.dur ? `<span>⏱ ${Math.ceil(s.resta)}</span>` : ''}<span>⭐ ${s.pts}</span>`; }
+      api.cursor = (x, y) => { const b = Math.round(Math.sin(s.t * 8) * 2); g.fillStyle = '#ffd54a'; g.fillRect(x - 4, y + b, 9, 2); g.fillRect(x - 3, y + 2 + b, 7, 2); g.fillRect(x - 2, y + 4 + b, 5, 2); g.fillRect(x - 1, y + 6 + b, 3, 2); };
+      function hud() { raiz.querySelector('#jhud').innerHTML = `${def.dur ? `<span>⏱ ${Math.max(0, Math.ceil(s.resta))}</span>` : ''}<span>⭐ ${s.pts}</span>`; }
       function loop(t) {
         if (!vivo) return; const dt = Math.min(0.05, (t - ult) / 1000); ult = t; s.t += dt;
-        if (s.fase === 'conta') { s.conta -= dt; if (s.conta <= 0) { s.fase = 'jogo'; som.ok(); } }
-        else if (s.fase === 'jogo') { def.update(s, dt, api); if (def.dur) { s.resta -= dt; if (s.resta <= 0) return terminar(); } }
-        if (s.tMsg > 0) s.tMsg -= dt;
-        g.setTransform(1, 0, 0, 1, 0, 0); def.draw(g, s, api);
+        if (s.fase === 'conta') { const antes = Math.ceil(s.conta); s.conta -= dt; if (Math.ceil(s.conta) !== antes && s.conta > 0.6) som.tique(); if (s.conta <= 0) { s.fase = 'jogo'; } else if (s.conta <= 0.6 && antes > 0.6 + 0) som.ok(); }
+        else if (s.fase === 'jogo') { def.update(s, dt, api); if (def.dur) { s.resta -= dt; if (s.resta <= 5 && Math.ceil(s.resta) !== Math.ceil(s.resta + dt)) som.tique(); if (s.resta <= 0) return terminar(); } }
+        if (s.tMsg > 0) s.tMsg -= dt; if (s.tCombo > 0) { s.tCombo -= dt; if (s.tCombo <= 0) s.combo = 0; } if (s.tremor > 0) s.tremor -= dt;
+        g.setTransform(1, 0, 0, 1, 0, 0); if (s.tremor > 0) g.translate(Math.round(rnd(-3, 3)), Math.round(rnd(-2, 2)));
+        def.draw(g, s, api);
+        if (s.fase === 'jogo' && def.cursor) { const c = def.cursor(s); if (c) api.cursor(c[0], c[1]); }
+        s.parts.forEach((p) => { p.v -= dt; p.vy += 220 * dt; p.x += p.vx * dt; p.y += p.vy * dt; g.fillStyle = p.c; g.fillRect(Math.round(p.x), Math.round(p.y), 2, 2); }); s.parts = s.parts.filter((p) => p.v > 0);
         (s.flut || []).forEach((f) => { f.v -= dt; f.y -= dt * 20; texto(f.txt, f.x, f.y, { tam: 10, cor: f.cor }); }); if (s.flut) s.flut = s.flut.filter((f) => f.v > 0);
-        if (s.tMsg > 0 && s.msg) { g.fillStyle = 'rgba(10,8,30,.8)'; g.fillRect(20, GH - 26, GW - 40, 18); texto(s.msg, GW / 2, GH - 22, { tam: 8 }); }
-        if (s.fase === 'intro') { g.fillStyle = 'rgba(8,6,24,.82)'; g.fillRect(0, 0, GW, GH); texto(def.titulo, GW / 2, 34, { tam: 16, cor: '#5fd3ff' }); def.regra.forEach((l, i) => texto(l, GW / 2, 74 + i * 16, { tam: 10 })); if (Math.sin(s.t * 5) > -0.3) texto(L('toque ou aperte ESPAÇO para começar', 'tap or press SPACE to start'), GW / 2, 160, { tam: 8, cor: '#ffd54a' }); }
-        if (s.fase === 'conta') texto(String(Math.ceil(s.conta)), GW / 2, GH / 2 - 24, { tam: 32, cor: '#ffd54a' });
+        if (s.combo >= 3 && s.fase === 'jogo') texto(`COMBO x${s.combo}`, GW - 6, 6, { tam: 10, cor: '#ffd54a', alin: 'right' });
+        if (s.tMsg > 0 && s.msg) { g.fillStyle = '#fffef6'; g.fillRect(14, GH - 30, GW - 28, 22); g.fillStyle = '#1b1424'; g.fillRect(14, GH - 30, GW - 28, 2); g.fillRect(14, GH - 10, GW - 28, 2); texto(s.msg, GW / 2, GH - 24, { tam: 8, cor: '#1b1424', sombra: false }); }
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        if (s.fase === 'intro') {
+          g.fillStyle = 'rgba(8,6,24,.86)'; g.fillRect(0, 0, GW, GH); texto(def.titulo, GW / 2, 26, { tam: 16, cor: '#5fd3ff' });
+          def.regra.forEach((l, i) => texto(l, GW / 2, 62 + i * 16, { tam: 10 }));
+          g.fillStyle = '#fffef6'; g.fillRect(60, 112, 200, 28); g.fillStyle = '#1b1424'; g.fillRect(60, 112, 200, 2); g.fillRect(60, 138, 200, 2); texto(def.ctlCurto, GW / 2, 121, { tam: 8, cor: '#1b1424', sombra: false });
+          if (Math.sin(s.t * 5) > -0.3) texto(L('aperte Ⓐ ou toque para começar', 'press Ⓐ or tap to start'), GW / 2, 158, { tam: 8, cor: '#ffd54a' });
+        }
+        if (s.fase === 'conta') texto(s.conta > 0.6 ? String(Math.ceil(s.conta - 0.6)) : L('VAI!', 'GO!'), GW / 2, GH / 2 - 24, { tam: 32, cor: '#ffd54a' });
         hud(); raf = requestAnimationFrame(loop);
       }
       raf = requestAnimationFrame(loop);
-      const comecar = () => { if (s.fase === 'intro') { s.fase = 'conta'; s.conta = 3; som.clique(); } };
+      const comecar = () => { if (s.fase === 'intro') { s.fase = 'conta'; s.conta = 3.6; som.clique(); } };
       const pos = (ev) => { const r = cv.getBoundingClientRect(); return [((ev.clientX - r.left) / r.width) * GW, ((ev.clientY - r.top) / r.height) * GH]; };
       cv.addEventListener('pointerdown', (ev) => { ev.preventDefault(); if (s.fase === 'intro') return comecar(); if (s.fase !== 'jogo') return; const [x, y] = pos(ev); s.ptr = { x, y, ini: [x, y] }; def.clique && def.clique(s, x, y, api); });
       cv.addEventListener('pointermove', (ev) => { if (!s.ptr) return; const [x, y] = pos(ev); s.ptr.x = x; s.ptr.y = y; def.arrasta && def.arrasta(s, x, y, api); });
       const solta = () => { if (s.ptr && def.solta) def.solta(s, api); s.ptr = null; };
       cv.addEventListener('pointerup', solta); cv.addEventListener('pointercancel', solta);
-      raiz.querySelectorAll('[data-k]').forEach((b) => { const k = b.dataset.k; const on = (v) => (e) => { e.preventDefault(); if (s.fase === 'intro') return comecar(); s.teclas[k] = v; if (v && def.tecla) def.tecla(s, k, api); }; b.addEventListener('pointerdown', on(true)); ['pointerup', 'pointerleave', 'pointercancel'].forEach((x) => b.addEventListener(x, on(false))); });
-      const kd = (e) => { const k = { ArrowLeft: 'esq', KeyA: 'esq', ArrowRight: 'dir', KeyD: 'dir', ArrowUp: 'cima', KeyW: 'cima', ArrowDown: 'baixo', KeyS: 'baixo', Space: 'acao', Digit1: '1', Digit2: '2', Digit3: '3', Digit4: '4' }[e.code];
-        if (e.code === 'Escape') return terminar(true); if (!k) return; e.preventDefault(); if (s.fase === 'intro' && (k === 'acao' || k === 'cima')) return comecar(); if (s.fase !== 'jogo') return; if (!s.teclas[k] && def.tecla) def.tecla(s, k, api); s.teclas[k] = true; };
-      const ku = (e) => { const k = { ArrowLeft: 'esq', KeyA: 'esq', ArrowRight: 'dir', KeyD: 'dir', ArrowUp: 'cima', KeyW: 'cima', ArrowDown: 'baixo', KeyS: 'baixo', Space: 'acao' }[e.code]; if (k) s.teclas[k] = false; };
-      addEventListener('keydown', kd); addEventListener('keyup', ku);
-      let final = null;
+      const soltarFoco = focar({
+        dir: (d) => { if (s.fase !== 'jogo') return; s.teclas[d] = true; def.tecla && def.tecla(s, d, api); },
+        solta: (d) => { s.teclas[d] = false; },
+        a: () => { if (!vivo) return raiz.querySelector('#jd') && raiz.querySelector('#jd').click(); if (s.fase === 'intro') return comecar(); if (s.fase === 'jogo') { s.teclas.acao = true; setTimeout(() => (s.teclas.acao = false), 120); def.tecla && def.tecla(s, 'acao', api); } },
+        b: () => { if (vivo) terminar(true); else { fechar(); resolve(final); } },
+      });
       raiz.querySelector('#jx').addEventListener('click', () => { if (vivo) terminar(true); else { fechar(); resolve(final); } });
       function terminar(cancelado) {
-        if (!vivo) return; vivo = false; cancelAnimationFrame(raf); removeEventListener('keydown', kd); removeEventListener('keyup', ku); def.parar && def.parar(s);
-        if (cancelado) { fechar(); return resolve(null); }
+        if (!vivo) return; vivo = false; cancelAnimationFrame(raf); def.parar && def.parar(s);
+        if (cancelado) { soltarFoco(); fechar(); return resolve(null); }
         const est = def.metas.filter((m) => s.pts >= m).length; est >= 2 ? som.conquista() : som.ok(); final = { pontos: s.pts, est };
-        const rec = ctx.recorde(def.id);
-        raiz.querySelector('.jtela').insertAdjacentHTML('beforeend', `<div class="jfim"><div class="estrelas">${[0, 1, 2].map((i) => `<span class="${i < est ? 'on' : ''}" style="animation-delay:${i * 0.18}s">★</span>`).join('')}</div>
+        const rec = ctx.recorde(def.id); const nota = ['C', 'B', 'A', 'S'][est];
+        raiz.querySelector('.jtela').insertAdjacentHTML('beforeend', `<div class="jfim"><span class="rank r${est}">${nota}</span><div class="estrelas">${[0, 1, 2].map((i) => `<span class="${i < est ? 'on' : ''}" style="animation-delay:${i * 0.18}s">★</span>`).join('')}</div>
           <b>${s.pts} ${L('pontos', 'points')}${rec && s.pts > rec.pontos ? ` · ${L('novo recorde!', 'new record!')}` : ''}</b></div>`);
-        raiz.querySelector('#jtoque').innerHTML = '';
-        raiz.querySelector('#jbaixo').innerHTML = `${def.licao ? `<div class="licao"><b>💡 ${L('Na vida real', 'In real life')}</b><p>${def.licao}</p></div>` : ''}<div class="acoes"><button class="btn" type="button" id="jd">↺ ${L('Jogar de novo', 'Play again')}</button><button class="btn pri" type="button" id="jv">${L('Voltar à sede', 'Back to the HQ')}</button></div>`;
-        raiz.querySelector('#jd').addEventListener('click', () => resolve({ pontos: s.pts, est, denovo: true }));
-        raiz.querySelector('#jv').addEventListener('click', () => { fechar(); resolve({ pontos: s.pts, est }); });
-        raiz.querySelector('#jv').focus();
+        raiz.querySelector('.gpad').classList.add('esconde'); raiz.querySelector('.jctl').classList.add('esconde');
+        raiz.querySelector('#jbaixo').innerHTML = `${def.licao ? `<div class="licao"><b>💡 ${L('Na vida real', 'In real life')}</b><p>${def.licao}</p></div>` : ''}<div class="acoes"><button class="btn" type="button" id="jd">↺ ${L('De novo', 'Again')} <small>Ⓐ</small></button><button class="btn pri" type="button" id="jv">${L('Voltar à sede', 'Back to the HQ')} <small>Ⓑ</small></button></div>`;
+        raiz.querySelector('#jd').addEventListener('click', () => { soltarFoco(); resolve({ ...final, denovo: true }); });
+        raiz.querySelector('#jv').addEventListener('click', () => { soltarFoco(); fechar(); resolve(final); });
       }
+      const resolveOrig = resolve; resolve = (v) => { soltarFoco(); resolveOrig(v); };
       ativo = () => terminar(true);
     });
   }
   function fechar() { raiz.classList.remove('on'); raiz.innerHTML = ''; ativo = null; }
-  const TOQUE_LR = '<button type="button" data-k="esq">◀</button><button type="button" data-k="dir">▶</button>';
-  const TOQUE_4 = '<button type="button" data-k="esq">◀</button><button type="button" data-k="cima">▲</button><button type="button" data-k="baixo">▼</button><button type="button" data-k="dir">▶</button>';
 
   // fundos
   function chaoXadrez(g, a, b, tam = 16) { for (let y = 0; y < GH; y += tam) for (let x = 0; x < GW; x += tam) { g.fillStyle = ((x + y) / tam) % 2 ? a : b; g.fillRect(x, y, tam, tam); } }
@@ -85,7 +101,7 @@ export function criarJogos(raiz, ctx) {
     regra: [L('Pegue os pratos de comida 🍛', 'Catch the food plates 🍛'), L('Fuja do vale de papel 🎫', 'Dodge the paper vouchers 🎫')],
     regraLonga: L('Mova o Heitor com ◀ ▶ (ou arraste). Prato vale +10, vale de papel tira 15.', 'Move Heitor with ◀ ▶ (or drag). A plate is +10, a paper voucher is −15.'),
     licao: L('No <b>Nexora Refeitório</b> não existe vale de papel: o funcionário passa o crachá, o ticket sai e a refeição já é cobrada do setor certo.', 'In <b>Nexora Cafeteria</b> there are no paper vouchers: the employee taps the badge, the ticket prints and the meal is billed to the right department.'),
-    toque: TOQUE_LR,
+    ctl: L('◀ ▶ mover · ou arraste o dedo', '◀ ▶ move · or drag your finger'), ctlCurto: L('◀ ▶  mover o Heitor', '◀ ▶  move Heitor'),
     init(s) { s.x = GW / 2; s.itens = []; s.tSpawn = 0; },
     update(s, dt, api) {
       const v = 160; if (s.teclas.esq) s.x -= v * dt; if (s.teclas.dir) s.x += v * dt; if (s.ptr) s.x += (s.ptr.x - s.x) * Math.min(1, dt * 10); s.x = Math.max(16, Math.min(GW - 16, s.x));
@@ -108,14 +124,16 @@ export function criarJogos(raiz, ctx) {
     regra: [L('As prateleiras vão esvaziando 📦', 'Shelves keep emptying 📦'), L('Toque na que ficar VERMELHA', 'Tap the one that turns RED')],
     regraLonga: L('Toque na prateleira (ou teclas 1 a 4) quando ela passar do mínimo. Comprar cedo demais tira ponto. Deixar zerar tira mais.', 'Tap the shelf (or keys 1 to 4) when it drops below the minimum. Buying too early costs points. Letting it hit zero costs more.'),
     licao: L('O <b>Nexora Estoque</b> faz isso por você: avisa quando um item chega no mínimo e já sugere quanto comprar e de qual fornecedor.', '<b>Nexora Stock</b> does this for you: it warns when an item hits its minimum and suggests how much to buy and from which supplier.'),
+    ctl: L('◀ ▶ escolher prateleira · Ⓐ comprar · ou toque nela', '◀ ▶ pick shelf · Ⓐ buy · or tap it'), ctlCurto: L('◀ ▶ escolher  ·  Ⓐ comprar', '◀ ▶ pick  ·  Ⓐ buy'),
+    cursor: (s) => [45 + s.sel * 74, 14],
     init(s) { s.prat = ['🧤', '⛑️', '🔩', '☕'].map((ic, i) => ({ ic, n: rnd(0.6, 1), v: rnd(0.05, 0.1), chega: 0, zerou: false })); s.acc = 0; },
     update(s, dt, api) {
       s.acc += dt; const ok = s.prat.every((p) => p.n > 0);
       s.prat.forEach((p, i) => { p.n -= p.v * dt * (1 + (30 - s.resta) / 25); if (p.chega > 0) { p.chega -= dt; if (p.chega <= 0) p.n = 1; } if (p.n <= 0) { p.n = 0; if (!p.zerou) { p.zerou = true; api.soma(-20, 50 + i * 74, 60); api.msg(L('Faltou! A obra parou.', 'Out of stock! Work stopped.')); } } else p.zerou = false; });
       if (s.acc > 0.5) { s.acc = 0; if (ok) { s.pts += 2; } }
     },
-    tecla(s, k, api) { const i = +k - 1; if (i >= 0 && i < 4) comprar(s, i, api); },
-    clique(s, x, y, api) { const i = Math.floor((x - 12) / 74); if (i >= 0 && i < 4) comprar(s, i, api); },
+    tecla(s, k, api) { if (k === 'esq') s.sel = (s.sel + 3) % 4; if (k === 'dir') s.sel = (s.sel + 1) % 4; if (k === 'acao') comprar(s, s.sel, api); if (k === 'esq' || k === 'dir') som.tique(); },
+    clique(s, x, y, api) { const i = Math.floor((x - 12) / 74); if (i >= 0 && i < 4) { s.sel = i; comprar(s, i, api); } },
     draw(g, s, api) {
       g.fillStyle = '#3a3f52'; g.fillRect(0, 0, GW, GH); g.fillStyle = '#77808e'; g.fillRect(0, 168, GW, 32);
       s.prat.forEach((p, i) => {
@@ -137,7 +155,7 @@ export function criarJogos(raiz, ctx) {
     regra: [L('Toque para o radinho subir 📻', 'Tap to make the radio fly up 📻'), L('Pegue as notas ♪ e fuja da estática ⚡', 'Grab the notes ♪, avoid the static ⚡')],
     regraLonga: L('Toque na tela, ▲ ou ESPAÇO para subir. Cada nota vale +10, a estática tira 15.', 'Tap the screen, ▲ or SPACE to go up. Each note is +10, static costs 15.'),
     licao: L('No <b>Nexora Rádio</b> o ouvinte não sofre com sinal: o app toca com a tela bloqueada e, se a internet cair, ele reconecta sozinho.', 'With <b>Nexora Radio</b> listeners never fight the signal: the app plays with the screen locked and reconnects by itself if the internet drops.'),
-    toque: '<button type="button" data-k="cima" class="largo">▲ ' + L('subir', 'up') + '</button>',
+    ctl: L('Ⓐ, ▲ ou toque na tela para subir', 'Ⓐ, ▲ or tap the screen to go up'), ctlCurto: L('Ⓐ  subir', 'Ⓐ  go up'),
     init(s) { s.y = 90; s.vy = 0; s.obj = []; s.tS = 0; s.inv = 0; radioSom(true, 1, 0.35); },
     parar() { radioSom(false); },
     tecla(s, k) { if (k === 'cima' || k === 'acao') { s.vy = -150; som.pulo(); } },
@@ -163,7 +181,7 @@ export function criarJogos(raiz, ctx) {
     regra: [L('Dirija o caminhão até a obra que pisca ⛑️', 'Drive the truck to the blinking site ⛑️'), L('Na nuvem ☁️ não tem sinal: a entrega espera', 'Under the cloud ☁️ there is no signal: delivery waits')],
     regraLonga: L('Setas ou ◀ ▲ ▼ ▶ para dirigir. Cada entrega vale +30. Embaixo da nuvem a entrega fica na fila e sobe quando você sai.', 'Arrows or ◀ ▲ ▼ ▶ to drive. Each delivery is +30. Under the cloud the delivery is queued and uploads when you leave.'),
     licao: L('No app da <b>GSI</b> o motorista segue a rota no GPS e confirma a entrega com foto e assinatura. Sem internet, a entrega fica guardada e sobe sozinha depois.', 'In the <b>GSI</b> app the driver follows the GPS route and confirms the delivery with photo and signature. Offline, the delivery is stored and uploads by itself later.'),
-    toque: TOQUE_4,
+    ctl: L('cruz para dirigir · ou segure o dedo para onde quer ir', 'D-pad to drive · or hold your finger where you want to go'), ctlCurto: L('cruz  dirigir o caminhão', 'D-pad  drive the truck'),
     init(s) {
       s.c = { x: 24, y: 100, r: 0 }; s.quarteiroes = []; for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) s.quarteiroes.push({ x: 48 + i * 70, y: 22 + j * 60, w: 44, h: 34, cor: sorteia(['#c2416b', '#5b6472', '#2f8a5c', '#7a5238', '#4b6aa8']) });
       s.obras = []; s.quarteiroes.forEach((q) => s.obras.push({ x: q.x + q.w / 2, y: q.y + q.h + 6 })); s.nuvem = { x: 188, y: 130, r: 34 }; s.fila = 0; s.alvo = null; novoAlvo(s);
@@ -199,10 +217,12 @@ export function criarJogos(raiz, ctx) {
       regra: [L('A gravação precisa de alguém 🎥', 'The shoot needs someone 🎥'), L('Toque em quem tem a função e está LIVRE 🟢', 'Tap who has the role and is FREE 🟢')],
       regraLonga: L('Toque no cartão certo (ou teclas 1 a 3). 🔴 GRAVANDO já está em outra gravação.', 'Tap the right card (or keys 1 to 3). 🔴 RECORDING is already on another shoot.'),
       licao: L('No <b>Nexora Agenda</b> é o sistema que confere: se a pessoa já está em outra gravação no mesmo horário, ele nem deixa escalar.', 'In <b>Nexora Agenda</b> the system checks: if someone is already on another shoot at that time, it will not let you book them.'),
+      ctl: L('◀ ▶ escolher · Ⓐ confirmar · ou toque no cartão', '◀ ▶ pick · Ⓐ confirm · or tap the card'), ctlCurto: L('◀ ▶ escolher  ·  Ⓐ escalar', '◀ ▶ pick  ·  Ⓐ book'),
+      cursor: (s) => [60 + s.sel * 100, 50],
       init(s) { nova(s); },
       update() {},
-      tecla(s, k, api) { const i = +k - 1; if (i >= 0 && i < 3) escolhe(s, i, api); },
-      clique(s, x, y, api) { if (y > 60 && y < 180) { const i = Math.floor((x - 14) / 100); if (i >= 0 && i < 3) escolhe(s, i, api); } },
+      tecla(s, k, api) { if (k === 'esq') s.sel = (s.sel + 2) % 3; if (k === 'dir') s.sel = (s.sel + 1) % 3; if (k === 'esq' || k === 'dir') som.tique(); if (k === 'acao') escolhe(s, s.sel, api); },
+      clique(s, x, y, api) { if (y > 60 && y < 180) { const i = Math.floor((x - 14) / 100); if (i >= 0 && i < 3) { s.sel = i; escolhe(s, i, api); } } },
       draw(g, s, api) {
         g.fillStyle = '#1b1640'; g.fillRect(0, 0, GW, GH); g.fillStyle = '#2a2350'; g.fillRect(0, 0, GW, 52);
         api.texto(L('Gravação:', 'Shoot:') + ' ' + s.prog + ' · ' + L('precisa de', 'needs'), GW / 2, 10, { tam: 8, cor: '#cfc8ff' });
@@ -240,14 +260,16 @@ export function criarJogos(raiz, ctx) {
     regra: [L('Chegou cliente na porta 💈', 'A client is at the door 💈'), L('Toque numa cadeira VAZIA', 'Tap an EMPTY chair')],
     regraLonga: L('Toque na cadeira livre (ou 1 a 3). Cadeira ocupada não dá. Cliente que espera demais vai embora.', 'Tap the free chair (or 1 to 3). Busy chairs do not work. Clients who wait too long leave.'),
     licao: L('No <b>Nexora Studio</b> o cliente agenda pelo site, sem criar conta, e o sistema só mostra horário vago. Nunca dois clientes na mesma cadeira.', 'In <b>Nexora Studio</b> clients book on the website without an account, and only free slots are shown. Never two clients in the same chair.'),
+    ctl: L('◀ ▶ escolher cadeira · Ⓐ sentar o cliente · ou toque', '◀ ▶ pick chair · Ⓐ seat the client · or tap'), ctlCurto: L('◀ ▶ cadeira  ·  Ⓐ sentar', '◀ ▶ chair  ·  Ⓐ seat'),
+    cursor: (s) => [50 + s.sel * 84, 6],
     init(s) { s.cad = [0, 0, 0].map(() => ({ ocup: 0, dur: 1, c: null })); s.fila = []; s.tC = 0.5; },
     update(s, dt, api) {
       s.cad.forEach((c) => { if (c.ocup > 0) { c.ocup -= dt; if (c.ocup <= 0) { c.c = null; som.clique(); } } });
       s.tC -= dt; if (s.tC < 0 && s.fila.length < 4) { s.tC = rnd(0.9, 1.6) - (30 - s.resta) * 0.015; s.fila.push({ esp: 0, cor: sorteia(['#c2416b', '#4b6aa8', '#2f8a5c', '#ffb020']), cab: sorteia(['#3f2618', '#1b1424', '#d9a46a']) }); }
       s.fila.forEach((c) => (c.esp += dt)); if (s.fila[0] && s.fila[0].esp > 6) { s.fila.shift(); api.soma(-10, 290, 80); api.msg(L('Cliente cansou de esperar e foi embora.', 'A client got tired of waiting and left.')); }
     },
-    tecla(s, k, api) { const i = +k - 1; if (i >= 0 && i < 3) senta(s, i, api); },
-    clique(s, x, y, api) { const i = Math.floor((x - 16) / 84); if (i >= 0 && i < 3 && y > 40) senta(s, i, api); },
+    tecla(s, k, api) { if (k === 'esq') s.sel = (s.sel + 2) % 3; if (k === 'dir') s.sel = (s.sel + 1) % 3; if (k === 'esq' || k === 'dir') som.tique(); if (k === 'acao') senta(s, s.sel, api); },
+    clique(s, x, y, api) { const i = Math.floor((x - 16) / 84); if (i >= 0 && i < 3 && y > 40) { s.sel = i; senta(s, i, api); } },
     draw(g, s, api) {
       g.fillStyle = '#fbeef7'; g.fillRect(0, 0, GW, GH); for (let x = 0; x < GW; x += 20) { g.fillStyle = '#f3dbec'; g.fillRect(x, 0, 10, 110); }
       chaoXadrez(g, '#e9e2f0', '#2a2350', 16); g.fillStyle = '#fbeef7'; g.fillRect(0, 0, GW, 110); for (let x = 0; x < GW; x += 20) { g.fillStyle = '#f3dbec'; g.fillRect(x, 0, 10, 110); }
@@ -271,26 +293,30 @@ export function criarJogos(raiz, ctx) {
     regra: [L('Chaves saem dos servidores 🔑', 'Keys pop out of the servers 🔑'), L('Toque só nas FALSAS 💀', 'Tap only the FAKE ones 💀')],
     regraLonga: L('Chave verde ✓ é de cliente em dia: deixe passar. Chave vermelha 💀 foi adulterada: toque nela antes que entre.', 'A green ✓ key belongs to a paying client: let it pass. A red 💀 key was tampered with: tap it before it gets in.'),
     licao: L('No <b>Nexora Licenças</b> cada chave é assinada com Ed25519. Se alguém muda um caractere, a assinatura não confere e o sistema não abre.', 'In <b>Nexora Licenses</b> every key is signed with Ed25519. Change one character and the signature fails, so the system will not open.'),
+    ctl: L('cruz escolhe o servidor · Ⓐ bloqueia · ou toque direto na chave', 'D-pad picks the server · Ⓐ blocks · or tap the key'), ctlCurto: L('cruz escolher  ·  Ⓐ bloquear', 'D-pad pick  ·  Ⓐ block'),
+    cursor: (s) => [cx(s.sel), cy(s.sel) - 44],
+    tecla(s, k, api) { const c = s.sel % 3, r = Math.floor(s.sel / 3); if (k === 'esq') s.sel = r * 3 + (c + 2) % 3; if (k === 'dir') s.sel = r * 3 + (c + 1) % 3; if (k === 'cima' || k === 'baixo') s.sel = ((r + 1) % 2) * 3 + c; if (k !== 'acao') som.tique(); else bate(s, s.sel, api); },
     init(s) { s.slots = Array.from({ length: 6 }, () => null); s.tS = 0.3; },
     update(s, dt, api) {
       s.tS -= dt; if (s.tS < 0) { s.tS = Math.max(0.35, 0.8 - (30 - s.resta) * 0.015); const l = s.slots.map((v, i) => (v ? -1 : i)).filter((i) => i >= 0); if (l.length) s.slots[sorteia(l)] = { falsa: Math.random() < 0.5, vida: Math.max(0.9, 1.7 - (30 - s.resta) * 0.025), t: 0 }; }
       s.slots.forEach((k, i) => { if (!k) return; k.t += dt; if (k.t > k.vida) { if (k.falsa && !k.pego) { api.soma(-10, cx(i), cy(i) - 10); api.msg(L('Uma chave falsa entrou!', 'A fake key got in!')); } s.slots[i] = null; } });
     },
-    clique(s, x, y, api) { s.slots.forEach((k, i) => { if (k && Math.abs(x - cx(i)) < 40 && Math.abs(y - cy(i)) < 30) { if (k.falsa) api.soma(10, cx(i), cy(i) - 12); else { api.soma(-10, cx(i), cy(i) - 12); api.msg(L('Essa era de um cliente em dia!', 'That one belonged to a paying client!')); } s.slots[i] = null; } }); },
+    clique(s, x, y, api) { s.slots.forEach((k, i) => { if (Math.abs(x - cx(i)) < 44 && Math.abs(y - cy(i)) < 34) { s.sel = i; bate(s, i, api); } }); },
     draw(g, s, api) {
       g.fillStyle = '#141625'; g.fillRect(0, 0, GW, GH);
       for (let i = 0; i < 6; i++) { const x = cx(i), y = cy(i); g.fillStyle = '#2a2d3e'; g.fillRect(x - 44, y - 34, 88, 68); for (let r = 0; r < 4; r++) for (let c = 0; c < 8; c++) { g.fillStyle = Math.sin(s.t * 4 + r + c * 2 + i) > 0 ? '#3fc3ff' : '#1b1d2b'; g.fillRect(x - 38 + c * 10, y + 22 + (r % 2) * 4, 4, 2); } g.fillStyle = '#0b0c16'; g.fillRect(x - 36, y - 26, 72, 40);
         const k = s.slots[i]; if (k) { const sobe = Math.min(1, k.t * 6), cor = k.falsa ? '#ff4d6d' : '#22e58a'; g.fillStyle = cor; g.fillRect(x - 18, y - 12 - sobe * 4, 12, 12); g.fillStyle = '#0b0c16'; g.fillRect(x - 15, y - 9 - sobe * 4, 6, 6); g.fillStyle = cor; g.fillRect(x - 6, y - 8 - sobe * 4, 24, 4); g.fillRect(x + 10, y - 4 - sobe * 4, 3, 5); g.fillRect(x + 15, y - 4 - sobe * 4, 3, 4); api.texto(k.falsa ? '💀' : '✓', x + 22, y - 18 - sobe * 4, { tam: 10, cor }); g.fillStyle = cor; g.fillRect(x - 36, y + 12, 72 * (1 - k.t / k.vida), 2); } }
     },
   });
-  const cx = (i) => 56 + (i % 3) * 104, cy = (i) => 56 + Math.floor(i / 3) * 90;
+  const cx = (i) => 56 + (i % 3) * 104, cy = (i) => 60 + Math.floor(i / 3) * 90;
+  function bate(s, i, api) { const k = s.slots[i]; if (!k) { som.tique(); return; } if (k.falsa) api.soma(10, cx(i), cy(i) - 12); else { api.soma(-10, cx(i), cy(i) - 12); api.msg(L('Essa era de um cliente em dia!', 'That one belonged to a paying client!')); } s.slots[i] = null; }
 
   // ---------- 8. Cobrinha Nexora (segredo do fliperama) ----------
   const cobrinha = () => ({
     id: 'cobrinha', titulo: L('Cobrinha Nexora', 'Nexora Snake'), dur: 0, metas: [50, 120, 200],
     regra: [L('Coma os chips 💠 da Nexora', 'Eat the Nexora chips 💠'), L('Não bata na parede nem em você', 'Do not hit the wall or yourself')],
     regraLonga: L('Setas, ◀ ▲ ▼ ▶ ou deslize o dedo para virar.', 'Arrows, ◀ ▲ ▼ ▶ or swipe to turn.'), licao: '',
-    toque: TOQUE_4,
+    ctl: L('cruz ou deslize o dedo para virar', 'D-pad or swipe to turn'), ctlCurto: L('cruz  virar a cobrinha', 'D-pad  turn the snake'),
     init(s) { s.cob = [[10, 6], [9, 6], [8, 6]]; s.d = [1, 0]; s.prox = [1, 0]; s.acc = 0; chip(s); },
     tecla(s, k) { const m = { esq: [-1, 0], dir: [1, 0], cima: [0, -1], baixo: [0, 1] }[k]; if (m && (m[0] !== -s.d[0] || m[1] !== -s.d[1])) s.prox = m; },
     solta(s) { const [x0, y0] = s.ptr.ini, dx = s.ptr.x - x0, dy = s.ptr.y - y0; if (Math.hypot(dx, dy) < 12) return; this.tecla(s, Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'dir' : 'esq') : dy > 0 ? 'baixo' : 'cima'); },
@@ -320,23 +346,27 @@ export function criarJogos(raiz, ctx) {
       [L('Qual o nome do cachorro da sede?', "What is the HQ dog's name?"), ['Caramelo', 'Rex', 'Bolt']],
     ];
     return new Promise((resolve) => {
-      const lista = perg.sort(() => Math.random() - 0.5).slice(0, 5); let i = 0, pts = 0;
+      const lista = perg.sort(() => Math.random() - 0.5).slice(0, 5); let i = 0, pts = 0, sel = 0;
       raiz.classList.add('on');
+      const bts = () => [...raiz.querySelectorAll('.qz-b, .acoes .btn')];
+      const marca = () => bts().forEach((b, k) => b.classList.toggle('sel', k === sel));
+      const soltar = focar({ dir: (d) => { const n = bts().length; if (!n) return; if (d === 'cima' || d === 'esq') sel = (sel + n - 1) % n; if (d === 'baixo' || d === 'dir') sel = (sel + 1) % n; som.tique(); marca(); }, a: () => { const b = bts()[sel]; b && !b.disabled && b.click(); }, b: () => { const x = raiz.querySelector('#jx'); x && x.click(); } });
+      const fim = (v) => { soltar(); resolve(v); };
       const mostra = () => {
         if (i >= lista.length) {
           const est = [20, 35, 50].filter((m) => pts >= m).length; est >= 2 ? som.conquista() : som.ok();
           raiz.innerHTML = `<div class="jcard"><header class="jtop"><b>${L('Quiz do Heitor', "Heitor's quiz")}</b><span></span><button class="jx" id="jx" type="button">✕</button></header><div class="jfim estatico"><div class="estrelas">${[0, 1, 2].map((k) => `<span class="${k < est ? 'on' : ''}" style="animation-delay:${k * 0.18}s">★</span>`).join('')}</div><b>${pts / 10}/5 · ${pts} ${L('pontos', 'points')}</b></div><div class="jbaixo"><div class="licao"><b>💡</b><p>${L('Agora você conhece o trabalho do Heitor melhor que muito recrutador 😄', 'Now you know Heitor\'s work better than many recruiters 😄')}</p></div><div class="acoes"><button class="btn" id="jd" type="button">↺ ${L('Jogar de novo', 'Play again')}</button><button class="btn pri" id="jv" type="button">${L('Voltar à sede', 'Back to the HQ')}</button></div></div></div>`;
-          raiz.querySelector('#jd').onclick = () => resolve({ pontos: pts, est, denovo: true });
-          raiz.querySelector('#jv').onclick = () => { fechar(); resolve({ pontos: pts, est }); };
-          raiz.querySelector('#jx').onclick = () => { fechar(); resolve({ pontos: pts, est }); };
-          return;
+          raiz.querySelector('#jd').onclick = () => fim({ pontos: pts, est, denovo: true });
+          raiz.querySelector('#jv').onclick = () => { fechar(); fim({ pontos: pts, est }); };
+          raiz.querySelector('#jx').onclick = () => { fechar(); fim({ pontos: pts, est }); };
+          sel = 1; marca(); return;
         }
         const [q, ops] = lista[i]; const ordem = ops.map((o, k) => [o, k === 0]).sort(() => Math.random() - 0.5);
         raiz.innerHTML = `<div class="jcard"><header class="jtop"><b>${L('Quiz do Heitor', "Heitor's quiz")}</b><span class="jhud"><span>${i + 1}/5</span><span>⭐ ${pts}</span></span><button class="jx" id="jx" type="button">✕</button></header><div class="qz"><h4>${esc(q)}</h4>${ordem.map(([o, c], k) => `<button type="button" class="qz-b" data-c="${c ? 1 : 0}"><span>${k + 1}</span>${esc(o)}</button>`).join('')}</div></div>`;
-        raiz.querySelector('#jx').onclick = () => { fechar(); resolve(null); };
+        raiz.querySelector('#jx').onclick = () => { fechar(); fim(null); }; sel = 0; marca();
         raiz.querySelectorAll('.qz-b').forEach((b) => b.addEventListener('click', () => { if (b.dataset.c === '1') { pts += 10; som.acerto(); b.classList.add('ok'); } else { som.erro(); b.classList.add('err'); raiz.querySelector('[data-c="1"]').classList.add('ok'); } raiz.querySelectorAll('.qz-b').forEach((x) => (x.disabled = true)); i++; setTimeout(mostra, 900); }));
       };
-      mostra(); ativo = () => { fechar(); resolve(null); };
+      mostra(); ativo = () => { fechar(); fim(null); };
     });
   }
 
