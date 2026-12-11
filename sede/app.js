@@ -1,7 +1,7 @@
 // Sede Nexora · orquestra a sala, o painel, os minijogos, os segredos e o clima
 // © Nexora Team · Heitor Freitas Melo
 import { PREDIOS, ARCADE, TAGS, SEGREDO_TXT, CASES, IMG, WHATS, FALAS, TUTORIAL, NPC_INFO, PROF, PLACAS, BUGDEX, TRAJETORIA } from './dados.js';
-import { som, acorda, setLigado, estaLigado, ambiente } from './som.js';
+import { som, acorda, setLigado, estaLigado, chuva as somChuva, ambiente } from './som.js';
 import { climaAoVivo, interpretar, horaAracaju, CENARIOS, rotulo, festas } from './clima.js';
 import { criarSala, CW, CH, ESTACOES, PORTA_SALA } from './sala.js';
 import { criarVila, PORTA } from './vila.js';
@@ -46,7 +46,7 @@ function trocaCena(nova, de, msg) {
   if (trocando) return; trocando = true; acorda(); som.whoosh(); if (dlg.aberto()) dlg.fechar();
   $('cena').classList.add('fade');
   setTimeout(() => {
-    (nova === vila ? sala : vila).ativar(false); nova.ativar(true, de); cena = nova; document.body.classList.toggle('na-vila', nova === vila);
+    (nova === vila ? sala : vila).ativar(false); nova.ativar(true, de); cena = nova; document.body.classList.toggle('na-vila', nova === vila); tocaChuva();
     $('cena').classList.remove('fade'); trocando = false; hud(); canvas.focus({ preventScroll: true }); if (msg) msg();
     if (atual === null) inicio();
   }, 380);
@@ -169,7 +169,9 @@ async function atualizaClima() {
   aplica();
 }
 const FESTA = festas(params.get('festa'));
-function aplica() { if (!clima) return; if (!cenario) clima.hora = horaAracaju(); clima.festa = FESTA; sala.setClima(clima); vila.setClima(clima); ambiente('chuva', iniciado ? clima.chuva * 0.25 : 0); mostraClima(); }
+// na sede a chuva chega abafada pela janela; na Vila, a céu aberto
+function tocaChuva() { if (!clima) return; somChuva(iniciado ? clima.chuva : 0, cena !== vila); }
+function aplica() { if (!clima) return; if (!cenario) clima.hora = horaAracaju(); clima.festa = FESTA; sala.setClima(clima); vila.setClima(clima); tocaChuva(); mostraClima(); }
 setInterval(() => { if (!cenario) aplica(); }, 60e3); setInterval(() => { if (!cenario) atualizaClima(); }, 10 * 60e3);
 
 // ---------- painel ----------
@@ -337,7 +339,7 @@ function mostraPainel() {
   if (celular()) abreFicha();
   else { $('painel').classList.remove('pisca'); void $('painel').offsetWidth; $('painel').classList.add('pisca'); }
 }
-$('btSom').addEventListener('click', () => { acorda(); st.som = !estaLigado(); setLigado(st.som); $('btSom').textContent = st.som ? '🔊' : '🔇'; gravar(); if (st.som && clima) ambiente('chuva', clima.chuva * 0.25); });
+$('btSom').addEventListener('click', () => { acorda(); st.som = !estaLigado(); setLigado(st.som); $('btSom').textContent = st.som ? '🔊' : '🔇'; gravar(); if (st.som && clima) tocaChuva(); });
 $('btSom').textContent = st.som ? '🔊' : '🔇';
 $('btLang').addEventListener('click', () => { st.lang = st.lang === 'pt' ? 'en' : 'pt'; gravar(); textos(); som.clique(); });
 $('luzX').addEventListener('click', fechaGal);
@@ -348,7 +350,7 @@ let iniciado = false;
 $('ibtn').addEventListener('click', entrar);
 function entrar() {
   if (iniciado) return; iniciado = true; acorda(); $('intro').classList.add('fora'); canvas.focus({ preventScroll: true });
-  if (clima) ambiente('chuva', clima.chuva * 0.25);
+  if (clima) tocaChuva();
   sala.eu.acao = 'acenar'; sala.eu.tAcao = 2.2; som.abre();
   const h = location.hash.slice(1); if (ITEM(h)) { setTimeout(() => sala.irPara(h), 500); return; }
   if (h === 'vila') { setTimeout(irVila, 400); return; } if (h === 'trajetoria') { setTimeout(() => trajetoria(), 500); return; }
