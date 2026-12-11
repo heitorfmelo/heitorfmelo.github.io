@@ -18,7 +18,9 @@ export const PREDIOS_V = [
 ];
 const COQUEIROS = [[17, 1], [18, 5], [16, 11], [18, 14], [17, 18], [0, 7], [11, 9]];
 const ARVORE_NATAL = [7, 6];
-const FIXOS = [[12, 14, 2, 3, 'caminhao'], [17, 8, 2, 1, 'quiosque'], [15, 4, 1, 1, 'banco'], [15, 16, 1, 1, 'banco'], [14, 10, 1, 1, 'placaOrla'], [6, 9, 1, 1, 'placaMato'], [14, 1, 1, 1, 'poste'], [14, 7, 1, 1, 'poste'], [14, 13, 1, 1, 'poste'], [14, 19, 1, 1, 'poste']];
+// portas dos prédios que dá pra entrar: o tile de fora e o passo que entra
+export const PORTAS_V = { padaria: { fora: [9, 3], d: [0, -1] }, faculdade: { fora: [4, 17], d: [-1, 0] } };
+const FIXOS = [[7, 4, 1, 1, 'totem'], [12, 14, 2, 3, 'caminhao'], [17, 8, 2, 1, 'quiosque'], [15, 4, 1, 1, 'banco'], [15, 16, 1, 1, 'banco'], [14, 10, 1, 1, 'placaOrla'], [6, 9, 1, 1, 'placaMato'], [14, 1, 1, 1, 'poste'], [14, 7, 1, 1, 'poste'], [14, 13, 1, 1, 'poste'], [14, 19, 1, 1, 'poste']];
 export const PORTA = [6, 2]; // pisar aqui olhando para a sede (nw) entra
 
 // moradores: cada um com uma sátira do dia a dia das empresas
@@ -31,6 +33,8 @@ export const NPCS = [
   { id: 'estagiario', casa: [15, 13], raio: 2, pal: { C: '#a46cff', c: '#7f4fd6', S: '#f2c9a0', H: '#d9a46a', h: '#a06a3c', J: '#2f3e5e', j: '#24304a' }, cab: 'curto', extra: 'laptop' },
   { id: 'salao', casa: [11, 1], raio: 1, pal: { C: '#ff2bd6', c: '#c21fa6', S: '#7a4e2e', s: '#5e3a22', H: '#1b1424', h: '#2b2b3a', J: '#2a2140', j: '#1b1424' }, cab: 'longo', saia: true },
   { id: 'coco', casa: [17, 10], raio: 0, pal: { C: '#22c97a', c: '#1a9a5e', S: '#a8724a', s: '#8a5a38', R: '#f4f4f8', H: '#1b1424', J: '#f4f1e8', j: '#d9d2c4' }, cab: 'bone', extra: 'coco' },
+  { id: 'memorando', casa: [5, 8], raio: 1, pal: { C: '#f4f1e8', c: '#d9d2c4', S: '#d9a479', s: '#b98457', H: '#d9d2c4', h: '#b9b0a0', J: '#5b6472', j: '#434b57' }, cab: 'coque', oculos: true, extra: 'papel', saia: true },
+  { id: 'chamado', casa: [11, 17], raio: 1, pal: { C: '#2f86c9', c: '#246aa0', S: '#7a4e2e', s: '#5e3a22', H: '#1b1424', h: '#2b2b3a', J: '#2a2d3e', j: '#1b1d2b' }, cab: 'curto', extra: 'laptop' },
   { id: 'veterana', casa: [4, 15], raio: 1, pal: { C: '#2f5fa8', c: '#244a84', S: '#f2c9a0', H: '#a06a3c', h: '#83552f', J: '#2f3e5e', j: '#24304a' }, cab: 'longo', oculos: true },
 ];
 
@@ -129,6 +133,8 @@ export function criarVila(canvas, op = {}) {
       // letreiro neon no topo
       const l = iso(x + w, y + 0.6, p.h - 6); g.save(); g.translate(l[0], l[1]); g.transform(1, -0.5, 0, 1, 0, 0); g.font = 'bold 10px "Pixelify Sans"'; g.textBaseline = 'top'; g.fillStyle = n > 0.3 ? '#5fd3ff' : '#cfe6ff'; g.shadowColor = '#5fd3ff'; g.shadowBlur = n > 0.3 ? 6 : 0; g.fillText(festa().natal && Math.floor(t / 4) % 2 ? (festa().ano ? `FELIZ ${festa().novoAno}` : 'FELIZ NATAL') : 'NEXORA', 2, -12); g.restore();
     }
+    if (p.id === 'padaria') { poly(g, [iso(9.15, y + d, 30), iso(9.95, y + d, 30), iso(9.95, y + d, 0), iso(9.15, y + d, 0)], '#1b1424'); poly(g, [iso(9.22, y + d, 27), iso(9.88, y + d, 27), iso(9.88, y + d, 0), iso(9.22, y + d, 0)], '#ffd88a'); }
+    if (p.id === 'faculdade' || p.id === 'unit') { poly(g, [iso(x + w, 17.1, 34), iso(x + w, 17.9, 34), iso(x + w, 17.9, 0), iso(x + w, 17.1, 0)], '#1b1424'); poly(g, [iso(x + w, 17.17, 31), iso(x + w, 17.83, 31), iso(x + w, 17.83, 0), iso(x + w, 17.17, 0)], '#9fd8ff'); }
     if (p.id === 'padaria') { for (let i = 0; i < 6; i++) poly(g, [iso(x + w, y + i * 0.5, 34), iso(x + w, y + i * 0.5 + 0.5, 34), iso(x + w + 0.5, y + i * 0.5 + 0.5, 26), iso(x + w + 0.5, y + i * 0.5, 26)], i % 2 ? '#ffffff' : '#e2453a'); }
     if (p.id === 'unit') { const l = iso(x + 0.5, y + d, p.h - 8); g.save(); g.translate(l[0], l[1]); g.transform(1, 0.5, 0, 1, 0, 0); g.font = 'bold 9px "Pixelify Sans"'; g.textBaseline = 'top'; g.fillStyle = '#ffffff'; g.fillText('FACULDADE', 0, -10); g.restore(); }
   }
@@ -146,6 +152,7 @@ export function criarVila(canvas, op = {}) {
       const l = iso(x + 2, y + 0.4, 28); g.save(); g.translate(l[0], l[1]); g.transform(1, -0.5, 0, 1, 0, 0); g.font = 'bold 9px "Pixelify Sans"'; g.fillStyle = '#ffb020'; g.fillText('GSI', 2, 0); g.restore(); }
     if (tp === 'quiosque') { caixa(g, x + 0.1, y + 0.1, 1.8, 0.8, 18, 0, '#c9925a'); caixa(g, x + 0.1, y + 0.1, 1.8, 0.8, 2, 18, '#e8d39a'); const c = iso(x + 1, y + 0.5, 20); for (let k = 0; k < 4; k++) { g.fillStyle = '#3d9b4a'; g.fillRect(c[0] - 12 + k * 7, c[1] - 4, 5, 5); }
       const m = iso(x + 1, y + 0.5, 0); linha(g, m[0], m[1], m[0], m[1] - 52, '#9aa3ad'); const top = [m[0], m[1] - 52]; for (let k = -18; k <= 18; k++) { g.fillStyle = Math.floor((k + 18) / 6) % 2 ? '#ffffff' : '#ff4d6d'; g.fillRect(top[0] + k, top[1] + Math.abs(k) * 0.35, 1, 3); } }
+    if (tp === 'totem') { caixa(g, x + 0.3, y + 0.35, 0.4, 0.3, 30, 0, '#2a2360'); caixa(g, x + 0.22, y + 0.3, 0.56, 0.12, 22, 26, '#1b1640'); const a = iso(x + 0.78, y + 0.33, 46), b = iso(x + 0.78, y + 0.4, 30); g.fillStyle = Math.floor(tempo * 2) % 2 ? '#5fd3ff' : '#22e58a'; g.fillRect(Math.min(a[0], b[0]) - 4, a[1] - 2, 8, 12); g.fillStyle = '#ffffff'; g.fillRect(Math.min(a[0], b[0]) - 2, a[1] + 1, 4, 1); g.fillRect(Math.min(a[0], b[0]) - 2, a[1] + 4, 3, 1); }
     if (tp === 'banco') { caixa(g, x + 0.1, y + 0.2, 0.8, 0.6, 3, 8, '#a06a3c'); caixa(g, x + 0.15, y + 0.25, 0.1, 0.5, 8, 0, '#4a4f63', { contorno: false }); caixa(g, x + 0.75, y + 0.25, 0.1, 0.5, 8, 0, '#4a4f63', { contorno: false }); }
     if (tp === 'poste') { const b = iso(x + 0.5, y + 0.5); g.fillStyle = '#2b2b3a'; g.fillRect(b[0] - 1, b[1] - 50, 2, 50); g.fillRect(b[0] - 1, b[1] - 50, 8, 2); g.fillStyle = n > 0.3 ? '#fff3b0' : '#d9d2c4'; g.fillRect(b[0] + 5, b[1] - 48, 4, 3); }
     if (tp === 'placaOrla' || tp === 'placaMato') { const b = iso(x + 0.5, y + 0.5); g.fillStyle = '#5a3a2a'; g.fillRect(b[0] - 1, b[1] - 20, 2, 20); g.fillStyle = tp === 'placaMato' ? '#ffd54a' : '#2f86c9'; g.fillRect(b[0] - 11, b[1] - 30, 22, 12); g.fillStyle = '#1b1424'; g.fillRect(b[0] - 11, b[1] - 19, 22, 1); }
@@ -249,6 +256,8 @@ export function criarVila(canvas, op = {}) {
     { const [cx, cy] = iso(6.5, 9.5); hits.push({ id: 'placa:mato', x0: cx - 12, x1: cx + 12, y0: cy - 32, y1: cy }); const [ox, oy] = iso(14.5, 10.5); hits.push({ id: 'placa:orla', x0: ox - 12, x1: ox + 12, y0: oy - 32, y1: oy }); }
     { const [cx, cy] = iso(PORTA[0] - 0.5, PORTA[1] + 0.5, 0); hits.push({ id: 'porta', x0: cx - 10, x1: cx + 10, y0: cy - 40, y1: cy }); }
     { const [mx, my] = iso(6.5, 9.5); etiqueta(g, '! BUG', mx, my - 31, { cor: '#1b1424', fundo: '#ffd54a' }); const [ox, oy] = iso(14.5, 10.5); etiqueta(g, 'ORLA', ox, oy - 31, { cor: '#ffffff', fundo: '#2f86c9' }); }
+    Object.entries(PORTAS_V).forEach(([nome, pt]) => { const [fx, fy] = pt.fora, [cx, cy] = iso(fx + 0.5 + pt.d[0] * 0.5, fy + 0.5 + pt.d[1] * 0.5, 36); const perto = Math.hypot(eu.px - fx, eu.py - fy) < 3.5; const r = perto ? etiqueta(g, op.lang() === 'en' ? '🚪 Enter' : '🚪 Entrar', cx, cy - 8, { cor: '#1b1424', fundo: '#ffd54a' }) : { x0: cx - 14, x1: cx + 14, y0: cy - 8, y1: cy + 4 }; hits.push({ id: 'entrar:' + nome, ...r }); hits.push({ id: 'entrar:' + nome, x0: cx - 10, x1: cx + 10, y0: cy, y1: cy + 36 }); });
+    { const [cx, cy] = iso(7.5, 4.5, 50); const perto = Math.hypot(eu.px - 7, eu.py - 4) < 4; const r = perto ? etiqueta(g, op.lang() === 'en' ? '🧪 Demos' : '🧪 Demonstrações', cx, cy - 12, { cor: '#0b0820', fundo: '#5fd3ff' }) : { x0: cx - 8, x1: cx + 8, y0: cy - 4, y1: cy + 4 }; hits.push({ id: 'totem', ...r }); hits.push({ id: 'totem', x0: cx - 8, x1: cx + 8, y0: cy, y1: cy + 46 }); }
     rotular(ROTULOS.lista); ROTULOS.lista = null;
   }
   let ult = performance.now();
@@ -260,6 +269,8 @@ export function criarVila(canvas, op = {}) {
     if (alvo === 'porta') { eu.dir = 'nw'; op.aoPorta && op.aoPorta(); return; }
     if (alvo.startsWith('npc:')) { const n = npcs.find((x) => 'npc:' + x.id === alvo); if (n && Math.abs(n.x - eu.x) + Math.abs(n.y - eu.y) === 1) conversa(n); return; }
     if (alvo.startsWith('placa:')) { op.aoPlaca && op.aoPlaca(alvo.slice(6)); }
+    if (alvo.startsWith('entrar:')) { op.aoEntrar && op.aoEntrar(alvo.slice(7)); }
+    if (alvo === 'totem') { op.aoTotem && op.aoTotem(); }
   }
   function conversa(n) { eu.dir = dirDe(n.x - eu.x, n.y - eu.y); n.dir = dirDe(eu.x - n.x, eu.y - n.y); n.fala = 9999; n.rota.length = 0; op.aoNpc && op.aoNpc(n.id, () => { n.fala = 1.5; }); }
   function vizinhoLivre(x, y) { const l = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [x + a, y + b]).filter(([a, b]) => livre(a, b)).sort((p, q) => Math.hypot(p[0] - eu.x, p[1] - eu.y) - Math.hypot(q[0] - eu.x, q[1] - eu.y)); return l[0]; }
@@ -267,6 +278,8 @@ export function criarVila(canvas, op = {}) {
     let destino;
     if (id === 'porta') destino = PORTA;
     else if (id.startsWith('npc:')) { const n = npcs.find((x) => 'npc:' + x.id === id); if (!n) return; if (Math.abs(n.x - eu.x) + Math.abs(n.y - eu.y) === 1 && !eu.rota.length) return conversa(n); destino = vizinhoLivre(n.x, n.y); }
+    else if (id.startsWith('entrar:')) destino = PORTAS_V[id.slice(7)].fora;
+    else if (id === 'totem') destino = [8, 4];
     else if (id === 'placa:mato') destino = [6, 10]; else if (id === 'placa:orla') destino = [15, 10];
     if (!destino) return;
     if (destino[0] === eu.x && destino[1] === eu.y && !eu.rota.length) return executa(id);
@@ -277,6 +290,7 @@ export function criarVila(canvas, op = {}) {
     const bx = eu.rota.length ? eu.rota[0][0] : eu.x, by = eu.rota.length ? eu.rota[0][1] : eu.y;
     eu.dir = dirDe(dx, dy); const nx = bx + dx, ny = by + dy; eu.alvo = null;
     if (bx === PORTA[0] && by === PORTA[1] && dx === -1 && dy === 0 && !eu.rota.length) { op.aoPorta && op.aoPorta(); return; }
+    if (!eu.rota.length) for (const [nome, pt] of Object.entries(PORTAS_V)) if (bx === pt.fora[0] && by === pt.fora[1] && dx === pt.d[0] && dy === pt.d[1]) { op.aoEntrar && op.aoEntrar(nome); return; }
     if (livre(nx, ny)) eu.rota.push([nx, ny]);
   }
   function aFrente() {
@@ -284,6 +298,8 @@ export function criarVila(canvas, op = {}) {
     const n = npcs.find((x) => x.x === fx && x.y === fy) || npcs.find((x) => Math.abs(x.x - eu.x) + Math.abs(x.y - eu.y) === 1);
     if (n) return 'npc:' + n.id;
     if (eu.x === PORTA[0] && eu.y === PORTA[1]) return 'porta';
+    for (const [nome, pt] of Object.entries(PORTAS_V)) if (eu.x === pt.fora[0] && eu.y === pt.fora[1]) return 'entrar:' + nome;
+    if (Math.abs(eu.x - 7) + Math.abs(eu.y - 4) === 1) return 'totem';
     if (Math.abs(eu.x - 6) + Math.abs(eu.y - 9) === 1) return 'placa:mato';
     if (Math.abs(eu.x - 14) + Math.abs(eu.y - 10) === 1) return 'placa:orla';
     return null;

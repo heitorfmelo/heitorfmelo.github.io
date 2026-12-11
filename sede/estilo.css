@@ -304,3 +304,55 @@ canvas{font-variant-ligatures:none}
 
 .rotulos{position:absolute;left:0;top:0;width:0;height:0;z-index:1;pointer-events:none}
 .rot{position:absolute;left:0;top:0;white-space:nowrap;font-family:"Pixelify Sans",monospace;font-weight:500;line-height:1;padding:3px 6px 4px;border-radius:3px;letter-spacing:.02em;-webkit-font-smoothing:antialiased}
+/* monte seu sistema e demonstrações */
+.extra{position:fixed;inset:0;z-index:35;display:none;place-items:center;padding:12px;background:rgba(8,6,24,.78)}
+.extra.on{display:grid}
+.xcard{width:min(640px,100%);max-height:calc(100dvh - 24px);display:flex;flex-direction:column}
+.xcorpo{overflow:auto;padding:4px 2px 2px;display:grid;gap:10px}
+.xk{margin:0;font:400 1.15rem/1.15 var(--vt);color:#cfc8ff}
+.xchips{display:flex;flex-wrap:wrap;gap:8px}
+.xchip{display:flex;gap:8px;align-items:center;text-align:left;padding:9px 12px;background:#1b1640;border:2px solid #3a3270;border-radius:8px;color:#f4f2ff;font:500 .9rem var(--px)}
+.xchip span{font-size:1.2rem}.xchip.on,.xchip:hover{border-color:#ffd54a;background:#2a2360}.xchip small{opacity:.7;font-size:.8em}
+.xmods{display:grid;gap:6px}
+.xmod{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;background:#140f33;border:2px solid #2a2360;border-radius:8px;cursor:pointer}
+.xmod:has(input:checked){border-color:#22e58a;background:#152a2a}
+.xmod input{margin-top:4px;width:18px;height:18px;accent-color:#22e58a;flex:none}
+.xmod .xic{font-size:1.3rem}.xmod b{display:block;font:600 .9rem var(--px)}.xmod small{font:400 1.05rem/1.1 var(--vt);color:#a9a6cf}.xmod em{color:#ffd54a;font-style:normal}
+.xcampo{display:grid;gap:4px;font:400 1.05rem var(--vt);color:#cfc8ff}
+.xcampo input,.xlinha input,.xlinha select{background:#0b0820;border:2px solid #3a3270;border-radius:6px;color:#f4f2ff;padding:8px 10px;font:400 1.15rem var(--vt)}
+.xresumo{background:#fffef6;color:#1b1424;border:3px solid #1b1424;border-radius:10px;padding:12px 14px}
+.xresumo .xk{color:#5a5480}.xresumo ul{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}
+.xresumo li{display:flex;gap:8px;align-items:center;font:400 1.1rem var(--vt)}.xresumo li b{font:600 .85rem var(--px)}.xresumo li small{margin-left:auto;color:#7f4fd6;font-size:.95rem}
+.xcupom{margin:6px 0;font:400 1.05rem var(--vt)}.xcupom code{background:#1b1424;color:#ffd54a;padding:1px 6px;border-radius:4px}
+.xnota{margin:6px 0 0;font:400 1rem var(--vt);color:#5a5480}
+.xaviso{margin:0;padding:6px 10px;background:#2a2360;border-left:4px solid #5fd3ff;border-radius:4px;font:400 1rem var(--vt);color:#cfe6ff}
+.xabas{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+.xabas button{flex:none;padding:7px 10px;background:#1b1640;border:2px solid #3a3270;border-radius:6px;color:#cfc8ff;font:500 .82rem var(--px)}
+.xabas button.on{background:#ffd54a;color:#1b1424;border-color:#1b1424}
+.xtab{width:100%;border-collapse:collapse;font:400 1.08rem var(--vt)}
+.xtab th{text-align:left;color:#a9a6cf;font-weight:400;padding:4px 6px;border-bottom:2px solid #2a2360}
+.xtab td{padding:6px;border-bottom:1px solid #2a2360;vertical-align:top}.xtab td b{font:600 .85rem var(--px)}
+.xtab small{display:block;color:#a9a6cf}.xtab small.vence{color:#ffd54a}.xtab small.alerta{color:#ff6b86}
+.xtab tr.baixo td{background:rgba(255,77,109,.08)}
+.btn.mini{padding:4px 10px;font-size:.85rem}
+.xlog{margin:0;font:400 1.05rem var(--vt);color:#22e58a;min-height:1.2em}
+.xterm{background:#0b0820;border:2px solid #3a3270;border-radius:10px;padding:10px;display:grid;gap:8px}
+.xlinha{display:flex;flex-wrap:wrap;gap:6px}.xlinha input{flex:1;min-width:120px}
+.xticket{display:grid;gap:2px;background:#fffef6;color:#1b1424;border:2px dashed #1b1424;border-radius:6px;padding:8px 10px;font:400 1.1rem var(--vt);animation:cupomEntra .4s}
+.xticket b{font:600 .85rem var(--px)}
+.xerro{background:rgba(255,77,109,.12);border:2px solid #ff4d6d;border-radius:6px;padding:8px 10px;font:400 1.1rem var(--vt);color:#ffd0da}
+.xok{background:rgba(34,229,138,.1);border:2px solid #22e58a;border-radius:6px;padding:8px 10px;font:400 1.1rem var(--vt);color:#c9ffe5}
+.xsetor,.xquadro{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.xsetor li,.xquadro li{display:flex;gap:8px;align-items:center;background:#140f33;border:2px solid #2a2360;border-radius:6px;padding:6px 10px;font:400 1.08rem var(--vt)}
+.xsetor li span{margin-left:auto;color:#ffd54a}.xsetor .vazio{color:#8a84b8}
+.xquadro li span{color:#ffd54a;min-width:74px}.xquadro li b{font:600 .85rem var(--px)}.xquadro li small{color:#a9a6cf}
+.xquadro li.noar{border-color:#ff4d6d}.xquadro li em{margin-left:auto;color:#ff4d6d;font-style:normal;animation:piscaGo 1s steps(2) infinite}
+.xhoras{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.xhoras button{padding:9px 0;background:#152a2a;border:2px solid #22e58a;border-radius:6px;color:#c9ffe5;font:500 .9rem var(--px)}
+.xhoras button[disabled]{background:#140f33;border-color:#2a2360;color:#4a4570;text-decoration:line-through}
+/* conquistas */
+.trofeus{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:12px 0}
+.tf{background:#140f33;border:2px solid #2a2360;border-radius:8px;padding:10px;text-align:center;opacity:.55}
+.tf.on{opacity:1;border-color:#ffd54a;background:#221a3e}
+.tf span{display:block;font-size:1.6rem}.tf b{display:block;font:600 .82rem var(--px);margin:4px 0 2px}.tf small{font:400 .98rem/1.05 var(--vt);color:#a9a6cf}
+.toast.trofeu b{color:#c28a00}
