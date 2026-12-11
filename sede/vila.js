@@ -1,6 +1,7 @@
 // Sede Nexora · a Vila Nexora: orla de Aracaju aberta, com gente, mato alto e bugs selvagens
 // © Nexora Team · Heitor Freitas Melo
-import { O, iso, tela2tile, px, poly, linha, tom, caixa, piso, etiqueta, heitor, pessoa, passaro, caranguejo, roda } from './pixel.js';
+import { ROTULOS, O, iso, tela2tile, px, poly, linha, tom, caixa, piso, etiqueta, heitor, pessoa, passaro, caranguejo, roda } from './pixel.js';
+import { criarCamada } from './rotulos.js';
 
 const W = 24, H = 20;
 const VW = (W + H) * 16 + 32, VH = (W + H) * 8 + 130;
@@ -36,6 +37,7 @@ export const NPCS = [
 export function criarVila(canvas, op = {}) {
   const g = canvas.getContext('2d');
   let ativa = false;
+  const rotular = criarCamada(canvas);
   const camada = document.createElement('div'); camada.className = 'baloes'; canvas.parentElement.appendChild(camada);
   const elBal = new Map();
   function posBaloes() {
@@ -48,8 +50,8 @@ export function criarVila(canvas, op = {}) {
   function ajusta() {
     const a = op.area(); if (!a.w || !a.h) return;
     const s = a.w < 720 ? Math.max(1.6, Math.min(3, a.w / 200)) : Math.max(1.6, Math.min(2.6, a.h / 300));
-    cam.vw = Math.ceil(a.w / s); cam.vh = Math.ceil(a.h / s); cam.topo = a.topo / s; cam.base = (a.base || 0) / s; cam.pronta = false;
-    if (ativa) { canvas.width = cam.vw; canvas.height = cam.vh; canvas.style.width = a.w + 'px'; canvas.style.height = a.h + 'px'; g.imageSmoothingEnabled = false; }
+    const si = a.w < 720 ? Math.max(2, Math.round(s)) : s; cam.vw = Math.ceil(a.w / si); cam.vh = Math.ceil(a.h / si); cam.topo = a.topo / si; cam.base = (a.base || 0) / si; cam.pronta = false;
+    if (ativa) { canvas.width = cam.vw; canvas.height = cam.vh; canvas.style.width = (a.w < 720 ? cam.vw * si : a.w) + 'px'; canvas.style.height = (a.w < 720 ? cam.vh * si : a.h) + 'px'; g.imageSmoothingEnabled = false; }
   }
   function moveCam(dt) {
     const [hx, hy] = iso(eu.px + 0.5, eu.py + 0.5, 16);
@@ -146,7 +148,7 @@ export function criarVila(canvas, op = {}) {
       const m = iso(x + 1, y + 0.5, 0); linha(g, m[0], m[1], m[0], m[1] - 52, '#9aa3ad'); const top = [m[0], m[1] - 52]; for (let k = -18; k <= 18; k++) { g.fillStyle = Math.floor((k + 18) / 6) % 2 ? '#ffffff' : '#ff4d6d'; g.fillRect(top[0] + k, top[1] + Math.abs(k) * 0.35, 1, 3); } }
     if (tp === 'banco') { caixa(g, x + 0.1, y + 0.2, 0.8, 0.6, 3, 8, '#a06a3c'); caixa(g, x + 0.15, y + 0.25, 0.1, 0.5, 8, 0, '#4a4f63', { contorno: false }); caixa(g, x + 0.75, y + 0.25, 0.1, 0.5, 8, 0, '#4a4f63', { contorno: false }); }
     if (tp === 'poste') { const b = iso(x + 0.5, y + 0.5); g.fillStyle = '#2b2b3a'; g.fillRect(b[0] - 1, b[1] - 50, 2, 50); g.fillRect(b[0] - 1, b[1] - 50, 8, 2); g.fillStyle = n > 0.3 ? '#fff3b0' : '#d9d2c4'; g.fillRect(b[0] + 5, b[1] - 48, 4, 3); }
-    if (tp === 'placaOrla' || tp === 'placaMato') { const b = iso(x + 0.5, y + 0.5); g.fillStyle = '#5a3a2a'; g.fillRect(b[0] - 1, b[1] - 20, 2, 20); g.fillStyle = tp === 'placaMato' ? '#ffd54a' : '#2f86c9'; g.fillRect(b[0] - 11, b[1] - 30, 22, 12); g.fillStyle = '#1b1424'; g.fillRect(b[0] - 11, b[1] - 19, 22, 1); g.fillStyle = tp === 'placaMato' ? '#1b1424' : '#ffffff'; g.font = '7px "Pixelify Sans"'; g.textAlign = 'center'; g.textBaseline = 'top'; g.fillText(tp === 'placaMato' ? '! BUG' : 'ORLA', b[0], b[1] - 28); g.textAlign = 'left'; }
+    if (tp === 'placaOrla' || tp === 'placaMato') { const b = iso(x + 0.5, y + 0.5); g.fillStyle = '#5a3a2a'; g.fillRect(b[0] - 1, b[1] - 20, 2, 20); g.fillStyle = tp === 'placaMato' ? '#ffd54a' : '#2f86c9'; g.fillRect(b[0] - 11, b[1] - 30, 22, 12); g.fillStyle = '#1b1424'; g.fillRect(b[0] - 11, b[1] - 19, 22, 1); }
   }
   function arvoreNatal(t) {
     const [x, y] = ARVORE_NATAL, b = iso(x + 0.5, y + 0.5), cores = ['#ff4d6d', '#ffd54a', '#5fd3ff', '#ff6bd6', '#ffffff'];
@@ -240,15 +242,17 @@ export function criarVila(canvas, op = {}) {
       if (n > 0) { g.globalCompositeOperation = 'lighter'; FIXOS.filter((f) => f[4] === 'poste').forEach(([x, y]) => { const [cx, cy] = iso(x + 0.7, y + 0.5, 30); const gr = g.createRadialGradient(cx, cy, 2, cx, cy, 50); gr.addColorStop(0, `rgba(255,220,140,${0.45 * n})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(cx - 50, cy - 50, 100, 100); }); g.globalCompositeOperation = 'source-over'; }
     }
     if (flash > 0) { g.fillStyle = `rgba(255,255,255,${flash * 0.6})`; g.fillRect(Math.round(cam.x), Math.round(cam.y), cam.vw, cam.vh); }
-    // etiquetas
-    hits.length = 0;
+    // etiquetas (viram HTML nítido)
+    hits.length = 0; ROTULOS.lista = [];
     PREDIOS_V.forEach((p) => { const [x, y, w, d] = p.fp; const [cx, cy] = iso(x + w / 2, y + d / 2, p.h + 10); const r = etiqueta(g, op.lang() === 'en' ? p.nome[1] : p.nome[0], cx, cy - 16, { borda: p.id === 'sede' ? '#5fd3ff' : '#ffd54a' }); if (p.id === 'sede') hits.push({ id: 'porta', ...r }); });
     npcs.forEach((nn) => { const [cx, cy] = iso(nn.px + 0.5, nn.py + 0.5); etiquetaPessoa(nn, cx, cy); hits.push({ id: 'npc:' + nn.id, x0: cx - 9, x1: cx + 9, y0: cy - 32, y1: cy + 2 }); });
     { const [cx, cy] = iso(6.5, 9.5); hits.push({ id: 'placa:mato', x0: cx - 12, x1: cx + 12, y0: cy - 32, y1: cy }); const [ox, oy] = iso(14.5, 10.5); hits.push({ id: 'placa:orla', x0: ox - 12, x1: ox + 12, y0: oy - 32, y1: oy }); }
     { const [cx, cy] = iso(PORTA[0] - 0.5, PORTA[1] + 0.5, 0); hits.push({ id: 'porta', x0: cx - 10, x1: cx + 10, y0: cy - 40, y1: cy }); }
+    { const [mx, my] = iso(6.5, 9.5); etiqueta(g, '! BUG', mx, my - 31, { cor: '#1b1424', fundo: '#ffd54a' }); const [ox, oy] = iso(14.5, 10.5); etiqueta(g, 'ORLA', ox, oy - 31, { cor: '#ffffff', fundo: '#2f86c9' }); }
+    rotular(ROTULOS.lista); ROTULOS.lista = null;
   }
   let ult = performance.now();
-  function loop(t) { const dt = Math.min(0.05, (t - ult) / 1000); ult = t; if (ativa) { origem(); atualiza(dt); moveCam(dt); desenha(); } posBaloes(); requestAnimationFrame(loop); }
+  function loop(t) { const dt = Math.min(0.05, (t - ult) / 1000); ult = t; if (ativa) { origem(); atualiza(dt); moveCam(dt); desenha(); } else rotular([]); posBaloes(); requestAnimationFrame(loop); }
   requestAnimationFrame(loop);
 
   // ---------- interação ----------
