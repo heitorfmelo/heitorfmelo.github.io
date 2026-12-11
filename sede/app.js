@@ -9,6 +9,7 @@ import { criarCaptura, estadoBugs, restam, cupomAtivo, dataBR, msgCupom } from '
 import { criarJogos } from './jogos.js';
 import { focar, ligarPad, ligarJoy, segurando, joyAng } from './controle.js';
 import { criarDialogo } from './dialogo.js';
+import { CONV_NPC, CONV_EST } from './conversas.js';
 import { heitor, bug } from './pixel.js';
 
 const $ = (id) => document.getElementById(id);
@@ -49,14 +50,27 @@ function trocaCena(nova, de, msg) {
 }
 function irVila() { trocaCena(vila, [PORTA[0], PORTA[1], 'se'], () => { if (!st.vila) { st.vila = true; gravar(); setTimeout(() => dlg.dizer([{ quem: 'Heitor', retrato: RET, txt: L('Essa é a Vila Nexora, na orla de Aracaju! Fale com o pessoal: cada um tem uma história de empresa. E cuidado com o mato alto…', 'This is Nexora Village, on the Aracaju beach! Talk to people: each one has a business story. And watch out for the tall grass…') }]), 300); } }); }
 function irSala() { trocaCena(sala, [PORTA_SALA[0], PORTA_SALA[1], 'se']); }
+// conversa em árvore: abre, mostra perguntas, responde e volta ao menu até a pessoa sair
+async function arvore({ quem, retrato, abre, ops, finais, fim }) {
+  const fmt = (t) => (t[0] === '@' ? { quem: 'Heitor', retrato: RET, txt: t.slice(1) } : { quem, retrato, txt: t });
+  let falas = abre.map(fmt); const vistos = new Set();
+  for (;;) {
+    const menu = [...ops.map((o, i) => ({ rotulo: `${vistos.has(i) ? '✓' : '💬'} ${o.r}`, valor: 'q' + i })), ...finais];
+    const r = await dlg.dizer(falas, menu);
+    if (typeof r === 'string' && r.startsWith('q')) { const i = +r.slice(1); vistos.add(i); som.clique(); falas = ops[i].f.map(fmt); continue; }
+    if (r === null && fim) await dlg.dizer([fmt(fim)]);
+    return r;
+  }
+}
 async function falaNpc(id) {
   if (jogos.ativo() || cap.ativo()) return; if (dlg.aberto()) dlg.fechar();
   const info = NPC_INFO[id], nome = info.nome[st.lang === 'en' ? 1 : 0]; st.npcs.add(id); gravar();
   if (id === 'prof') return falaProf();
-  const falas = info[st.lang].map((t) => (t[0] === '@' ? { quem: 'Heitor', retrato: RET, txt: t.slice(1) } : { quem: nome, retrato: retratoNpc(id), txt: t }));
-  const ops = info.vai === 'trajetoria' ? [{ rotulo: L('📜 Ver a trajetória do Heitor', "📜 See Heitor's story"), valor: 'ver' }, { rotulo: L('✖ Tchau', '✖ Bye'), valor: null }]
-    : [{ rotulo: `${ITEM(info.vai).icone} ${L('Ver', 'See')}: ${ITEM(info.vai).nome}`, valor: 'ver' }, { rotulo: L('✖ Tchau', '✖ Bye'), valor: null }];
-  const r = await dlg.dizer(falas, ops);
+  const c = CONV_NPC[id][st.lang];
+  const finais = info.vai === 'trajetoria' ? [{ rotulo: L('📜 Ouvir a trajetória do Heitor', "📜 Hear Heitor's story"), valor: 'ver' }]
+    : [{ rotulo: `${ITEM(info.vai).icone} ${L('Ver', 'See')}: ${ITEM(info.vai).nome}`, valor: 'ver' }];
+  finais.push({ rotulo: L('✖ Tchau', '✖ Bye'), valor: null });
+  const r = await arvore({ quem: nome, retrato: retratoNpc(id), abre: c.abre, ops: c.ops, finais, fim: c.fim });
   if (r === 'ver') { if (info.vai === 'trajetoria') trajetoria(); else { abrirEstacao(info.vai); mostraPainel(); } }
 }
 async function falaProf() {
@@ -275,13 +289,18 @@ const RET = (() => { const c = document.createElement('canvas'); c.width = 16; c
 function falaBicho(id, txt) { const NB = { gato: ['🐱', 'Pipoca'], cachorro: ['🐶', 'Caramelo'], papagaio: ['🦜', 'Louro'], aquario: ['🐠', L('Aquário', 'Aquarium')], cafe: ['☕', L('Café', 'Coffee')] }; const [r, n] = NB[id] || ['✨', id]; dlg.dizer([{ quem: n, retrato: r, txt }]); }
 async function conversaEstacao(id) {
   if (jogos.ativo()) return; if (dlg.aberto()) dlg.fechar();
-  const p = ITEM(id), f = FALAS[id] ? FALAS[id][st.lang === 'en' ? 1 : 0] : [p.frase];
-  const ops = id === 'farol' ? [{ rotulo: '💬 WhatsApp', valor: 'wa' }, { rotulo: L('📋 Ver contatos', '📋 See contacts'), valor: 'det' }, { rotulo: L('✖ Sair', '✖ Leave'), valor: null }]
-    : [{ rotulo: `🎮 ${L('Jogar', 'Play')}: ${p.jogoNome}`, valor: 'jogar' }, { rotulo: id === 'escritorio' ? L('🏆 Ver os cases', '🏆 See the cases') : L('📋 Ver detalhes e telas', '📋 Details and screens'), valor: 'det' }, { rotulo: L('✖ Sair', '✖ Leave'), valor: null }];
-  const r = await dlg.dizer(f.map((txt) => ({ quem: 'Heitor', retrato: RET, txt })), ops);
-  if (r === 'jogar') jogar(p.jogo, id);
-  else if (r === 'wa') window.open(`https://wa.me/${WHATS}?text=${encodeURIComponent(L('Olá Heitor! Passei pela Sede Nexora e quero conversar sobre um projeto.', 'Hi Heitor! I visited Nexora HQ and want to talk about a project.'))}`, '_blank', 'noopener');
-  else if (r === 'det') mostraPainel();
+  const p = ITEM(id), c = CONV_EST[id] && CONV_EST[id][st.lang];
+  if (!c) {
+    const f = FALAS[id] ? FALAS[id][st.lang === 'en' ? 1 : 0] : [p.frase];
+    const ops = id === 'farol' ? [{ rotulo: '💬 WhatsApp', valor: 'wa' }, { rotulo: L('📋 Ver contatos', '📋 See contacts'), valor: 'det' }, { rotulo: L('✖ Sair', '✖ Leave'), valor: null }]
+      : [{ rotulo: `🎮 ${L('Jogar', 'Play')}: ${p.jogoNome}`, valor: 'jogar' }, { rotulo: L('✖ Sair', '✖ Leave'), valor: null }];
+    const r = await dlg.dizer(f.map((txt) => ({ quem: 'Heitor', retrato: RET, txt })), ops);
+    if (r === 'jogar') jogar(p.jogo, id); else if (r === 'wa') window.open(`https://wa.me/${WHATS}?text=${encodeURIComponent(L('Olá Heitor! Passei pela Sede Nexora e quero conversar sobre um projeto.', 'Hi Heitor! I visited Nexora HQ and want to talk about a project.'))}`, '_blank', 'noopener'); else if (r === 'det') mostraPainel();
+    return;
+  }
+  const finais = [{ rotulo: `🎮 ${L('Jogar', 'Play')}: ${p.jogoNome}`, valor: 'jogar' }, { rotulo: id === 'escritorio' ? L('🏆 Ver os cases', '🏆 See the cases') : L('📋 Ver telas reais', '📋 See real screens'), valor: 'det' }, { rotulo: L('✖ Sair', '✖ Leave'), valor: null }];
+  const r = await arvore({ quem: 'Heitor', retrato: RET, abre: c.abre.map((t) => '@' + t), ops: c.ops, finais });
+  if (r === 'jogar') jogar(p.jogo, id); else if (r === 'det') mostraPainel();
 }
 const celular = () => matchMedia('(max-width:900px)').matches;
 function abreFicha() { $('painel').classList.add('aberto'); }

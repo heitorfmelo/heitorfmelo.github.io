@@ -1,6 +1,6 @@
 // Sede Nexora · a Vila Nexora: orla de Aracaju aberta, com gente, mato alto e bugs selvagens
 // © Nexora Team · Heitor Freitas Melo
-import { O, iso, tela2tile, px, poly, linha, tom, caixa, piso, etiqueta, heitor, pessoa, passaro, caranguejo } from './pixel.js';
+import { O, iso, tela2tile, px, poly, linha, tom, caixa, piso, etiqueta, heitor, pessoa, passaro, caranguejo, roda } from './pixel.js';
 
 const W = 24, H = 20;
 const VW = (W + H) * 16 + 32, VH = (W + H) * 8 + 130;
@@ -124,8 +124,8 @@ export function criarVila(canvas, op = {}) {
   }
   function fixo(tp, x, y, w, d, t) {
     const n = noite();
-    if (tp === 'caminhao') { caixa(g, x + 0.1, y + 0.1, 1.8, 1.9, 34, 4, '#f4f1ea'); caixa(g, x + 0.1, y + 0.1, 1.8, 1.9, 5, 32, '#ffb020', { contorno: false }); caixa(g, x + 0.2, y + 2, 1.6, 0.9, 22, 4, '#ffb020'); caixa(g, x + 0.3, y + 2.7, 1.4, 0.22, 9, 14, '#9fd8ff');
-      [[0.3, 0.5], [1.7, 0.5], [0.3, 2.5], [1.7, 2.5]].forEach(([a, b]) => { const p = iso(x + a, y + b, 4); g.fillStyle = '#1b1424'; g.fillRect(p[0] - 3, p[1] - 3, 6, 6); });
+    if (tp === 'caminhao') { [0.5, 2.5].forEach((b) => { const p = iso(x + 0.15, y + b, 4); g.fillStyle = '#0e0b1c'; g.fillRect(p[0] - 3, p[1] - 2, 6, 5); }); caixa(g, x + 0.1, y + 0.1, 1.8, 1.9, 34, 4, '#f4f1ea'); caixa(g, x + 0.1, y + 0.1, 1.8, 1.9, 5, 32, '#ffb020', { contorno: false }); caixa(g, x + 0.2, y + 2, 1.6, 0.9, 22, 4, '#ffb020'); caixa(g, x + 0.3, y + 2.7, 1.4, 0.22, 9, 14, '#9fd8ff');
+      roda(g, x + 1.92, y + 0.6, 5); roda(g, x + 1.92, y + 2.5, 5);
       const l = iso(x + 2, y + 0.4, 28); g.save(); g.translate(l[0], l[1]); g.transform(1, -0.5, 0, 1, 0, 0); g.font = 'bold 9px "Pixelify Sans"'; g.fillStyle = '#ffb020'; g.fillText('GSI', 2, 0); g.restore(); }
     if (tp === 'quiosque') { caixa(g, x + 0.1, y + 0.1, 1.8, 0.8, 18, 0, '#c9925a'); caixa(g, x + 0.1, y + 0.1, 1.8, 0.8, 2, 18, '#e8d39a'); const c = iso(x + 1, y + 0.5, 20); for (let k = 0; k < 4; k++) { g.fillStyle = '#3d9b4a'; g.fillRect(c[0] - 12 + k * 7, c[1] - 4, 5, 5); }
       const m = iso(x + 1, y + 0.5, 0); linha(g, m[0], m[1], m[0], m[1] - 52, '#9aa3ad'); const top = [m[0], m[1] - 52]; for (let k = -18; k <= 18; k++) { g.fillStyle = Math.floor((k + 18) / 6) % 2 ? '#ffffff' : '#ff4d6d'; g.fillRect(top[0] + k, top[1] + Math.abs(k) * 0.35, 1, 3); } }
