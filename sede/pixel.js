@@ -62,8 +62,11 @@ export function mapa(g, x, y, linhas, pal, esp = false) {
 }
 
 // etiqueta em fonte pixel
+// quando ROTULOS.lista existe, a etiqueta vira texto HTML nítido por cima do canvas (só mede aqui)
+export const ROTULOS = { lista: null };
 export function etiqueta(g, txt, cx, y, { cor = '#f4f2ff', fundo = 'rgba(14,11,34,.86)', borda = null, fonte = '8px Pixelify Sans' } = {}) {
   g.font = fonte; g.letterSpacing = '0.2px'; const w = Math.ceil(g.measureText(txt).width) + 8, x = Math.round(cx - w / 2);
+  if (ROTULOS.lista) { const m = g.getTransform(); ROTULOS.lista.push({ txt, x: cx + m.e, y: y + m.f, cor, fundo, borda }); return { x0: x, x1: x + w, y0: y, y1: y + 11 }; }
   g.fillStyle = fundo; g.fillRect(x, y, w, 11); if (borda) { g.fillStyle = borda; g.fillRect(x, y + 10, w, 1); }
   g.fillStyle = cor; g.textBaseline = 'top'; g.fillText(txt, x + 4, y + 2);
   return { x0: x, x1: x + w, y0: y, y1: y + 11 };

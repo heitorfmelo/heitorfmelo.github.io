@@ -1,6 +1,7 @@
 // Sede Nexora · a sala em pixel art isométrica: móveis, Heitor, bichos, janelas com o clima real
 // © Nexora Team · Heitor Freitas Melo
-import { O, iso, tela2tile, px, poly, linha, tom, caixa, paredeE, paredeD, piso, etiqueta, heitor, gato, cachorro, papagaio, peixe, lagartixa, passaro, roda } from './pixel.js';
+import { ROTULOS, O, iso, tela2tile, px, poly, linha, tom, caixa, paredeE, paredeD, piso, etiqueta, heitor, gato, cachorro, papagaio, peixe, lagartixa, passaro, roda } from './pixel.js';
+import { criarCamada } from './rotulos.js';
 
 export const CW = 448, CH = 344;
 const W = 14, H = 12, WH = 112;
@@ -30,6 +31,7 @@ const SEGREDOS = ['gato', 'cachorro', 'papagaio', 'aquario', 'cafe', 'arcade'];
 
 export function criarSala(canvas, op = {}) {
   const g = canvas.getContext('2d'); canvas.width = CW; canvas.height = CH; g.imageSmoothingEnabled = false;
+  const rotular = criarCamada(canvas);
   // câmera: segue o Heitor e nunca deixa a sala fora de enquadramento
   const cam = { x: 0, y: 0, vw: CW, vh: CH, s: 1, topo: 0, base: 0, pronta: false };
   let ativa = true;
@@ -37,9 +39,9 @@ export function criarSala(canvas, op = {}) {
     const a = op.area(); if (!a.w || !a.h) return;
     const fit = Math.min(a.w / CW, (a.h - a.topo * 0.5) / CH);
     let s = fit; if (a.w < 720) s = Math.max(fit, Math.min((a.h - a.topo) / (CH * 0.82), a.w / (CW * 0.66)));
-    cam.s = s; cam.vw = Math.ceil(a.w / s); cam.vh = Math.ceil(a.h / s); cam.topo = a.topo / s; cam.base = (a.base || 0) / s;
+    if (a.w < 720) s = Math.max(1, Math.round(s)); cam.s = s; cam.vw = Math.ceil(a.w / s); cam.vh = Math.ceil(a.h / s); cam.topo = a.topo / s; cam.base = (a.base || 0) / s;
     if (!ativa) return;
-    canvas.width = cam.vw; canvas.height = cam.vh; canvas.style.width = a.w + 'px'; canvas.style.height = a.h + 'px'; g.imageSmoothingEnabled = false; cam.pronta = false;
+    canvas.width = cam.vw; canvas.height = cam.vh; canvas.style.width = (a.w < 720 ? cam.vw * s : a.w) + 'px'; canvas.style.height = (a.w < 720 ? cam.vh * s : a.h) + 'px'; g.imageSmoothingEnabled = false; cam.pronta = false;
   }
   function moveCam(dt) {
     const [hx, hy] = iso(eu.px + 0.5, eu.py + 0.5, 16);
@@ -334,8 +336,8 @@ export function criarSala(canvas, op = {}) {
       g.fillStyle = `rgba(14,16,52,${n * 0.5 + cinza * 0.35})`; g.fillRect(Math.round(cam.x), Math.round(cam.y), cam.vw, cam.vh);
       if (n > 0) { g.globalCompositeOperation = 'lighter'; [[13.5, 8.5, 50, '#ffcf7a', 46], [2.5, 0.6, 34, '#5fa8ff', 34], [7, 6, 130, '#ffcf8a', 80], [0.5, 5.5, 60, '#a98cff', 40]].forEach(([x, y, z, c, r]) => { const [cx, cy] = iso(x, y, z); const gr = g.createRadialGradient(cx, cy + z * 0.4, 2, cx, cy + z * 0.4, r); gr.addColorStop(0, c + '66'); gr.addColorStop(1, c + '00'); g.fillStyle = gr; g.fillRect(cx - r, cy + z * 0.4 - r, r * 2, r * 2); }); g.globalCompositeOperation = 'source-over'; }
     }
-    // etiquetas
-    hits.length = 0;
+    // etiquetas (viram HTML nítido)
+    hits.length = 0; ROTULOS.lista = [];
     ESTACOES.forEach((e) => {
       const [x, y, z] = e.tag, [cx, cy] = iso(x, y, z), nome = op.nome(e.id), sel = selecionada === e.id || hover === e.id;
       const visto = op.visto(e.id);
@@ -350,9 +352,10 @@ export function criarSala(canvas, op = {}) {
     const add = (id, x, y, z, r) => { const [cx, cy] = iso(x, y, z); hits.push({ id, tipo: 'bicho', x0: cx - r, x1: cx + r, y0: cy - r * 1.6, y1: cy + 2 }); };
     add('gato', gatoS.px + 0.5, gatoS.py + 0.5, 0, 8); add('cachorro', cao.px + 0.5, cao.py + 0.5, 0, 9); add('papagaio', 4.5, 0.4, 44, 8); add('aquario', 1, 11.5, 24, 14); add('cafe', 5.5, 0.5, 30, 9);
     if (hover && op.dica) { const h = hits.find((x) => x.id === hover); if (h && h.tipo === 'bicho') etiqueta(g, op.nome(hover), (h.x0 + h.x1) / 2, h.y0 - 14, { fundo: 'rgba(255,255,255,.92)', cor: '#1b1424' }); }
+    rotular(ROTULOS.lista); ROTULOS.lista = null;
   }
   function coracao(x, y) { const m = ['.k.k.', 'krkrk', 'krrrk', '.krk.', '..k..']; for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) { const c = m[j][i]; if (c !== '.') { g.fillStyle = c === 'k' ? '#5a1020' : '#ff4d6d'; g.fillRect(Math.round(x - 2 + i), Math.round(y + j), 1, 1); } } }
-  function loop(t) { const dt = Math.min(0.05, (t - ult) / 1000); ult = t; if (ativa) { origem(); atualiza(dt); moveCam(dt); desenha(); } requestAnimationFrame(loop); }
+  function loop(t) { const dt = Math.min(0.05, (t - ult) / 1000); ult = t; if (ativa) { origem(); atualiza(dt); moveCam(dt); desenha(); } else rotular([]); requestAnimationFrame(loop); }
   requestAnimationFrame(loop);
 
   // ---------- entrada ----------
