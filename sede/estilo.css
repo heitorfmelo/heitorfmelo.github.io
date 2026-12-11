@@ -282,3 +282,12 @@ canvas{font-variant-ligatures:none}
 }
 .bat-box .dlg-txt b,.bat-box .dlg-txt small{display:inline}
 *{font-variant-ligatures:none!important;font-feature-settings:"liga" 0,"clig" 0!important}
+
+.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;display:grid;gap:2px;min-width:min(320px,90vw);background:#fffef6;color:#1b1424;border:3px solid #1b1424;border-radius:8px;box-shadow:0 5px 0 rgba(0,0,0,.35);padding:8px 12px;animation:toastEntra .35s cubic-bezier(.2,1.4,.4,1)}
+.toast b{font:600 .8rem var(--px);color:#1f9d55}.toast span{font:400 1.15rem var(--vt);line-height:1.05}.toast em{font:600 .8rem var(--px);color:#e2453a;font-style:normal}
+.toast.sai{opacity:0;transform:translate(-50%,-20px);transition:.5s}
+@keyframes toastEntra{from{opacity:0;transform:translate(-50%,-30px)}}
+.missoes{list-style:none;margin:8px 0 12px;padding:0;display:grid;gap:6px}
+.missoes li{display:flex;gap:8px;align-items:center;background:#140f33;border:2px solid #2a2360;border-radius:6px;padding:6px 8px;font:400 1.08rem var(--vt);line-height:1.05}
+.missoes li small{margin-left:auto;color:#ffd54a;font-size:1rem}.missoes li.ok{border-color:#1f9d55;opacity:.8}
+.dlg-txt p{white-space:pre-line}

@@ -85,7 +85,7 @@ const CABELOS = {
 };
 // gente da vila: mesmo corpo do Heitor com outras cores, cabelos e acessórios
 export function pessoa(g, cx, by, op = {}) { heitor(g, cx, by, { ...op, outro: true }); }
-export function heitor(g, cx, by, { dir = 'se', quadro = 0, acao = null, t = 0, outro = false, pal = {}, cab: cabTipo = 'curto', oculos = false, barba = false, extra = null } = {}) {
+export function heitor(g, cx, by, { dir = 'se', quadro = 0, acao = null, t = 0, outro = false, pal = {}, cab: cabTipo = 'curto', oculos = false, barba = false, extra = null, saia = false, jaleco = false } = {}) {
   const P = outro ? { ...PAL, G: '#1b1424', ...pal } : PAL;
   const frente = dir === 'se' || dir === 'sw', esp = dir === 'sw' || dir === 'nw';
   const x0 = Math.round(cx - 8), y0 = Math.round(by - 28);
@@ -97,19 +97,28 @@ export function heitor(g, cx, by, { dir = 'se', quadro = 0, acao = null, t = 0, 
   // sombra
   g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(x0 + 3, y0 + 27, 10, 2); g.fillRect(x0 + 2, y0 + 28, 12, 1);
   // pernas e tênis
-  const pe = (x, d) => { R(x, Y(20 + Math.min(0, d)), 'k', 4, 6 + Math.max(0, d)); R(x + 1, Y(20), 'J', 2, 5 + d); R(x + (frente ? 2 : 1), Y(20), 'j', 1, 5 + d); R(x, Y(25 + d), 'T', 4, 2); R(x, Y(26 + d), 't', 4, 1); };
+  const luz = (c, f) => tom(P[c] && P[c][0] === '#' ? P[c] : '#888888', f);
+  const pe = (x, d) => { const pl = saia ? 'S' : 'J', ps = saia ? 's' : 'j';
+    R(x, Y(20 + Math.min(0, d)), 'k', 4, 6 + Math.max(0, d)); R(x + 1, Y(20), pl, 2, 5 + d); R(x + (frente ? 2 : 1), Y(20), ps, 1, 5 + d);
+    if (!saia) { R(x + 1, Y(21), luz('J', 0.18), 1, 2); R(x + 1, Y(23 + d), luz('J', -0.15), 2, 1); }
+    R(x, Y(25 + d), 'T', 4, 2); R(x, Y(26 + d), 't', 4, 1); R(x + 1, Y(25 + d), luz('T', -0.12), 2, 1); };
   pe(4, passo > 0 ? 1 : 0); pe(8, passo < 0 ? 1 : 0);
   // tronco (camisa cinza de botão)
+  if (saia) { R(3, Y(19), 'k', 10, 5); R(4, Y(19), 'J', 8, 4); R(4, Y(19), luz('J', 0.15), 2, 4); R(10, Y(19), 'j', 2, 4); }
   R(3, Y(12), 'k', 10, 9); R(4, Y(12), 'C', 8, 8); R(10, Y(13), 'c', 2, 7); R(4, Y(19), 'c', 8, 1);
+  R(4, Y(13), luz('C', 0.22), 1, 5); R(5, Y(12), luz('C', 0.12), 5, 1); // luz no ombro e na lateral
+  if (!saia && !jaleco) { R(4, Y(19), '#2b2033', 8, 1); if (frente) R(7, Y(19), '#c9a24a', 2, 1); } // cinto com fivela
+  if (jaleco) { R(3, Y(19), 'k', 10, 5); R(4, Y(19), 'C', 8, 4); R(10, Y(19), 'c', 2, 4); R(4, Y(20), luz('C', 0.2), 1, 3); if (frente) { R(7, Y(13), 'c', 1, 10); R(5, Y(15), '#3fc3ff', 1, 2); } }
   if (frente) { R(7, Y(12), 'c', 2, 2); R(6, Y(12), 'C', 1, 1); R(8, Y(14), 'b'); R(8, Y(16), 'b'); R(8, Y(18), 'b'); R(5, Y(14), 'n'); }
   // braços (balançam ao andar)
   const ba = acao === 'acenar' ? null : passo;
-  const braco = (x, d) => { R(x, Y(12 + d), 'k', 3, 8); R(x + 1, Y(13 + d), 'C', 1, 5); R(x + 1, Y(18 + d), 'S', 1, 2); };
+  const braco = (x, d) => { R(x, Y(12 + d), 'k', 3, 8); R(x + 1, Y(13 + d), 'C', 1, 5); R(x + 1, Y(17 + d), 'c', 1, 1); R(x + 1, Y(18 + d), 'S', 1, 2); R(x + 1, Y(19 + d), 's', 1, 1); };
   braco(1, ba === null ? 0 : -ba); if (acao === 'acenar') { const s = Math.sin(t * 14) > 0 ? 0 : 1; R(12 + s, Y(5), 'k', 3, 8); R(13 + s, Y(6), 'S', 1, 2); R(13 + s, Y(8), 'C', 1, 4); } else braco(12, ba);
   if (acao === 'digitar') { R(12, Y(17), 'S', 2, 1); R(2, Y(17), 'S', 2, 1); }
   // pescoço e cabeça
   R(6, Y(11), 'k', 4, 2); R(7, Y(11), 's', 2, 1);
-  R(3, Y(3), 'k', 10, 9); R(4, Y(3), 'S', 8, 8); R(4, Y(9), 's', 8, 1);
+  R(3, Y(3), 'k', 10, 9); R(4, Y(3), 'S', 8, 8); R(4, Y(9), 's', 8, 1); R(11, Y(4), 's', 1, 5); R(4, Y(4), luz('S', 0.15), 1, 4);
+  if (frente && outro) { R(5, Y(8), luz('S', -0.08).replace(/^#/, '#'), 1, 1); R(10, Y(8), luz('S', -0.08), 1, 1); }
   if (frente) {
     // orelhas
     R(3, Y(6), 'S'); R(12, Y(6), 's');

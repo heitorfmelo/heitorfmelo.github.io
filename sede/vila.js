@@ -21,13 +21,13 @@ export const PORTA = [6, 2]; // pisar aqui olhando para a sede (nw) entra
 
 // moradores: cada um com uma sátira do dia a dia das empresas
 export const NPCS = [
-  { id: 'prof', casa: [8, 9], raio: 0, pal: { C: '#f4f4f8', c: '#cfd3e0', H: '#d9d2c4', h: '#b9b0a0', l: '#e9e2d3', L: '#f4f1e8', J: '#5b6472', j: '#434b57' }, cab: 'curto', oculos: true, barba: true, extra: 'prancheta' },
+  { id: 'prof', casa: [8, 9], raio: 0, pal: { C: '#f4f4f8', c: '#cfd3e0', H: '#d9d2c4', h: '#b9b0a0', l: '#e9e2d3', L: '#f4f1e8', J: '#5b6472', j: '#434b57' }, cab: 'curto', oculos: true, barba: true, extra: 'prancheta', jaleco: true },
   { id: 'chefe', casa: [10, 5], raio: 1, pal: { C: '#2a2d3e', c: '#1b1d2b', S: '#e8b48a', s: '#c99468', H: '#1b1424', h: '#2b2b3a', J: '#2a2d3e', j: '#1b1d2b' }, cab: 'curto', extra: 'gravata' },
   { id: 'planilha', casa: [3, 7], raio: 1, pal: { C: '#2f8a5c', c: '#226a46', S: '#f2c9a0', H: '#7a4e2e', h: '#5e3a22', J: '#4b6aa8', j: '#3a548a' }, cab: 'careca', oculos: true, extra: 'laptop' },
-  { id: 'vale', casa: [9, 12], raio: 1, pal: { C: '#ff8a3d', c: '#d96a26', S: '#a8724a', s: '#8a5a38', H: '#1b1424', h: '#3f2618', J: '#5b6472', j: '#434b57' }, cab: 'coque', extra: 'papel' },
+  { id: 'vale', casa: [9, 12], raio: 1, pal: { C: '#ff8a3d', c: '#d96a26', S: '#a8724a', s: '#8a5a38', H: '#1b1424', h: '#3f2618', J: '#5b6472', j: '#434b57' }, cab: 'coque', extra: 'papel', saia: true },
   { id: 'motorista', casa: [13, 12], raio: 1, pal: { C: '#ffb020', c: '#d98e10', S: '#d9a479', s: '#b98457', R: '#ffb020', H: '#3f2618', J: '#2f3e5e', j: '#24304a' }, cab: 'bone', barba: true },
   { id: 'estagiario', casa: [15, 13], raio: 2, pal: { C: '#a46cff', c: '#7f4fd6', S: '#f2c9a0', H: '#d9a46a', h: '#a06a3c', J: '#2f3e5e', j: '#24304a' }, cab: 'curto', extra: 'laptop' },
-  { id: 'salao', casa: [11, 1], raio: 1, pal: { C: '#ff2bd6', c: '#c21fa6', S: '#7a4e2e', s: '#5e3a22', H: '#1b1424', h: '#2b2b3a', J: '#1b1424', j: '#2b2b3a' }, cab: 'longo' },
+  { id: 'salao', casa: [11, 1], raio: 1, pal: { C: '#ff2bd6', c: '#c21fa6', S: '#7a4e2e', s: '#5e3a22', H: '#1b1424', h: '#2b2b3a', J: '#2a2140', j: '#1b1424' }, cab: 'longo', saia: true },
   { id: 'coco', casa: [17, 10], raio: 0, pal: { C: '#22c97a', c: '#1a9a5e', S: '#a8724a', s: '#8a5a38', R: '#f4f4f8', H: '#1b1424', J: '#f4f1e8', j: '#d9d2c4' }, cab: 'bone', extra: 'coco' },
   { id: 'veterana', casa: [4, 15], raio: 1, pal: { C: '#2f5fa8', c: '#244a84', S: '#f2c9a0', H: '#a06a3c', h: '#83552f', J: '#2f3e5e', j: '#24304a' }, cab: 'longo', oculos: true },
 ];
@@ -56,7 +56,7 @@ export function criarVila(canvas, op = {}) {
   const marca = (x, y, w, d) => { for (let i = x; i < x + w; i++) for (let j = y; j < y + d; j++) if (i >= 0 && j >= 0 && i < W && j < H) bloq[i][j] = true; };
   PREDIOS_V.forEach((p) => marca(...p.fp)); COQUEIROS.forEach(([x, y]) => marca(x, y, 1, 1)); FIXOS.forEach(([x, y, w, d]) => marca(x, y, w, d));
   for (let x = 20; x < W; x++) marca(x, 0, 1, H);
-  const npcs = NPCS.map((n) => ({ ...n, x: n.casa[0], y: n.casa[1], px: n.casa[0], py: n.casa[1], rota: [], dir: 'se', quadro: 0, tq: 0, t: 2 + Math.random() * 4, fala: 0 }));
+  const npcs = NPCS.map((n) => ({ ...n, x: n.casa[0], y: n.casa[1], px: n.casa[0], py: n.casa[1], rota: [], dir: 'se', quadro: 0, tq: 0, t: 2 + Math.random() * 4, fala: 0, tb: 1 + Math.random() * 4, bolha: null }));
   const ocupado = (x, y, exceto) => npcs.some((n) => n !== exceto && ((n.x === x && n.y === y) || (n.rota[0] && n.rota[0][0] === x && n.rota[0][1] === y)));
   const livre = (x, y, quem) => x >= 0 && y >= 0 && x < W && y < H && !bloq[x][y] && !ocupado(x, y, quem) && !(quem && quem !== eu && ((eu.x === x && eu.y === y) || (eu.rota[0] && eu.rota[0][0] === x && eu.rota[0][1] === y)));
   function caminho(de, ate) {
@@ -138,7 +138,16 @@ export function criarVila(canvas, op = {}) {
     for (let i = 0; i < 6; i++) { const ox = -10 + i * 4, sw = Math.round(Math.sin(t * 2 + x + y + i) * 1 + (perto ? Math.sin(t * 30 + i) * 2 : 0)); const h = 8 + ((i * 3 + x) % 4); linha(g, b[0] + ox, b[1] - (i % 2) * 2, b[0] + ox + sw, b[1] - h - (i % 2) * 2, i % 2 ? '#1f7a30' : '#3fb24e'); }
     if (balanco && balanco.x === x && balanco.y === y) { for (let i = 0; i < 3; i++) { const p = [b[0] - 6 + i * 6, b[1] - 16 - Math.abs(Math.sin(t * 14 + i)) * 4]; g.fillStyle = '#ffd54a'; g.fillRect(p[0], p[1], 2, 2); } }
   }
+  function balao(txt, cx, cy) {
+    g.font = '7px "Pixelify Sans"'; g.letterSpacing = '0.2px';
+    const linhas = []; let l = ''; txt.split(' ').forEach((w) => { if ((l + ' ' + w).trim().length > 24) { linhas.push(l.trim()); l = w; } else l += ' ' + w; }); if (l.trim()) linhas.push(l.trim());
+    const w = Math.ceil(Math.max(...linhas.map((x) => g.measureText(x).width))) + 10, h = linhas.length * 9 + 6, x = Math.round(cx - w / 2), y = Math.round(cy - h);
+    g.fillStyle = '#1b1424'; g.fillRect(x - 1, y - 1, w + 2, h + 2); g.fillStyle = '#fffef6'; g.fillRect(x, y, w, h);
+    g.fillStyle = '#1b1424'; g.fillRect(cx - 2, y + h + 1, 5, 1); g.fillRect(cx - 1, y + h + 2, 3, 1); g.fillRect(cx, y + h + 3, 1, 1); g.fillStyle = '#fffef6'; g.fillRect(cx - 1, y + h, 3, 1); g.fillRect(cx, y + h + 1, 1, 1);
+    g.fillStyle = '#1b1424'; g.textBaseline = 'top'; g.textAlign = 'left'; linhas.forEach((t, i) => g.fillText(t, x + 5, y + 4 + i * 9));
+  }
   function etiquetaPessoa(n, cx, cy) {
+    if (n.bolha) { balao(n.bolha.txt, cx, cy - 36); return; }
     const d = Math.hypot(n.px - eu.px, n.py - eu.py);
     if (d < 3.2) { const r = etiqueta(g, op.nomeNpc(n.id), cx, cy - 44, { fundo: 'rgba(255,254,246,.95)', cor: '#1b1424' }); }
     if (!op.falou(n.id)) { const b = Math.round(Math.sin(tempo * 6) * 1.5); g.fillStyle = '#1b1424'; g.fillRect(cx - 4, cy - 58 + b, 9, 11); g.fillStyle = '#ffd54a'; g.fillRect(cx - 3, cy - 57 + b, 7, 9); g.fillStyle = '#1b1424'; g.fillRect(cx - 1, cy - 56 + b, 2, 5); g.fillRect(cx - 1, cy - 50 + b, 2, 1); }
@@ -162,6 +171,8 @@ export function criarVila(canvas, op = {}) {
     const movendo = anda(eu, dt, 4.4);
     if (!movendo) { eu.quadro = 0; eu.parado += dt; if (eu.alvo) { const a = eu.alvo; eu.alvo = null; executa(a); } } else eu.parado = 0;
     npcs.forEach((n) => {
+      if (n.bolha) { n.bolha.t -= dt; if (n.bolha.t <= 0) n.bolha = null; }
+      n.tb -= dt; if (n.tb <= 0 && n.fala <= 0 && op.balao && Math.hypot(n.px - eu.px, n.py - eu.py) < 2.8) { n.tb = 11 + Math.random() * 9; const txt = op.balao(n.id); if (txt) { n.bolha = { txt, t: 3.6 }; op.aoBalao && op.aoBalao(); } }
       if (n.fala > 0) { n.fala -= dt; n.quadro = 0; return; }
       if (!anda(n, dt, 1.8)) { n.quadro = 0; n.t -= dt; if (n.t < 0 && n.raio) { n.t = 2 + Math.random() * 4; const opc = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [n.x + a, n.y + b]).filter(([a, b]) => Math.abs(a - n.casa[0]) <= n.raio && Math.abs(b - n.casa[1]) <= n.raio && livre(a, b, n)); if (opc.length) n.rota.push(opc[(Math.random() * opc.length) | 0]); } }
     });
@@ -186,7 +197,7 @@ export function criarVila(canvas, op = {}) {
     for (let x = 0; x < 12; x++) for (let y = 0; y < H; y++) if (MATO(x, y)) ents.push({ p: x + y + 1.1, f: () => tufo(x, y, t) });
     ents.push({ p: eu.px + eu.py + 1.05, f: () => { const [cx, cy] = iso(eu.px + 0.5, eu.py + 0.5); heitor(g, cx, cy + 2, { dir: eu.dir, quadro: eu.quadro, t }); } });
     const marcaEu = () => { const [cx, cy] = iso(eu.px + 0.5, eu.py + 0.5); const b = Math.round(Math.sin(t * 5) * 1.5); g.fillStyle = '#0b0820'; g.fillRect(cx - 4, cy - 41 + b, 9, 2); g.fillRect(cx - 3, cy - 39 + b, 7, 2); g.fillRect(cx - 2, cy - 37 + b, 5, 2); g.fillRect(cx - 1, cy - 35 + b, 3, 2); g.fillStyle = '#5fd3ff'; g.fillRect(cx - 3, cy - 41 + b, 7, 1); g.fillRect(cx - 2, cy - 39 + b, 5, 1); g.fillRect(cx - 1, cy - 37 + b, 3, 1); };
-    npcs.forEach((nn) => ents.push({ p: nn.px + nn.py + 1.04, f: () => { const [cx, cy] = iso(nn.px + 0.5, nn.py + 0.5); pessoa(g, cx, cy + 2, { dir: nn.dir, quadro: nn.quadro, t, pal: nn.pal, cab: nn.cab, oculos: nn.oculos, barba: nn.barba, extra: nn.extra }); } }));
+    npcs.forEach((nn) => ents.push({ p: nn.px + nn.py + 1.04, f: () => { const [cx, cy] = iso(nn.px + 0.5, nn.py + 0.5); pessoa(g, cx, cy + 2, { dir: nn.dir, quadro: nn.quadro, t, pal: nn.pal, cab: nn.cab, oculos: nn.oculos, barba: nn.barba, extra: nn.extra, saia: nn.saia, jaleco: nn.jaleco }); } }));
     ents.sort((a, b) => a.p - b.p).forEach((e) => e.f());
     gaivotas.forEach((b) => passaro(g, b.x, b.y, Math.sin(t * 8 + b.f) > 0));
     marcaEu();
