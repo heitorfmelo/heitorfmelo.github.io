@@ -469,7 +469,122 @@ export function criarJogos(raiz, ctx) {
     });
   }
 
-  const JOGOS = { refeitorio, estoque, radio, gsi, agenda, studio, licencas, cobrinha };
+
+  // ---------- 10. Padaria Pão de Bit: fila do pão ----------
+  const padaria = () => {
+    const ITENS = [['pao', L('Pão', 'Bread')], ['cafe', L('Café', 'Coffee')], ['bolo', L('Bolo', 'Cake')]];
+    const desenhaItem = (g, id, x, y, e = 1) => {
+      const R = (a, b, w, h, c) => { g.fillStyle = c; g.fillRect(x + a * e, y + b * e, w * e, h * e); };
+      if (id === 'pao') { R(-9, -3, 18, 7, '#1b1424'); R(-8, -2, 16, 5, '#e0a25a'); R(-5, -2, 2, 1, '#fff3c4'); R(0, -2, 2, 1, '#fff3c4'); R(5, -2, 2, 1, '#fff3c4'); }
+      if (id === 'cafe') { R(-6, -5, 12, 11, '#1b1424'); R(-5, -4, 10, 9, '#f4f1ea'); R(-5, -4, 10, 2, '#6a3f22'); R(5, -2, 3, 4, '#1b1424'); R(6, -1, 1, 2, '#f4f1ea'); R(-2, -9, 1, 3, 'rgba(255,255,255,.6)'); R(1, -10, 1, 3, 'rgba(255,255,255,.6)'); }
+      if (id === 'bolo') { R(-8, -6, 16, 12, '#1b1424'); R(-7, -5, 14, 10, '#f7d6e0'); R(-7, -1, 14, 2, '#c2416b'); R(-7, -5, 14, 2, '#fffef6'); R(-1, -8, 2, 3, '#ff4d6d'); }
+    };
+    const icone = (id) => (g) => desenhaItem(g, id, 14, 15, 1);
+    return {
+      id: 'padaria', titulo: L('Fila do pão', 'Bread line'), dur: 39, metas: [140, 260, 380],
+      missao: { r: '🥖', quem: L('Padaria Pão de Bit', 'Pão de Bit bakery'), txt: L('Sete da manhã, fila até a calçada. Cada cliente pede uma coisa e ninguém gosta de receber o pedido errado. Atenda certo e rápido.', 'Seven in the morning, a line out the door. Every client orders something and nobody likes getting the wrong order. Serve right and fast.') },
+      legenda: [[icone('pao'), L('<b>Pão</b>: o campeão da manhã', '<b>Bread</b>: the morning champion')], [icone('cafe'), L('<b>Café</b>: pra acordar a fila', '<b>Coffee</b>: wakes up the line')], [icone('bolo'), L('<b>Bolo</b>: pedido de quem tá feliz', '<b>Cake</b>: for happy people')], [IC.relogio, L('<b>Paciência</b>: se a barra zerar, o cliente vai embora · −10', '<b>Patience</b>: if the bar empties, the client leaves · −10')]],
+      fases: [{ nome: L('Abriu a padaria', 'Bakery is open'), dica: L('Entregue o que o primeiro da fila pediu no balão.', 'Hand over what the first client asks for in the bubble.'), obj: L('Entregue o item do balão', 'Hand over the item in the bubble') },
+        { nome: L('Pedido combinado', 'Combo order'), dica: L('Agora o pedido tem 2 itens. Entregue os dois, na ordem do balão.', 'Now each order has 2 items. Hand over both, in bubble order.'), obj: L('Pedido de 2 itens, na ordem', '2-item order, in order') },
+        { nome: L('Hora do rush', 'Rush hour'), dica: L('Pedidos de até 3 itens e a fila andando rápido. Confira antes de entregar!', 'Orders of up to 3 items and a fast line. Check before handing over!'), obj: L('Até 3 itens, rápido e sem errar', 'Up to 3 items, fast, no mistakes') }],
+      regra: [L('Entregue o que o cliente pediu', 'Hand over what the client ordered')],
+      licao: L('Pedido anotado errado é prejuízo duas vezes: no produto e no cliente. Num sistema de pedidos, cada item fica registrado do jeito que o cliente pediu, como nos pedidos da GSI.', 'A wrong order costs twice: the product and the client. In an order system every item is recorded exactly as the client asked, like the GSI orders.'),
+      ctl: L('◀ ▶ escolher · Ⓐ entregar · ou toque no item', '◀ ▶ pick · Ⓐ hand over · or tap the item'),
+      cursor: (s) => [60 + s.sel * 100, 140],
+      init(s) { s.sel = 0; s.fila = []; s.tC = 0.2; },
+      novaFase(s) { s.fila.forEach((c) => { c.ped = pedido(s); c.feitos = 0; }); },
+      update(s, dt, api) {
+        s.tC -= dt; if (s.tC <= 0 && s.fila.length < 4) { s.tC = [2.4, 2.6, 1.7][s.nivel]; s.fila.push({ ped: pedido(s), feitos: 0, pac: 1, look: sorteia(['#ff8a3d', '#22c97a', '#4b6aa8', '#c2416b', '#a46cff']), pele: sorteia(['#f2c9a0', '#d9a479', '#a8724a', '#7a4e2e']) }); }
+        const c = s.fila[0]; if (c) { c.pac -= dt / [9, 10, 8][s.nivel]; if (c.pac <= 0) { s.fila.shift(); api.soma(-10, 60, 40); api.msg(L('Demorou demais e o cliente foi embora!', 'Took too long, the client left!')); } }
+      },
+      tecla(s, k, api) { if (k === 'esq') s.sel = (s.sel + 2) % 3; if (k === 'dir') s.sel = (s.sel + 1) % 3; if (k === 'esq' || k === 'dir') som.tique(); if (k === 'acao') entrega(s, s.sel, api); },
+      clique(s, x, y, api) { if (y > 112) { const i = Math.max(0, Math.min(2, Math.floor((x - 10) / 100))); s.sel = i; entrega(s, i, api); } },
+      draw(g, s, api) {
+        g.fillStyle = '#3a2418'; g.fillRect(0, 0, GW, GH); g.fillStyle = '#4a2f20'; for (let x = 0; x < GW; x += 20) g.fillRect(x, 0, 10, 96);
+        g.fillStyle = '#c9925a'; g.fillRect(0, 96, GW, 16); g.fillStyle = '#9a6a3c'; g.fillRect(0, 110, GW, 4);
+        // fila
+        s.fila.forEach((c, k) => {
+          const x = 40 + k * 70, y = 52;
+          g.fillStyle = '#1b1424'; g.fillRect(x - 9, y - 2, 18, 40); g.fillStyle = c.pele; g.fillRect(x - 7, y, 14, 14); g.fillStyle = '#1b1424'; g.fillRect(x - 4, y + 5, 2, 2); g.fillRect(x + 2, y + 5, 2, 2); g.fillStyle = c.look; g.fillRect(x - 8, y + 15, 16, 21);
+          if (k === 0) { g.fillStyle = '#1b1424'; g.fillRect(x - 18, y + 40, 36, 5); g.fillStyle = c.pac > 0.35 ? '#22c97a' : '#ff4d6d'; g.fillRect(x - 17, y + 41, 34 * Math.max(0, c.pac), 3); }
+          // balão do pedido
+          const n = c.ped.length, w = 8 + n * 22, bx = x - w / 2, by = y - 34;
+          g.fillStyle = '#1b1424'; g.fillRect(bx - 1, by - 1, w + 2, 26); g.fillStyle = k === 0 ? '#fffef6' : '#d9d4ee'; g.fillRect(bx, by, w, 24); g.fillRect(x - 2, by + 24, 4, 3);
+          c.ped.forEach((it, i) => { desenhaItem(g, it, bx + 15 + i * 22, by + 12, 1); if (k === 0 && i < c.feitos) { g.fillStyle = '#22c97a'; g.fillRect(bx + 8 + i * 22, by + 18, 14, 3); } });
+        });
+        // balcão com os itens
+        ITENS.forEach(([id, nome], i) => {
+          const x = 60 + i * 100; g.fillStyle = s.sel === i ? '#ffd54a' : '#1b1424'; g.fillRect(x - 38, 122, 76, 70); g.fillStyle = '#efeaff'; g.fillRect(x - 36, 124, 72, 66);
+          desenhaItem(g, id, x, 150, 2); api.texto(nome, x, 174, { tam: 9, cor: '#1b1424', sombra: false });
+        });
+      },
+    };
+    function pedido(s) { const n = s.nivel === 0 ? 1 : s.nivel === 1 ? 2 : 2 + (Math.random() < 0.5 ? 1 : 0); return Array.from({ length: n }, () => sorteia(ITENS)[0]); }
+    function entrega(s, i, api) {
+      const c = s.fila[0]; if (!c) return; const it = ITENS[i][0], x = 60 + i * 100;
+      if (c.ped[c.feitos] === it) { c.feitos++; som.clique(); if (c.feitos >= c.ped.length) { s.fila.shift(); api.soma(10 + c.ped.length * 5, 40, 30); } }
+      else { api.soma(-5, x, 120); api.msg(L(`Pediu ${ITENS.find((q) => q[0] === c.ped[c.feitos])[1].toLowerCase()}, não ${ITENS[i][1].toLowerCase()}!`, `Asked for ${ITENS.find((q) => q[0] === c.ped[c.feitos])[1].toLowerCase()}, not ${ITENS[i][1].toLowerCase()}!`)); }
+    }
+  };
+
+  // ---------- 11. Faculdade: passo a passo do projeto ----------
+  const faculdade = () => {
+    const SEQ = [
+      { t: L('Criar um sistema', 'Build a system'), p: [L('Entender a rotina', 'Understand the routine'), L('Desenhar a solução', 'Design the solution'), L('Construir e testar', 'Build and test'), L('Entregar e acompanhar', 'Deliver and follow up')] },
+      { t: L('Almoço com crachá', 'Badge lunch'), p: [L('Passar o crachá', 'Tap the badge'), L('Conferir o horário', 'Check the time'), L('Imprimir o ticket', 'Print the ticket'), L('Fechar o mês', 'Close the month')] },
+      { t: L('Entrega da GSI', 'GSI delivery'), p: [L('Receber o pedido', 'Get the order'), L('Montar a rota', 'Plan the route'), L('Chegar na obra', 'Reach the site'), L('Foto e assinatura', 'Photo and signature')] },
+      { t: L('Memorando', 'Memo'), p: [L('Escrever o texto', 'Write the text'), L('Numerar', 'Number it'), L('Aprovar por etapas', 'Approve in steps'), L('Arquivar no Drive', 'File it in Drive')] },
+      { t: L('Agendar na barbearia', 'Book a barber'), p: [L('Escolher o serviço', 'Pick the service'), L('Escolher o barbeiro', 'Pick the barber'), L('Escolher o horário', 'Pick the time'), L('Confirmar', 'Confirm')] },
+    ];
+    const SEQ5 = [
+      { t: L('Projeto completo', 'Full project'), p: [L('Conversar', 'Talk'), L('Entender a rotina', 'Understand the routine'), L('Mostrar protótipo', 'Show a prototype'), L('Rodar os testes', 'Run the tests'), L('Entregar', 'Deliver')] },
+      { t: L('Comprar no estoque', 'Restock'), p: [L('Item chega no mínimo', 'Item hits minimum'), L('Sistema avisa', 'System warns'), L('Fazer o pedido', 'Place the order'), L('Nota fiscal chega', 'Invoice arrives'), L('Entrada pelo XML', 'Entry from XML')] },
+    ];
+    const INTRUSOS = [L('Imprimir a planilha 3x', 'Print the sheet 3x'), L('Mandar áudio de 8 min', 'Send an 8 min voice note'), L('Esperar o estagiário', 'Wait for the intern'), L('Reunião sem pauta', 'Meeting with no agenda'), L('Apagar a aba 32', 'Delete tab 32')];
+    const POS = (i, n) => { const cols = 3, c = i % cols, r = Math.floor(i / cols); return [8 + c * 104, 58 + r * 66]; };
+    const icone = (cor, txt) => (g) => { g.fillStyle = '#1b1424'; g.fillRect(2, 6, 24, 16); g.fillStyle = cor; g.fillRect(3, 7, 22, 14); g.font = '9px "Pixelify Sans"'; g.fillStyle = '#1b1424'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 14, 14); };
+    return {
+      id: 'faculdade', titulo: L('Passo a passo', 'Step by step'), dur: 39, metas: [120, 230, 330],
+      missao: { r: '🎓', quem: L('Aula de Sistemas de Informação', 'Information Systems class'), txt: L('Todo sistema bom segue uma ordem. Se pula etapa, dá retrabalho. Toque nos passos na ordem certa e monte cada processo.', 'Every good system follows an order. Skip a step and you redo work. Tap the steps in the right order to build each process.') },
+      legenda: [[icone('#efeaff', '1'), L('<b>Cartão</b>: um passo do processo. Toque na ordem certa', '<b>Card</b>: one step of the process. Tap in the right order')], [icone('#22c97a', '✓'), L('<b>Verde</b>: passo certo · +5', '<b>Green</b>: right step · +5')], [icone('#ff4d6d', '✗'), L('<b>Vermelho</b>: fora de ordem · −5', '<b>Red</b>: out of order · −5')], [icone('#ffd54a', '?'), L('<b>Intruso</b> (fase 3): não faz parte do processo, ignore', '<b>Intruder</b> (stage 3): not part of the process, skip it')]],
+      fases: [{ nome: L('4 passos', '4 steps'), dica: L('Toque nos 4 passos na ordem certa.', 'Tap the 4 steps in the right order.'), obj: L('Monte o processo na ordem', 'Build the process in order') },
+        { nome: L('5 passos', '5 steps'), dica: L('Processos maiores, com 5 passos. Pense no que vem antes.', 'Bigger processes, 5 steps. Think about what comes first.'), obj: L('5 passos, na ordem', '5 steps, in order') },
+        { nome: L('Tem intruso!', 'Intruder!'), dica: L('Apareceu um passo que não serve pra nada. Não toque nele!', 'A useless step showed up. Do not tap it!'), obj: L('Na ordem, e sem tocar no intruso', 'In order, and skip the intruder') }],
+      regra: [L('Toque nos passos na ordem certa', 'Tap the steps in the right order')],
+      licao: L('Processo bem desenhado é metade do sistema pronto. Antes de programar, o Heitor desenha a ordem certa das coisas com quem vive a rotina.', 'A well-designed process is half the system done. Before coding, Heitor maps the right order of things with the people who live the routine.'),
+      ctl: L('◀ ▶ ▲ ▼ escolher · Ⓐ confirmar · ou toque no cartão', '◀ ▶ ▲ ▼ pick · Ⓐ confirm · or tap the card'),
+      cursor: (s) => { const [x, y] = POS(s.sel, s.cards.length); return [x + 48, y - 4]; },
+      init(s) { s.sel = 0; nova(s); },
+      novaFase(s) { nova(s); },
+      update(s, dt) { s.cards.forEach((c) => { if (c.erro > 0) c.erro -= dt; }); },
+      tecla(s, k, api) { const n = s.cards.length; if (k === 'esq') s.sel = (s.sel + n - 1) % n; if (k === 'dir') s.sel = (s.sel + 1) % n; if (k === 'cima') s.sel = (s.sel + n - 3) % n; if (k === 'baixo') s.sel = (s.sel + 3) % n; if (k !== 'acao') som.tique(); else escolhe(s, s.sel, api); },
+      clique(s, x, y, api) { s.cards.forEach((c, i) => { const [cx, cy] = POS(i, s.cards.length); if (x >= cx && x <= cx + 96 && y >= cy && y <= cy + 56) { s.sel = i; escolhe(s, i, api); } }); },
+      draw(g, s, api) {
+        g.fillStyle = '#1d3a2e'; g.fillRect(0, 0, GW, GH); g.fillStyle = '#244a3a'; g.fillRect(0, 0, GW, 48); g.fillStyle = '#9a6a3c'; g.fillRect(0, 46, GW, 3);
+        api.texto(L('Processo:', 'Process:'), GW / 2, 8, { tam: 8, cor: '#cfe8d8' }); api.texto(s.seq.t, GW / 2, 20, { tam: 14, cor: '#ffffff' });
+        s.cards.forEach((c, i) => {
+          const [x, y] = POS(i, s.cards.length), tremo = c.erro > 0 ? Math.round(Math.sin(c.erro * 60) * 2) : 0;
+          g.fillStyle = s.sel === i ? '#ffd54a' : '#0e1f18'; g.fillRect(x - 2 + tremo, y - 2, 100, 60);
+          g.fillStyle = c.feito ? '#22c97a' : c.erro > 0 ? '#ff4d6d' : '#efeaff'; g.fillRect(x + tremo, y, 96, 56);
+          const linhas = quebraTxt(c.txt, 15); linhas.forEach((l, k) => api.texto(l, x + 48 + tremo, y + 28 - linhas.length * 6 + k * 12, { tam: 9, cor: '#1b1424', sombra: false }));
+          if (c.feito) api.texto(String(c.ordem), x + 88, y + 4, { tam: 8, cor: '#0e1f18', sombra: false });
+        });
+      },
+    };
+    function quebraTxt(t, n) { const r = []; let l = ''; t.split(' ').forEach((w) => { if ((l + ' ' + w).trim().length > n) { r.push(l.trim()); l = w; } else l += ' ' + w; }); if (l.trim()) r.push(l.trim()); return r; }
+    function nova(s) {
+      s.seq = sorteia(s.nivel === 1 ? SEQ5 : s.nivel === 2 ? [...SEQ, ...SEQ5] : SEQ); s.prox = 0; s.t0 = s.t;
+      const cards = s.seq.p.map((txt, i) => ({ txt, ordem: i + 1, feito: false, erro: 0 }));
+      if (s.nivel === 2) cards.push({ txt: sorteia(INTRUSOS), ordem: 0, intruso: true, feito: false, erro: 0 });
+      s.cards = cards.sort(() => Math.random() - 0.5); s.sel = 0;
+    }
+    function escolhe(s, i, api) {
+      const c = s.cards[i]; if (!c || c.feito) return; const [x, y] = POS(i, s.cards.length);
+      if (!c.intruso && c.ordem === s.prox + 1) { c.feito = true; s.prox++; api.soma(5, x + 48, y); if (s.prox >= s.seq.p.length) { const rap = Math.max(0, Math.round(12 - (s.t - s.t0))); api.soma(15 + rap, GW / 2, 30, `+${15 + rap} ✔`); setTimeout(() => nova(s), 350); } }
+      else { c.erro = 0.4; api.soma(-5, x + 48, y); api.msg(c.intruso ? L('Esse passo é intruso: não faz parte do processo!', 'That step is an intruder: not part of the process!') : L('Fora de ordem! O que vem antes?', 'Out of order! What comes first?')); }
+    }
+  };
+  const JOGOS = { refeitorio, estoque, radio, gsi, agenda, studio, licencas, cobrinha, padaria, faculdade };
   return {
     async jogar(id) {
       let r;

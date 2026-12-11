@@ -168,7 +168,7 @@ export function criarCaptura(raiz, ctx) {
         a: () => { if (s.fase === 'mira') return joga(); if (opcoes.length) escolhe(sel); },
         b: () => { if (['menu', 'fugiu', 'cupom'].includes(s.fase)) sair(s.fase === 'cupom' ? { pegou: B.id } : null); },
       });
-      raiz.querySelector('#bx').addEventListener('click', () => { if (!['voa', 'suga', 'sacode'].includes(s.fase)) sair(null); });
+      raiz.querySelector('#bx').addEventListener('click', () => { if (!['voa', 'suga', 'sacode'].includes(s.fase)) sair(s.fase === 'pegou' || s.fase === 'cupom' ? { pegou: B.id } : null); });
       function sair(r) { if (!vivo) return; vivo = false; cancelAnimationFrame(raf); solta(); raiz.classList.remove('on'); raiz.innerHTML = ''; ativo = false; resolve(r); }
     });
   }

@@ -358,3 +358,96 @@ export const BALOES_FESTA = {
   pt: ['Natal em Aracaju: 31 graus e neve de mentirinha.', 'Amigo secreto da firma: ganhei uma planilha.', 'Meta pra o ano novo: parar de usar planilha. De novo.', 'Panetone ou chocotone? Os dois, é Natal.', 'Já pulei sete ondas. A oitava era o sinal da internet.', 'Feliz Natal! Que seu deploy de fim de ano seja tranquilo.', 'Ano novo, sistema novo, vale de papel nunca mais!', 'Papai Noel usa GPS? Diz que o trenó é da GSI.'],
   en: ['Christmas in Aracaju: 31 °C and pretend snow.', 'Office secret Santa: I got a spreadsheet.', 'New year goal: stop using spreadsheets. Again.', 'Panettone or chocottone? Both, it is Christmas.', 'Merry Christmas! May your end-of-year deploy be calm.', 'New year, new system, no more paper vouchers!'],
 };
+
+// ---------- novos moradores: Dona Memorando, Seu Chamado, a padaria e a faculdade ----------
+Object.assign(CONV_NPC, {
+  memorando: {
+    pt: { abre: ['Bom dia! Vim protocolar um memorando. Trouxe o carimbo, a almofada e três vias.', 'A última via sumiu em 2019. Até hoje ninguém sabe se foi aprovado.'],
+      ops: [
+        { r: 'Por que some tanto papel?', f: ['Passa de mesa em mesa. Cada um põe numa pilha diferente.', '@E ninguém sabe em que etapa ele parou, nem qual é o número certo.'] },
+        { r: 'Como ficaria no sistema?', f: ['@O Heitor fez um fluxo de memorandos no Google Workspace, na TV Atalaia.', '@O número sai num clique, cada etapa aprova na sua vez e o memorando fica arquivado no Drive.', 'Sem carimbo?', '@Sem carimbo. Mas pode guardar ele de lembrança.'] },
+        { r: 'Mas e quem gosta de papel?', f: ['Eu gosto do cheirinho de papel novo…', '@Pode imprimir quando quiser. A diferença é que o original não se perde mais.'] },
+      ], fim: 'Vou aposentar o carimbo. Ele merece descanso.' },
+    en: { abre: ['Good morning! I came to file a memo. I brought the stamp, the ink pad and three copies.', 'The last copy vanished in 2019. Nobody knows if it was ever approved.'],
+      ops: [
+        { r: 'Why does paper vanish so much?', f: ['It goes desk to desk. Everyone puts it in a different pile.', '@And nobody knows which step it stopped at, or what the right number is.'] },
+        { r: 'How would it work in a system?', f: ['@Heitor built a memo workflow on Google Workspace at TV Atalaia.', '@The number comes in one click, each step approves in turn and the memo is filed in Drive.', 'No stamp?', '@No stamp. But you can keep it as a souvenir.'] },
+        { r: 'What about people who love paper?', f: ['I love the smell of new paper…', '@Print it whenever you want. The difference is that the original never gets lost.'] },
+      ], fim: 'I will retire the stamp. It deserves a rest.' },
+  },
+  chamado: {
+    pt: { abre: ['Opa! Abri um chamado porque o mouse está sem pilha.', 'E outro porque abri o primeiro sem querer. E um terceiro pra cancelar o segundo.'],
+      ops: [
+        { r: 'O que é um chamado?', f: ['É o pedido de ajuda pro TI. Fica tudo registrado no GLPI.', '@E o problema é quando o e-mail do chamado chega todo feio e ninguém entende o que fazer.'] },
+        { r: 'O que o Heitor mudou?', f: ['@Na TV Atalaia ele redesenhou os e-mails do GLPI: sete modelos com a marca da empresa.', '@Cada e-mail tem um botão só, com a próxima ação. A pessoa bate o olho e sabe o que fazer.'] },
+        { r: 'E deu certo?', f: ['Agora eu leio o e-mail inteiro. Antes eu só via "Ticket #48213" e entrava em pânico.', '@Esse é o ponto: informação clara poupa ligação, retrabalho e pânico.'] },
+      ], fim: 'Vou fechar meus três chamados. E abrir um pra agradecer.' },
+    en: { abre: ['Hey! I opened a ticket because my mouse ran out of battery.', 'And another because I opened the first by accident. And a third to cancel the second.'],
+      ops: [
+        { r: 'What is a ticket?', f: ['It is the help request to IT. Everything is logged in GLPI.', '@The problem is when the ticket email arrives ugly and nobody knows what to do.'] },
+        { r: 'What did Heitor change?', f: ['@At TV Atalaia he redesigned the GLPI emails: seven templates with the company brand.', '@Each email has a single button with the next action. One look and you know what to do.'] },
+        { r: 'Did it work?', f: ['Now I read the whole email. I used to see "Ticket #48213" and panic.', '@That is the point: clear information saves calls, rework and panic.'] },
+      ], fim: 'I will close my three tickets. And open one to say thanks.' },
+  },
+  padeiro: {
+    pt: { abre: ['Bem-vindo à Pão de Bit! Pão quentinho, café passado e Wi-Fi de graça.', 'A senha do Wi-Fi é "paocomovo". Tudo minúsculo.'],
+      ops: [
+        { r: 'Qual o maior problema aqui?', f: ['Sete da manhã a fila vai até a calçada. Um pede pão, outro café, outro bolo…', 'Se eu erro um pedido, o cliente reclama e a fila para.', '@Pedido anotado certo é metade do atendimento. Bora treinar no balcão?'] },
+        { r: 'Por que "Pão de Bit"?', f: ['Meu filho é programador. Ele disse que pão bom é 100% bit… quer dizer, bom.', '@Acho que ele quis dizer "byte". Mas "Pão de Byte" soa estranho mesmo.'] },
+      ], fim: 'Volta amanhã que tem pão de queijo saindo às seis!' },
+    en: { abre: ['Welcome to Pão de Bit! Warm bread, fresh coffee and free Wi-Fi.', 'The Wi-Fi password is "breadwithegg". All lowercase.'],
+      ops: [
+        { r: 'What is the biggest problem here?', f: ['At 7 am the line goes out the door. One wants bread, another coffee, another cake…', 'If I get an order wrong, the client complains and the line stops.', '@A correct order is half the service. Want to practice at the counter?'] },
+        { r: 'Why "Pão de Bit"?', f: ['My son is a programmer. He said good bread is 100% bit… I mean, good.', '@I think he meant "byte". But "Bread of Byte" does sound odd.'] },
+      ], fim: 'Come back tomorrow, cheese bread comes out at six!' },
+  },
+  freguesa: {
+    pt: { abre: ['Todo dia eu peço a mesma coisa: pão na chapa e café com leite.', 'E todo dia vem errado. Hoje veio bolo. Nem reclamei, tava bom.'],
+      ops: [
+        { r: 'Isso acontece muito?', f: ['A fila é grande e o pedido é gritado. Aí vira telefone sem fio.', '@Com o pedido registrado, ninguém precisa adivinhar. É a mesma lógica dos pedidos da GSI.'] },
+      ], fim: 'Se vier certo amanhã, eu desconfio.' },
+    en: { abre: ['Every day I order the same: toasted bread and coffee with milk.', 'And every day it comes wrong. Today I got cake. I did not complain, it was good.'],
+      ops: [
+        { r: 'Does that happen a lot?', f: ['The line is long and orders are shouted. It turns into a game of telephone.', '@With the order recorded, nobody has to guess. Same logic as the GSI orders.'] },
+      ], fim: 'If it comes right tomorrow, I will get suspicious.' },
+  },
+  professora: {
+    pt: { abre: ['Bem-vindo à sala de Sistemas de Informação! Hoje a aula é sobre processos.', 'Antes de escrever uma linha de código, a gente desenha o passo a passo.'],
+      ops: [
+        { r: 'Por que o processo vem antes?', f: ['Porque sistema que automatiza bagunça só faz bagunça mais rápido.', '@Exatamente. Primeiro eu entendo a rotina com quem vive ela. Depois desenho, construo e testo.'] },
+        { r: 'O Heitor foi aluno daqui?', f: ['Turma de 2025. A foto está no mural da parede, ó.', 'Hoje ele escreve teste automatizado pra tudo que pode dar errado.'] },
+      ], fim: 'Agora vai pro quadro e me monta um processo na ordem certa!' },
+    en: { abre: ['Welcome to the Information Systems room! Today the class is about processes.', 'Before writing a single line of code, we draw the step by step.'],
+      ops: [
+        { r: 'Why does process come first?', f: ['Because a system that automates a mess just makes a faster mess.', '@Exactly. First I understand the routine with the people who live it. Then I design, build and test.'] },
+        { r: 'Was Heitor a student here?', f: ['Class of 2025. The photo is on the wall board, look.', 'Now he writes automated tests for everything that can go wrong.'] },
+      ], fim: 'Now go to the board and build a process in the right order!' },
+  },
+  calouro: {
+    pt: { abre: ['Primeiro semestre! Já instalei 14 linguagens de programação e não sei usar nenhuma.', 'Quanto tempo leva pra virar dev?'],
+      ops: [
+        { r: 'Dica pra quem está começando?', f: ['@Escolha um problema de verdade e resolva. Pode ser o da padaria aqui do lado.', '@Você aprende mais terminando um projeto pequeno que começando dez grandes.'] },
+        { r: 'O Heitor começou como?', f: ['Dizem que foi no suporte técnico e redes, antes até da faculdade.', '@Foi. Atender cliente com problema ensina a pensar no que importa pra ele, não só no código.'] },
+      ], fim: 'Vou desinstalar 13 linguagens. Começo amanhã.' },
+    en: { abre: ['First semester! I installed 14 programming languages and I cannot use any of them.', 'How long does it take to become a dev?'],
+      ops: [
+        { r: 'Tips for beginners?', f: ['@Pick a real problem and solve it. It can be the bakery next door.', '@You learn more finishing one small project than starting ten big ones.'] },
+        { r: 'How did Heitor start?', f: ['They say in tech support and networks, even before college.', '@That is right. Serving clients with problems teaches you to focus on what matters to them, not just the code.'] },
+      ], fim: 'I will uninstall 13 languages. Starting tomorrow.' },
+  },
+});
+Object.assign(PIADAS, {
+  memorando: { pt: { r: '😂 Mito ou verdade?', f: ['Documento só vale se tiver carimbo!', '@O carimbo é bonito, mas quem garante é o registro: quem aprovou, quando e em que etapa.', 'Então meu carimbo de patinho não tem valor legal?', '@Valor sentimental. E isso ninguém tira.'] }, en: { r: '😂 Myth or truth?', f: ['A document only counts if it is stamped!', '@Stamps are nice, but the record is what counts: who approved, when and at which step.', 'So my duck stamp has no legal value?', '@Sentimental value. Nobody can take that away.'] } },
+  chamado: { pt: { r: '😂 Mito ou verdade?', f: ['Desligar e ligar de novo resolve tudo.', '@Resolve muita coisa, é verdade. Mas abre o chamado mesmo assim, que aí o TI descobre por que travou.', 'Eu desliguei o roteador da firma inteira. Resolveu meu problema e criou o de todo mundo.'] }, en: { r: '😂 Myth or truth?', f: ['Turning it off and on again fixes everything.', '@It fixes a lot, true. But open the ticket anyway so IT learns why it froze.', 'I turned off the whole office router. Fixed my problem and created everyone else\'s.'] } },
+  padeiro: { pt: { r: '😂 Mito ou verdade?', f: ['Padaria não precisa de sistema, é só pão!', '@São 400 pães por manhã, três fornadas e fiado na caderneta. Isso é logística!', 'Falando em fiado… o Seu Botãozinho me deve desde março.'] }, en: { r: '😂 Myth or truth?', f: ['A bakery does not need a system, it is just bread!', '@400 loaves a morning, three batches and a tab notebook. That is logistics!', 'Speaking of tabs… Mr. Little Button owes me since March.'] } },
+  professora: { pt: { r: '😂 Mito ou verdade?', f: ['Quem é bom em matemática vira bom programador.', '@Ajuda, mas o principal é saber quebrar um problema grande em passos pequenos.', 'E ter paciência com ponto e vírgula. Muita paciência.'] }, en: { r: '😂 Myth or truth?', f: ['People good at math become good programmers.', '@It helps, but the key is breaking a big problem into small steps.', 'And patience with semicolons. Lots of patience.'] } },
+  calouro: { pt: { r: '😂 Mito ou verdade?', f: ['Programador trabalha de pijama o dia todo.', '@Às vezes. Mas reunião com cliente pede pelo menos a camisa de botão.', 'Camisa em cima, pijama embaixo. Entendi o esquema.'] }, en: { r: '😂 Myth or truth?', f: ['Programmers work in pajamas all day.', '@Sometimes. But client meetings call for at least a button shirt.', 'Shirt on top, pajamas below. Got it.'] } },
+});
+Object.assign(BALOES, {
+  memorando: { pt: ['Três vias, dois carimbos e uma oração.', 'Memorando nº 047/2019… alguém viu?', 'Aprovado? Reprovado? Perdido?'], en: ['Three copies, two stamps and a prayer.', 'Memo no. 047/2019… anyone seen it?', 'Approved? Rejected? Lost?'] },
+  chamado: { pt: ['Chamado aberto: o café acabou.', 'Já tentou desligar e ligar?', 'Ticket #48213: prioridade "pra ontem".'], en: ['Ticket opened: coffee ran out.', 'Have you tried turning it off and on?', 'Ticket #48213: priority "yesterday".'] },
+});
+Object.assign(BALOES_EXTRA, {
+  memorando: { pt: ['Meu carimbo tem nome: Carimbildo.', 'Arquivo morto? Mortinho de saudade.', 'Fluxo no Drive e eu aqui com a almofada de tinta.'], en: ['My stamp has a name: Stampy.', 'Dead archive? Dead of nostalgia.'] },
+  chamado: { pt: ['Abri chamado pra pedir pra abrir chamado.', 'O e-mail novo do GLPI tem botão! Cliquei três vezes.', 'Prioridade alta: o mouse tá lento.'], en: ['Opened a ticket to ask how to open tickets.', 'The new GLPI email has a button! I clicked it three times.'] },
+});
