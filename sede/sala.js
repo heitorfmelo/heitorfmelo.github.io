@@ -4,7 +4,9 @@ import { O, iso, tela2tile, px, poly, linha, tom, caixa, paredeE, paredeD, piso,
 
 export const CW = 448, CH = 344;
 const W = 14, H = 12, WH = 112;
-O.x = CW / 2 - (W - H) * 8; O.y = Math.round((CH - (WH + (W + H) * 8)) / 2 + WH) + 6;
+const OX = CW / 2 - (W - H) * 8, OY = Math.round((CH - (WH + (W + H) * 8)) / 2 + WH) + 6;
+const origem = () => { O.x = OX; O.y = OY; }; origem();
+export const PORTA_SALA = [0, 7]; // porta na parede esquerda: sai para a Vila
 
 // estações: footprint (x,y,w,d), tile de uso (u) e direção do boneco ao usar
 export const ESTACOES = [
@@ -30,11 +32,13 @@ export function criarSala(canvas, op = {}) {
   const g = canvas.getContext('2d'); canvas.width = CW; canvas.height = CH; g.imageSmoothingEnabled = false;
   // câmera: segue o Heitor e nunca deixa a sala fora de enquadramento
   const cam = { x: 0, y: 0, vw: CW, vh: CH, s: 1, topo: 0, base: 0, pronta: false };
+  let ativa = true;
   function ajusta() {
     const a = op.area(); if (!a.w || !a.h) return;
     const fit = Math.min(a.w / CW, (a.h - a.topo * 0.5) / CH);
     let s = fit; if (a.w < 720) s = Math.max(fit, Math.min((a.h - a.topo) / (CH * 0.82), a.w / (CW * 0.66)));
     cam.s = s; cam.vw = Math.ceil(a.w / s); cam.vh = Math.ceil(a.h / s); cam.topo = a.topo / s; cam.base = (a.base || 0) / s;
+    if (!ativa) return;
     canvas.width = cam.vw; canvas.height = cam.vh; canvas.style.width = a.w + 'px'; canvas.style.height = a.h + 'px'; g.imageSmoothingEnabled = false; cam.pronta = false;
   }
   function moveCam(dt) {
@@ -119,6 +123,9 @@ export function criarSala(canvas, op = {}) {
     [['#5fd3ff', 1.35, 70], ['#ff8a3d', 2.15, 72], ['#22c97a', 2.95, 69], ['#ffd54a', 1.55, 58], ['#ff6bd6', 2.4, 57], ['#a98cff', 3.2, 59]].forEach(([c, x, z]) => { paredeD(g, x, x + 0.55, z - 8, z, '#ffffff'); paredeD(g, x + 0.05, x + 0.5, z - 7, z - 2, c); px(g, ...iso(x + 0.27, 0, z + 1), '#e2453a'); });
     // relógio de parede
     { const [cx, cy] = iso(12.6, 0, 96); g.fillStyle = '#f4f2ff'; g.beginPath(); g.ellipse(cx, cy, 6, 7, 0, 0, 7); g.fill(); g.fillStyle = '#1b1424'; const a = (clima.hora % 12) / 12 * Math.PI * 2; linha(g, cx, cy, cx + Math.sin(a) * 3, cy - Math.cos(a) * 3, '#1b1424'); const mm = ((clima.hora * 60) % 60) / 60 * Math.PI * 2; linha(g, cx, cy, cx + Math.sin(mm) * 5, cy - Math.cos(mm) * 5, '#e2453a'); }
+    // porta para a rua (parede esquerda) com tapetinho
+    paredeE(g, 7.05, 7.95, 0, 58, '#1b1424'); paredeE(g, 7.15, 7.85, 0, 54, '#5a3a2a'); paredeE(g, 7.2, 7.8, 30, 50, '#ffd88a'); px(g, ...iso(0, 7.75, 26), '#ffd54a', 2, 2);
+    { const [x, y] = iso(0, 7.5, 66 + Math.sin(t * 3) * 1.5); g.fillStyle = '#ffd54a'; g.fillRect(x - 2, y - 6, 4, 5); g.fillRect(x - 1, y - 1, 2, 2); }
     // lagartixa na parede esquerda
     const [gx, gy] = iso(0, lag.y, lag.z); lagartixa(g, gx - 4, gy, lag.esp);
   }
@@ -126,6 +133,7 @@ export function criarSala(canvas, op = {}) {
     for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) { const c = (x + y) % 2 ? '#8a5e3c' : '#93663f'; piso(g, x, y, c); }
     for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) { const [a, b] = [iso(x, y + 0.5), iso(x + 1, y + 0.5)]; linha(g, ...a, ...b, '#7c5434'); }
     // tapete com o símbolo
+    piso(g, 0, 7.1, '#c2416b', 0.9, 0.8);
     piso(g, 4.5, 4.5, '#2a2a5e', 5, 4); piso(g, 4.8, 4.8, '#3c3a84', 4.4, 3.4); piso(g, 5.2, 5.2, '#2a2a5e', 3.6, 2.6);
     piso(g, 6.4, 5.7, '#5fd3ff', 0.7, 0.7); piso(g, 7.2, 6.1, '#a98cff', 0.7, 0.7);
     // garagem: piso de concreto até a porta
@@ -258,7 +266,7 @@ export function criarSala(canvas, op = {}) {
     tempo += dt;
     // Heitor
     const movendo = anda(eu, dt, 4.2);
-    if (!movendo) { eu.quadro = 0; eu.parado += dt; if (eu.alvo) { const a = eu.alvo; eu.alvo = null; const e = ESTACOES.find((s) => s.id === a); if (e) eu.dir = e.dir; aoChegar(a); } } else eu.parado = 0;
+    if (!movendo) { eu.quadro = 0; eu.parado += dt; if (eu.alvo) { const a = eu.alvo; eu.alvo = null; if (a === 'porta') { eu.dir = 'nw'; op.aoPorta(); } else { const e = ESTACOES.find((s) => s.id === a); if (e) eu.dir = e.dir; aoChegar(a); } } } else eu.parado = 0;
     if (eu.tAcao > 0) { eu.tAcao -= dt; if (eu.tAcao <= 0) eu.acao = null; }
     if (usando) { tUso += dt; if (tUso > 3) usando = null; }
     if (caminhaoT > 0) caminhaoT -= dt * 0.6; if (ledVerde > 0) ledVerde -= dt; if (bandeira > 0) bandeira -= dt; if (cafeVapor > 0) cafeVapor -= dt; if (papQ > 0) papQ -= dt;
@@ -320,17 +328,20 @@ export function criarSala(canvas, op = {}) {
       const [x0, y0, w, d] = e.fp; const a = iso(x0, y0 + d), b = iso(x0 + w, y0), top = iso(x0 + w / 2, y0 + d / 2, z);
       hits.push({ id: e.id, tipo: 'estacao', x0: a[0], x1: b[0], y0: top[1], y1: iso(x0 + w, y0 + d)[1] });
     });
+    { const [cx, cy] = iso(0, 7.5, 74); const r = etiqueta(g, op.nome('porta'), cx, cy - 12, { cor: '#1b1424', fundo: '#ffd54a' }); hits.push({ id: 'porta', tipo: 'estacao', ...r }); const a = iso(0, 7, 58), b = iso(0, 8, 0); hits.push({ id: 'porta', tipo: 'estacao', x0: Math.min(a[0], b[0]) - 4, x1: Math.max(a[0], b[0]) + 4, y0: a[1], y1: b[1] }); }
+    { const a = iso(1.1, 0, 84), b = iso(3.9, 0, 50); const r = etiqueta(g, op.nome('mural'), (a[0] + b[0]) / 2, a[1] - 14, { borda: '#ffd54a' }); hits.push({ id: 'mural', tipo: 'bicho', ...r }); hits.push({ id: 'mural', tipo: 'bicho', x0: a[0], x1: b[0], y0: a[1], y1: b[1] }); }
     // bichos e segredos clicáveis
     const add = (id, x, y, z, r) => { const [cx, cy] = iso(x, y, z); hits.push({ id, tipo: 'bicho', x0: cx - r, x1: cx + r, y0: cy - r * 1.6, y1: cy + 2 }); };
     add('gato', gatoS.px + 0.5, gatoS.py + 0.5, 0, 8); add('cachorro', cao.px + 0.5, cao.py + 0.5, 0, 9); add('papagaio', 4.5, 0.4, 44, 8); add('aquario', 1, 11.5, 24, 14); add('cafe', 5.5, 0.5, 30, 9);
     if (hover && op.dica) { const h = hits.find((x) => x.id === hover); if (h && h.tipo === 'bicho') etiqueta(g, op.nome(hover), (h.x0 + h.x1) / 2, h.y0 - 14, { fundo: 'rgba(255,255,255,.92)', cor: '#1b1424' }); }
   }
   function coracao(x, y) { const m = ['.k.k.', 'krkrk', 'krrrk', '.krk.', '..k..']; for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) { const c = m[j][i]; if (c !== '.') { g.fillStyle = c === 'k' ? '#5a1020' : '#ff4d6d'; g.fillRect(Math.round(x - 2 + i), Math.round(y + j), 1, 1); } } }
-  function loop(t) { const dt = Math.min(0.05, (t - ult) / 1000); ult = t; atualiza(dt); moveCam(dt); desenha(); requestAnimationFrame(loop); }
+  function loop(t) { const dt = Math.min(0.05, (t - ult) / 1000); ult = t; if (ativa) { origem(); atualiza(dt); moveCam(dt); desenha(); } requestAnimationFrame(loop); }
   requestAnimationFrame(loop);
 
   // ---------- entrada ----------
   function irPara(id) {
+    if (id === 'porta') { if (eu.x === PORTA_SALA[0] && eu.y === PORTA_SALA[1] && !eu.rota.length) return op.aoPorta(); const r = caminho([eu.x, eu.y], PORTA_SALA); if (r) { eu.rota = r; eu.alvo = 'porta'; } return; }
     const e = ESTACOES.find((s) => s.id === id); if (!e) return;
     selecionada = id;
     if (eu.x === e.u[0] && eu.y === e.u[1] && !eu.rota.length) { eu.dir = e.dir; aoChegar(id); return; }
@@ -339,8 +350,9 @@ export function criarSala(canvas, op = {}) {
   function andarAte(tx, ty) { if (!livre(tx, ty)) return; const r = caminho([eu.x, eu.y], [tx, ty]); if (r) { eu.rota = r; eu.alvo = null; selecionada = null; } }
   function passo(dx, dy) {
     if (eu.rota.length > 1) return;
-    const bx = eu.rota.length ? eu.rota[eu.rota.length - 1][0] : eu.x, by = eu.rota.length ? eu.rota[eu.rota.length - 1][1] : eu.y;
+    const bx = eu.rota.length ? eu.rota[0][0] : eu.x, by = eu.rota.length ? eu.rota[0][1] : eu.y;
     eu.dir = dirDe(dx, dy); const nx = bx + dx, ny = by + dy;
+    if (bx === PORTA_SALA[0] && by === PORTA_SALA[1] && dx === -1 && !eu.rota.length) { op.aoPorta(); return; }
     if (livre(nx, ny)) { eu.rota.push([nx, ny]); eu.alvo = null; const est = ESTACOES.find((s) => s.u[0] === nx && s.u[1] === ny); if (est) eu.alvo = est.id; }
   }
   function noPonto() { return ESTACOES.find((s) => s.u[0] === eu.x && s.u[1] === eu.y && !eu.rota.length); }
@@ -358,11 +370,13 @@ export function criarSala(canvas, op = {}) {
   }
   function coordInterna(ev) { const r = canvas.getBoundingClientRect(); return [((ev.clientX - r.left) / r.width) * cam.vw + Math.round(cam.x), ((ev.clientY - r.top) / r.height) * cam.vh + Math.round(cam.y)]; }
   function acha(x, y) { for (let i = hits.length - 1; i >= 0; i--) { const h = hits[i]; if (h.tipo === 'bicho' && x >= h.x0 && x <= h.x1 && y >= h.y0 && y <= h.y1) return h; } for (const h of hits) if (h.tipo === 'estacao' && x >= h.x0 && x <= h.x1 && y >= h.y0 && y <= h.y1) return h; return null; }
-  canvas.addEventListener('pointermove', (ev) => { const [x, y] = coordInterna(ev); const h = acha(x, y); hover = h ? h.id : null; canvas.style.cursor = h ? 'pointer' : 'default'; });
+  canvas.addEventListener('pointermove', (ev) => { if (!ativa) return; origem(); const [x, y] = coordInterna(ev); const h = acha(x, y); hover = h ? h.id : null; canvas.style.cursor = h ? 'pointer' : 'default'; });
   canvas.addEventListener('pointerleave', () => { hover = null; });
   canvas.addEventListener('click', (ev) => {
-    op.gesto && op.gesto();
+    if (!ativa) return; origem(); op.gesto && op.gesto();
     const [x, y] = coordInterna(ev); const h = acha(x, y);
+    if (h && h.id === 'porta') { if (eu.x === PORTA_SALA[0] && eu.y === PORTA_SALA[1] && !eu.rota.length) op.aoPorta(); else { const r = caminho([eu.x, eu.y], PORTA_SALA); if (r) { eu.rota = r; eu.alvo = 'porta'; } else if (eu.x === PORTA_SALA[0] && eu.y === PORTA_SALA[1]) op.aoPorta(); } return; }
+    if (h && h.id === 'mural') { op.aoMural && op.aoMural(); return; }
     if (h && h.tipo === 'bicho') { clicaBicho(h.id); return; }
     if (h && h.tipo === 'estacao') { if (noPonto() && noPonto().id === h.id) aoClique(h.id, true); else { irPara(h.id); aoClique(h.id, false); } return; }
     const [tx, ty] = tela2tile(x, y); andarAte(Math.floor(tx), Math.floor(ty));
@@ -370,10 +384,15 @@ export function criarSala(canvas, op = {}) {
 
   return {
     ajusta, irPara, passo, usar, noPonto, clicaBicho, eu,
+    ativar(b, de) { ativa = b; if (b) { origem(); if (de) { eu.x = eu.px = de[0]; eu.y = eu.py = de[1]; eu.dir = de[2] || 'se'; eu.rota.length = 0; eu.alvo = null; } cam.pronta = false; ajusta(); } },
+    get ativa() { return ativa; },
+    quaseParado: () => !eu.rota.length || (eu.rota.length === 1 && Math.hypot(eu.rota[0][0] - eu.px, eu.rota[0][1] - eu.py) < 0.35),
+    parar() { if (eu.rota.length > 1) eu.rota.length = 1; },
+    naPorta: () => eu.x === PORTA_SALA[0] && eu.y === PORTA_SALA[1] && !eu.rota.length,
     setClima(c) { clima = { ...clima, ...c }; },
     set aoChegar(f) { aoChegar = f; }, set aoClique(f) { aoClique = f; }, set aoSegredo(f) { aoSegredo = f; }, set aoPasso(f) { aoPasso = f; },
     posTela(id) { const e = ESTACOES.find((s) => s.id === id) || { tag: { gato: [gatoS.px + 0.5, gatoS.py + 0.5, 18], cachorro: [cao.px + 0.5, cao.py + 0.5, 20], papagaio: [4.5, 0.4, 54], aquario: [1, 11.5, 40], cafe: [5.5, 0.5, 44] }[id] || [7, 6, 30] }; const [x, y, z] = e.tag; return iso(x, y, z); },
-    noite, SEGREDOS, posEu: () => iso(eu.px + 0.5, eu.py + 0.5, 14),
+    noite, SEGREDOS, posEu: () => { origem(); return iso(eu.px + 0.5, eu.py + 0.5, 14); },
     bichoPerto() {
       const ex = eu.px + 0.5, ey = eu.py + 0.5, d = (x, y) => Math.hypot(ex - x, ey - y);
       const l = [['gato', gatoS.px + 0.5, gatoS.py + 0.5], ['cachorro', cao.px + 0.5, cao.py + 0.5], ['papagaio', 4.5, 0.5], ['cafe', 5.5, 0.5], ['aquario', 1, 11.5]].map(([id, x, y]) => [id, d(x, y)]).filter(([, v]) => v < 1.7).sort((a, b) => a[1] - b[1]);

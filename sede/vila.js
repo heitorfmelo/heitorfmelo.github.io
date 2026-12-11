@@ -1,0 +1,266 @@
+// Sede Nexora · a Vila Nexora: orla de Aracaju aberta, com gente, mato alto e bugs selvagens
+// © Nexora Team · Heitor Freitas Melo
+import { O, iso, tela2tile, px, poly, linha, tom, caixa, piso, etiqueta, heitor, pessoa, passaro, caranguejo } from './pixel.js';
+
+const W = 24, H = 20;
+const VW = (W + H) * 16 + 32, VH = (W + H) * 8 + 130;
+const OX = H * 16 + 16, OY = 104;
+const origem = () => { O.x = OX; O.y = OY; };
+
+// ---------- mapa ----------
+const MATO = (x, y) => (x >= 1 && x <= 5 && y >= 10 && y <= 14) || (x >= 7 && x <= 10 && y >= 15 && y <= 18);
+const tipo = (x, y) => (x >= 20 ? 'mar' : x >= 16 ? 'areia' : x >= 14 ? 'calcada' : x >= 12 ? 'rua' : MATO(x, y) ? 'mato' : y === 2 && x >= 6 ? 'trilha' : 'grama');
+export const PREDIOS_V = [
+  { id: 'sede', fp: [1, 0, 5, 5], h: 78, cor: '#463f78', nome: ['Sede Nexora', 'Nexora HQ'] },
+  { id: 'padaria', fp: [8, 0, 3, 3], h: 48, cor: '#c56f3a', nome: ['Padaria Pão de Bit', 'Pão de Bit Bakery'] },
+  { id: 'unit', fp: [0, 16, 4, 3], h: 58, cor: '#2f5fa8', nome: ['Faculdade', 'College'] },
+];
+const COQUEIROS = [[17, 1], [18, 5], [16, 11], [18, 14], [17, 18], [0, 7], [11, 9]];
+const FIXOS = [[12, 14, 2, 3, 'caminhao'], [17, 8, 2, 1, 'quiosque'], [15, 4, 1, 1, 'banco'], [15, 16, 1, 1, 'banco'], [14, 10, 1, 1, 'placaOrla'], [6, 9, 1, 1, 'placaMato'], [14, 1, 1, 1, 'poste'], [14, 7, 1, 1, 'poste'], [14, 13, 1, 1, 'poste'], [14, 19, 1, 1, 'poste']];
+export const PORTA = [6, 2]; // pisar aqui olhando para a sede (nw) entra
+
+// moradores: cada um com uma sátira do dia a dia das empresas
+export const NPCS = [
+  { id: 'prof', casa: [8, 9], raio: 0, pal: { C: '#f4f4f8', c: '#cfd3e0', H: '#d9d2c4', h: '#b9b0a0', l: '#e9e2d3', L: '#f4f1e8', J: '#5b6472', j: '#434b57' }, cab: 'curto', oculos: true, barba: true, extra: 'prancheta' },
+  { id: 'chefe', casa: [10, 5], raio: 1, pal: { C: '#2a2d3e', c: '#1b1d2b', S: '#e8b48a', s: '#c99468', H: '#1b1424', h: '#2b2b3a', J: '#2a2d3e', j: '#1b1d2b' }, cab: 'curto', extra: 'gravata' },
+  { id: 'planilha', casa: [3, 7], raio: 1, pal: { C: '#2f8a5c', c: '#226a46', S: '#f2c9a0', H: '#7a4e2e', h: '#5e3a22', J: '#4b6aa8', j: '#3a548a' }, cab: 'careca', oculos: true, extra: 'laptop' },
+  { id: 'vale', casa: [9, 12], raio: 1, pal: { C: '#ff8a3d', c: '#d96a26', S: '#a8724a', s: '#8a5a38', H: '#1b1424', h: '#3f2618', J: '#5b6472', j: '#434b57' }, cab: 'coque', extra: 'papel' },
+  { id: 'motorista', casa: [13, 12], raio: 1, pal: { C: '#ffb020', c: '#d98e10', S: '#d9a479', s: '#b98457', R: '#ffb020', H: '#3f2618', J: '#2f3e5e', j: '#24304a' }, cab: 'bone', barba: true },
+  { id: 'estagiario', casa: [15, 13], raio: 2, pal: { C: '#a46cff', c: '#7f4fd6', S: '#f2c9a0', H: '#d9a46a', h: '#a06a3c', J: '#2f3e5e', j: '#24304a' }, cab: 'curto', extra: 'laptop' },
+  { id: 'salao', casa: [11, 1], raio: 1, pal: { C: '#ff2bd6', c: '#c21fa6', S: '#7a4e2e', s: '#5e3a22', H: '#1b1424', h: '#2b2b3a', J: '#1b1424', j: '#2b2b3a' }, cab: 'longo' },
+  { id: 'coco', casa: [17, 10], raio: 0, pal: { C: '#22c97a', c: '#1a9a5e', S: '#a8724a', s: '#8a5a38', R: '#f4f4f8', H: '#1b1424', J: '#f4f1e8', j: '#d9d2c4' }, cab: 'bone', extra: 'coco' },
+  { id: 'veterana', casa: [4, 15], raio: 1, pal: { C: '#2f5fa8', c: '#244a84', S: '#f2c9a0', H: '#a06a3c', h: '#83552f', J: '#2f3e5e', j: '#24304a' }, cab: 'longo', oculos: true },
+];
+
+export function criarVila(canvas, op = {}) {
+  const g = canvas.getContext('2d');
+  let ativa = false;
+  const cam = { x: 0, y: 0, vw: 448, vh: 344, topo: 0, base: 0, pronta: false };
+  function ajusta() {
+    const a = op.area(); if (!a.w || !a.h) return;
+    const s = a.w < 720 ? Math.max(1.6, Math.min(3, a.w / 200)) : Math.max(1.6, Math.min(2.6, a.h / 300));
+    cam.vw = Math.ceil(a.w / s); cam.vh = Math.ceil(a.h / s); cam.topo = a.topo / s; cam.base = (a.base || 0) / s; cam.pronta = false;
+    if (ativa) { canvas.width = cam.vw; canvas.height = cam.vh; canvas.style.width = a.w + 'px'; canvas.style.height = a.h + 'px'; g.imageSmoothingEnabled = false; }
+  }
+  function moveCam(dt) {
+    const [hx, hy] = iso(eu.px + 0.5, eu.py + 0.5, 16);
+    const util = cam.vh - cam.topo - cam.base;
+    let ax = hx - cam.vw / 2, ay = hy - cam.topo - util * 0.5;
+    const fx = (min, max, v, vis) => (max - min <= vis ? (min + max - vis) / 2 : Math.max(min, Math.min(max - vis, v)));
+    ax = fx(0, VW, ax, cam.vw); ay = fx(-cam.topo, VH + cam.base, ay, cam.vh);
+    if (!cam.pronta) { cam.x = ax; cam.y = ay; cam.pronta = true; } else { const k = Math.min(1, dt * 5); cam.x += (ax - cam.x) * k; cam.y += (ay - cam.y) * k; }
+  }
+
+  // ---------- ocupação ----------
+  const bloq = Array.from({ length: W }, () => new Array(H).fill(false));
+  const marca = (x, y, w, d) => { for (let i = x; i < x + w; i++) for (let j = y; j < y + d; j++) if (i >= 0 && j >= 0 && i < W && j < H) bloq[i][j] = true; };
+  PREDIOS_V.forEach((p) => marca(...p.fp)); COQUEIROS.forEach(([x, y]) => marca(x, y, 1, 1)); FIXOS.forEach(([x, y, w, d]) => marca(x, y, w, d));
+  for (let x = 20; x < W; x++) marca(x, 0, 1, H);
+  const npcs = NPCS.map((n) => ({ ...n, x: n.casa[0], y: n.casa[1], px: n.casa[0], py: n.casa[1], rota: [], dir: 'se', quadro: 0, tq: 0, t: 2 + Math.random() * 4, fala: 0 }));
+  const ocupado = (x, y, exceto) => npcs.some((n) => n !== exceto && ((n.x === x && n.y === y) || (n.rota[0] && n.rota[0][0] === x && n.rota[0][1] === y)));
+  const livre = (x, y, quem) => x >= 0 && y >= 0 && x < W && y < H && !bloq[x][y] && !ocupado(x, y, quem) && !(quem && quem !== eu && ((eu.x === x && eu.y === y) || (eu.rota[0] && eu.rota[0][0] === x && eu.rota[0][1] === y)));
+  function caminho(de, ate) {
+    const k = (x, y) => x * 100 + y, ant = new Map([[k(...de), null]]), fila = [de];
+    while (fila.length) { const [x, y] = fila.shift(); if (x === ate[0] && y === ate[1]) break;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if ((livre(nx, ny) || (nx === ate[0] && ny === ate[1] && !bloq[nx]?.[ny])) && !ant.has(k(nx, ny))) { ant.set(k(nx, ny), [x, y]); fila.push([nx, ny]); } } }
+    if (!ant.has(k(...ate))) return null; const r = []; let c = ate; while (c) { r.unshift(c); c = ant.get(k(...c)); } return r.slice(1);
+  }
+  const dirDe = (dx, dy) => (dx > 0 ? 'se' : dx < 0 ? 'nw' : dy > 0 ? 'sw' : 'ne');
+  const DELTA = { se: [1, 0], nw: [-1, 0], sw: [0, 1], ne: [0, -1] };
+
+  // ---------- estado ----------
+  const eu = { x: PORTA[0], y: PORTA[1], px: PORTA[0], py: PORTA[1], dir: 'se', rota: [], quadro: 0, tq: 0, alvo: null, parado: 0 };
+  let clima = { nuvens: 0.2, chuva: 0, trovoada: false, hora: 12 }, tempo = 0, flash = 0, tRaio = 8, balanco = null, hover = null;
+  const gaivotas = Array.from({ length: 4 }, (_, i) => ({ x: Math.random() * VW, y: 30 + Math.random() * 140, v: 14 + Math.random() * 10, f: i }));
+  const caranguejos = [{ x: 17, y: 3, v: 0.4 }, { x: 18, y: 16, v: -0.3 }];
+  const chuva = Array.from({ length: 140 }, () => ({ x: Math.random(), y: Math.random(), v: 0.9 + Math.random() * 0.6 }));
+  let jangada = 0;
+  const noite = () => (clima.hora < 6 || clima.hora >= 18.3 ? 1 : clima.hora < 6.6 ? (6.6 - clima.hora) / 0.6 : clima.hora > 17.6 ? (clima.hora - 17.6) / 0.7 : 0);
+  const hits = [];
+
+  // ---------- chão ----------
+  const COR = { grama: ['#4caf50', '#47a64b'], mato: ['#2f8f3e', '#2b863a'], trilha: ['#c9b48a', '#bfa97e'], rua: ['#4a4f5e', '#474c5a'], calcada: ['#e9e2d3', '#d9cfba'], areia: ['#f0d9a0', '#ead196'] };
+  function chao(t) {
+    // mar que continua além do mapa
+    const n = noite(), cinza = Math.min(1, clima.chuva + Math.max(0, clima.nuvens - 0.6));
+    const marC = n > 0.5 ? ['#123a66', '#0f335c'] : cinza > 0.5 ? ['#4f7590', '#4a6f88'] : ['#2b8fd1', '#2785c4'];
+    for (let x = 20; x < W + 8; x++) for (let y = -6; y < H + 6; y++) piso(g, x, y, (x + y) % 2 ? marC[0] : marC[1]);
+    for (let i = 0; i < 26; i++) { const x = 20.5 + ((i * 7.3) % 10), y = -4 + ((i * 5.1 + t * 0.4) % (H + 8)); const p = iso(x, y); g.fillStyle = 'rgba(255,255,255,.28)'; g.fillRect(p[0], p[1], 4 + (i % 3), 1); }
+    for (let x = 0; x < 20; x++) for (let y = 0; y < H; y++) { const tp = tipo(x, y), c = COR[tp]; piso(g, x, y, (x + y) % 2 ? c[0] : c[1]); }
+    // espuma da beira-mar
+    for (let y = 0; y < H; y += 0.5) { const o = Math.sin(t * 1.6 + y * 1.3) * 0.18; const a = iso(19.8 + o, y), b = iso(19.8 + o, y + 0.5); linha(g, ...a, ...b, '#ffffff'); }
+    // faixas da rua e desenho do calçadão
+    for (let y = 0; y < H; y++) { if (y % 2 === 0) piso(g, 12.93, y + 0.2, '#ffd54a', 0.14, 0.6); }
+    for (let x = 14; x < 16; x++) for (let y = 0; y < H; y++) { const p = iso(x + 0.5, y + 0.5); g.fillStyle = '#b9ad94'; g.fillRect(p[0] - 3, p[1], 6, 1); }
+    // sombra do sol pelo horário
+    if (n > 0.85) return;
+  }
+  // ---------- objetos ----------
+  function predio(p, t) {
+    const [x, y, w, d] = p.fp, n = noite();
+    caixa(g, x, y, w, d, p.h, 0, p.cor);
+    caixa(g, x - 0.1, y - 0.1, w + 0.2, d + 0.2, 6, p.h, tom(p.cor, -0.35));
+    // janelas (frente x+ e lateral y+)
+    const luz = n > 0.4 ? '#ffd88a' : '#9fd8ff';
+    for (let j = y + 0.5; j < y + d - 0.4; j += 1.2) for (let z = 18; z < p.h - 14; z += 22) { const a = iso(x + w, j, z + 12), b = iso(x + w, j + 0.7, z + 12), c = iso(x + w, j + 0.7, z), e = iso(x + w, j, z); poly(g, [a, b, c, e], luz); }
+    for (let i = x + 0.4; i < x + w - 0.4; i += 1.2) for (let z = 18; z < p.h - 14; z += 22) { const a = iso(i, y + d, z + 12), b = iso(i + 0.7, y + d, z + 12), c = iso(i + 0.7, y + d, z), e = iso(i, y + d, z); poly(g, [a, b, c, e], tom(luz, -0.15)); }
+    if (p.id === 'sede') {
+      // porta de vidro com a marca
+      const a = iso(x + w, PORTA[1], 30), b = iso(x + w, PORTA[1] + 1, 30), c = iso(x + w, PORTA[1] + 1, 0), e = iso(x + w, PORTA[1], 0); poly(g, [a, b, c, e], '#1b1424');
+      const a2 = iso(x + w, PORTA[1] + 0.1, 27), b2 = iso(x + w, PORTA[1] + 0.9, 27), c2 = iso(x + w, PORTA[1] + 0.9, 0), e2 = iso(x + w, PORTA[1] + 0.1, 0); poly(g, [a2, b2, c2, e2], n > 0.4 ? '#ffd88a' : '#5fd3ff');
+      const s = iso(x + w, PORTA[1] + 0.5, 40 + Math.sin(t * 3) * 1.5); g.fillStyle = '#ffd54a'; g.fillRect(s[0] - 2, s[1] - 6, 4, 5); g.fillRect(s[0] - 1, s[1] - 1, 2, 2);
+      // letreiro neon no topo
+      const l = iso(x + w, y + 0.6, p.h - 6); g.save(); g.translate(l[0], l[1]); g.transform(1, -0.5, 0, 1, 0, 0); g.font = 'bold 10px "Pixelify Sans"'; g.textBaseline = 'top'; g.fillStyle = n > 0.3 ? '#5fd3ff' : '#cfe6ff'; g.shadowColor = '#5fd3ff'; g.shadowBlur = n > 0.3 ? 6 : 0; g.fillText('NEXORA', 2, -12); g.restore();
+    }
+    if (p.id === 'padaria') { for (let i = 0; i < 6; i++) poly(g, [iso(x + w, y + i * 0.5, 34), iso(x + w, y + i * 0.5 + 0.5, 34), iso(x + w + 0.5, y + i * 0.5 + 0.5, 26), iso(x + w + 0.5, y + i * 0.5, 26)], i % 2 ? '#ffffff' : '#e2453a'); }
+    if (p.id === 'unit') { const l = iso(x + 0.5, y + d, p.h - 8); g.save(); g.translate(l[0], l[1]); g.transform(1, 0.5, 0, 1, 0, 0); g.font = 'bold 9px "Pixelify Sans"'; g.textBaseline = 'top'; g.fillStyle = '#ffffff'; g.fillText('FACULDADE', 0, -10); g.restore(); }
+  }
+  function coqueiro(x, y, t) {
+    const b = iso(x + 0.5, y + 0.5); const bal = Math.sin(t * 1.2 + x) * 2;
+    for (let i = 0; i < 46; i++) { const k = i / 46; g.fillStyle = i % 6 < 3 ? '#9a6a3c' : '#83552f'; g.fillRect(Math.round(b[0] + Math.sin(k * 1.6) * 6 + bal * k) - 2, b[1] - i, 4, 1); }
+    const topo = [b[0] + 6 + bal, b[1] - 46];
+    [[-16, 4], [16, 5], [-12, -6], [13, -6], [0, -9], [-6, 8], [7, 9]].forEach(([dx, dy]) => { linha(g, topo[0], topo[1], topo[0] + dx, topo[1] + dy, '#2f9a3e'); linha(g, topo[0], topo[1] + 1, topo[0] + dx, topo[1] + dy + 1, '#24803a'); linha(g, topo[0] + dx * 0.5, topo[1] + dy * 0.5 - 1, topo[0] + dx, topo[1] + dy, '#4fd16a'); });
+    g.fillStyle = '#6a4a28'; g.fillRect(topo[0] - 3, topo[1], 3, 3); g.fillRect(topo[0] + 1, topo[1] + 1, 3, 3);
+  }
+  function fixo(tp, x, y, w, d, t) {
+    const n = noite();
+    if (tp === 'caminhao') { caixa(g, x + 0.1, y + 0.1, 1.8, 1.9, 34, 4, '#f4f1ea'); caixa(g, x + 0.1, y + 0.1, 1.8, 1.9, 5, 32, '#ffb020', { contorno: false }); caixa(g, x + 0.2, y + 2, 1.6, 0.9, 22, 4, '#ffb020'); caixa(g, x + 0.3, y + 2.7, 1.4, 0.22, 9, 14, '#9fd8ff');
+      [[0.3, 0.5], [1.7, 0.5], [0.3, 2.5], [1.7, 2.5]].forEach(([a, b]) => { const p = iso(x + a, y + b, 4); g.fillStyle = '#1b1424'; g.fillRect(p[0] - 3, p[1] - 3, 6, 6); });
+      const l = iso(x + 2, y + 0.4, 28); g.save(); g.translate(l[0], l[1]); g.transform(1, -0.5, 0, 1, 0, 0); g.font = 'bold 9px "Pixelify Sans"'; g.fillStyle = '#ffb020'; g.fillText('GSI', 2, 0); g.restore(); }
+    if (tp === 'quiosque') { caixa(g, x + 0.1, y + 0.1, 1.8, 0.8, 18, 0, '#c9925a'); caixa(g, x + 0.1, y + 0.1, 1.8, 0.8, 2, 18, '#e8d39a'); const c = iso(x + 1, y + 0.5, 20); for (let k = 0; k < 4; k++) { g.fillStyle = '#3d9b4a'; g.fillRect(c[0] - 12 + k * 7, c[1] - 4, 5, 5); }
+      const m = iso(x + 1, y + 0.5, 0); linha(g, m[0], m[1], m[0], m[1] - 52, '#9aa3ad'); const top = [m[0], m[1] - 52]; for (let k = -18; k <= 18; k++) { g.fillStyle = Math.floor((k + 18) / 6) % 2 ? '#ffffff' : '#ff4d6d'; g.fillRect(top[0] + k, top[1] + Math.abs(k) * 0.35, 1, 3); } }
+    if (tp === 'banco') { caixa(g, x + 0.1, y + 0.2, 0.8, 0.6, 3, 8, '#a06a3c'); caixa(g, x + 0.15, y + 0.25, 0.1, 0.5, 8, 0, '#4a4f63', { contorno: false }); caixa(g, x + 0.75, y + 0.25, 0.1, 0.5, 8, 0, '#4a4f63', { contorno: false }); }
+    if (tp === 'poste') { const b = iso(x + 0.5, y + 0.5); g.fillStyle = '#2b2b3a'; g.fillRect(b[0] - 1, b[1] - 50, 2, 50); g.fillRect(b[0] - 1, b[1] - 50, 8, 2); g.fillStyle = n > 0.3 ? '#fff3b0' : '#d9d2c4'; g.fillRect(b[0] + 5, b[1] - 48, 4, 3); }
+    if (tp === 'placaOrla' || tp === 'placaMato') { const b = iso(x + 0.5, y + 0.5); g.fillStyle = '#5a3a2a'; g.fillRect(b[0] - 1, b[1] - 20, 2, 20); g.fillStyle = tp === 'placaMato' ? '#ffd54a' : '#2f86c9'; g.fillRect(b[0] - 11, b[1] - 30, 22, 12); g.fillStyle = '#1b1424'; g.fillRect(b[0] - 11, b[1] - 19, 22, 1); g.fillStyle = tp === 'placaMato' ? '#1b1424' : '#ffffff'; g.font = '7px "Pixelify Sans"'; g.textAlign = 'center'; g.textBaseline = 'top'; g.fillText(tp === 'placaMato' ? '! BUG' : 'ORLA', b[0], b[1] - 28); g.textAlign = 'left'; }
+  }
+  function tufo(x, y, t) {
+    const perto = Math.abs(eu.px - x) < 0.8 && Math.abs(eu.py - y) < 0.8 && eu.rota.length, b = iso(x + 0.5, y + 0.75);
+    for (let i = 0; i < 6; i++) { const ox = -10 + i * 4, sw = Math.round(Math.sin(t * 2 + x + y + i) * 1 + (perto ? Math.sin(t * 30 + i) * 2 : 0)); const h = 8 + ((i * 3 + x) % 4); linha(g, b[0] + ox, b[1] - (i % 2) * 2, b[0] + ox + sw, b[1] - h - (i % 2) * 2, i % 2 ? '#1f7a30' : '#3fb24e'); }
+    if (balanco && balanco.x === x && balanco.y === y) { for (let i = 0; i < 3; i++) { const p = [b[0] - 6 + i * 6, b[1] - 16 - Math.abs(Math.sin(t * 14 + i)) * 4]; g.fillStyle = '#ffd54a'; g.fillRect(p[0], p[1], 2, 2); } }
+  }
+  function etiquetaPessoa(n, cx, cy) {
+    const d = Math.hypot(n.px - eu.px, n.py - eu.py);
+    if (d < 3.2) { const r = etiqueta(g, op.nomeNpc(n.id), cx, cy - 44, { fundo: 'rgba(255,254,246,.95)', cor: '#1b1424' }); }
+    if (!op.falou(n.id)) { const b = Math.round(Math.sin(tempo * 6) * 1.5); g.fillStyle = '#1b1424'; g.fillRect(cx - 4, cy - 58 + b, 9, 11); g.fillStyle = '#ffd54a'; g.fillRect(cx - 3, cy - 57 + b, 7, 9); g.fillStyle = '#1b1424'; g.fillRect(cx - 1, cy - 56 + b, 2, 5); g.fillRect(cx - 1, cy - 50 + b, 2, 1); }
+  }
+
+  // ---------- movimento ----------
+  function anda(ent, dt, vel) {
+    if (!ent.rota.length) return false;
+    const [tx, ty] = ent.rota[0]; const dx = tx - ent.px, dy = ty - ent.py, d = Math.hypot(dx, dy), p = vel * dt;
+    if (dx || dy) ent.dir = dirDe(Math.sign(Math.round(dx * 10)), Math.sign(Math.round(dy * 10)));
+    if (d <= p) { ent.px = tx; ent.py = ty; ent.x = tx; ent.y = ty; ent.rota.shift(); if (ent === eu) chegouTile(); return true; }
+    ent.px += (dx / d) * p; ent.py += (dy / d) * p; ent.tq += dt; if (ent.tq > 0.14) { ent.tq = 0; ent.quadro = ent.quadro === 1 ? 2 : 1; } return true;
+  }
+  let semEncontro = 3;
+  function chegouTile() {
+    op.aoPasso && op.aoPasso();
+    if (tipo(eu.x, eu.y) === 'mato') { balanco = { x: eu.x, y: eu.y }; setTimeout(() => { balanco = null; }, 350); semEncontro--; if (semEncontro <= 0 && Math.random() < 0.16) { semEncontro = 4; eu.rota.length = 0; eu.alvo = null; op.aoEncontro && op.aoEncontro(); } }
+  }
+  function atualiza(dt) {
+    tempo += dt;
+    const movendo = anda(eu, dt, 4.4);
+    if (!movendo) { eu.quadro = 0; eu.parado += dt; if (eu.alvo) { const a = eu.alvo; eu.alvo = null; executa(a); } } else eu.parado = 0;
+    npcs.forEach((n) => {
+      if (n.fala > 0) { n.fala -= dt; n.quadro = 0; return; }
+      if (!anda(n, dt, 1.8)) { n.quadro = 0; n.t -= dt; if (n.t < 0 && n.raio) { n.t = 2 + Math.random() * 4; const opc = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [n.x + a, n.y + b]).filter(([a, b]) => Math.abs(a - n.casa[0]) <= n.raio && Math.abs(b - n.casa[1]) <= n.raio && livre(a, b, n)); if (opc.length) n.rota.push(opc[(Math.random() * opc.length) | 0]); } }
+    });
+    gaivotas.forEach((b) => { b.x += b.v * dt; if (b.x > VW + 20) { b.x = -20; b.y = 30 + Math.random() * 140; } });
+    caranguejos.forEach((c) => { c.y += c.v * dt; if (c.y < 1 || c.y > H - 1 || Math.random() < dt * 0.2) c.v *= -1; });
+    chuva.forEach((c) => { c.y += c.v * dt * 1.3; c.x -= dt * 0.06; if (c.y > 1) { c.y = 0; c.x = Math.random(); } });
+    jangada = (jangada + dt * 0.03) % 1;
+    if (clima.trovoada) { tRaio -= dt; if (tRaio < 0) { tRaio = 6 + Math.random() * 10; flash = 1; op.trovao && op.trovao(); } } if (flash > 0) flash = Math.max(0, flash - dt * 2.5);
+  }
+  function desenha() {
+    const t = tempo; g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
+    const n = noite(); g.fillStyle = n > 0.5 ? '#0b0f2e' : '#1a1640'; g.fillRect(0, 0, canvas.width, canvas.height);
+    g.setTransform(1, 0, 0, 1, -Math.round(cam.x), -Math.round(cam.y));
+    chao(t);
+    // jangada no mar
+    { const p = iso(22.5, -4 + jangada * (H + 8)); g.fillStyle = '#9a6a3c'; g.fillRect(p[0] - 7, p[1], 14, 3); g.fillStyle = '#f4f1ea'; poly(g, [[p[0], p[1] - 20], [p[0], p[1] - 1], [p[0] + 10, p[1] - 3]], '#f4f1ea'); linha(g, p[0], p[1] - 20, p[0], p[1], '#5a3a2a'); }
+    caranguejos.forEach((c) => { const p = iso(17.5, c.y); caranguejo(g, p[0] - 4, p[1] - 4, Math.floor(t * 6) % 2); });
+    const ents = [];
+    PREDIOS_V.forEach((p) => { const [x, y, w, d] = p.fp; ents.push({ p: x + w + y + d - 1, f: () => predio(p, t) }); });
+    COQUEIROS.forEach(([x, y]) => ents.push({ p: x + y + 1, f: () => coqueiro(x, y, t) }));
+    FIXOS.forEach(([x, y, w, d, tp]) => ents.push({ p: x + w + y + d - 1, f: () => fixo(tp, x, y, w, d, t) }));
+    for (let x = 0; x < 12; x++) for (let y = 0; y < H; y++) if (MATO(x, y)) ents.push({ p: x + y + 1.1, f: () => tufo(x, y, t) });
+    ents.push({ p: eu.px + eu.py + 1.05, f: () => { const [cx, cy] = iso(eu.px + 0.5, eu.py + 0.5); heitor(g, cx, cy + 2, { dir: eu.dir, quadro: eu.quadro, t }); } });
+    const marcaEu = () => { const [cx, cy] = iso(eu.px + 0.5, eu.py + 0.5); const b = Math.round(Math.sin(t * 5) * 1.5); g.fillStyle = '#0b0820'; g.fillRect(cx - 4, cy - 41 + b, 9, 2); g.fillRect(cx - 3, cy - 39 + b, 7, 2); g.fillRect(cx - 2, cy - 37 + b, 5, 2); g.fillRect(cx - 1, cy - 35 + b, 3, 2); g.fillStyle = '#5fd3ff'; g.fillRect(cx - 3, cy - 41 + b, 7, 1); g.fillRect(cx - 2, cy - 39 + b, 5, 1); g.fillRect(cx - 1, cy - 37 + b, 3, 1); };
+    npcs.forEach((nn) => ents.push({ p: nn.px + nn.py + 1.04, f: () => { const [cx, cy] = iso(nn.px + 0.5, nn.py + 0.5); pessoa(g, cx, cy + 2, { dir: nn.dir, quadro: nn.quadro, t, pal: nn.pal, cab: nn.cab, oculos: nn.oculos, barba: nn.barba, extra: nn.extra }); } }));
+    ents.sort((a, b) => a.p - b.p).forEach((e) => e.f());
+    gaivotas.forEach((b) => passaro(g, b.x, b.y, Math.sin(t * 8 + b.f) > 0));
+    marcaEu();
+    // chuva e noite
+    const cinza = Math.min(0.5, clima.chuva * 0.5 + Math.max(0, clima.nuvens - 0.7) * 0.4);
+    if (clima.chuva > 0) { g.fillStyle = 'rgba(200,220,255,.55)'; chuva.slice(0, Math.round(40 + clima.chuva * 100)).forEach((c) => g.fillRect(Math.round(cam.x + c.x * cam.vw), Math.round(cam.y + c.y * cam.vh), 1, 4)); }
+    if (n > 0 || cinza > 0) {
+      g.fillStyle = `rgba(14,16,52,${n * 0.55 + cinza * 0.35})`; g.fillRect(Math.round(cam.x), Math.round(cam.y), cam.vw, cam.vh);
+      if (n > 0) { g.globalCompositeOperation = 'lighter'; FIXOS.filter((f) => f[4] === 'poste').forEach(([x, y]) => { const [cx, cy] = iso(x + 0.7, y + 0.5, 30); const gr = g.createRadialGradient(cx, cy, 2, cx, cy, 50); gr.addColorStop(0, `rgba(255,220,140,${0.45 * n})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(cx - 50, cy - 50, 100, 100); }); g.globalCompositeOperation = 'source-over'; }
+    }
+    if (flash > 0) { g.fillStyle = `rgba(255,255,255,${flash * 0.6})`; g.fillRect(Math.round(cam.x), Math.round(cam.y), cam.vw, cam.vh); }
+    // etiquetas
+    hits.length = 0;
+    PREDIOS_V.forEach((p) => { const [x, y, w, d] = p.fp; const [cx, cy] = iso(x + w / 2, y + d / 2, p.h + 10); const r = etiqueta(g, op.lang() === 'en' ? p.nome[1] : p.nome[0], cx, cy - 16, { borda: p.id === 'sede' ? '#5fd3ff' : '#ffd54a' }); if (p.id === 'sede') hits.push({ id: 'porta', ...r }); });
+    npcs.forEach((nn) => { const [cx, cy] = iso(nn.px + 0.5, nn.py + 0.5); etiquetaPessoa(nn, cx, cy); hits.push({ id: 'npc:' + nn.id, x0: cx - 9, x1: cx + 9, y0: cy - 32, y1: cy + 2 }); });
+    { const [cx, cy] = iso(6.5, 9.5); hits.push({ id: 'placa:mato', x0: cx - 12, x1: cx + 12, y0: cy - 32, y1: cy }); const [ox, oy] = iso(14.5, 10.5); hits.push({ id: 'placa:orla', x0: ox - 12, x1: ox + 12, y0: oy - 32, y1: oy }); }
+    { const [cx, cy] = iso(PORTA[0] - 0.5, PORTA[1] + 0.5, 0); hits.push({ id: 'porta', x0: cx - 10, x1: cx + 10, y0: cy - 40, y1: cy }); }
+  }
+  let ult = performance.now();
+  function loop(t) { const dt = Math.min(0.05, (t - ult) / 1000); ult = t; if (ativa) { origem(); atualiza(dt); moveCam(dt); desenha(); } requestAnimationFrame(loop); }
+  requestAnimationFrame(loop);
+
+  // ---------- interação ----------
+  function executa(alvo) {
+    if (alvo === 'porta') { eu.dir = 'nw'; op.aoPorta && op.aoPorta(); return; }
+    if (alvo.startsWith('npc:')) { const n = npcs.find((x) => 'npc:' + x.id === alvo); if (n && Math.abs(n.x - eu.x) + Math.abs(n.y - eu.y) === 1) conversa(n); return; }
+    if (alvo.startsWith('placa:')) { op.aoPlaca && op.aoPlaca(alvo.slice(6)); }
+  }
+  function conversa(n) { eu.dir = dirDe(n.x - eu.x, n.y - eu.y); n.dir = dirDe(eu.x - n.x, eu.y - n.y); n.fala = 9999; n.rota.length = 0; op.aoNpc && op.aoNpc(n.id, () => { n.fala = 1.5; }); }
+  function vizinhoLivre(x, y) { const l = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [x + a, y + b]).filter(([a, b]) => livre(a, b)).sort((p, q) => Math.hypot(p[0] - eu.x, p[1] - eu.y) - Math.hypot(q[0] - eu.x, q[1] - eu.y)); return l[0]; }
+  function irAte(id) {
+    let destino;
+    if (id === 'porta') destino = PORTA;
+    else if (id.startsWith('npc:')) { const n = npcs.find((x) => 'npc:' + x.id === id); if (!n) return; if (Math.abs(n.x - eu.x) + Math.abs(n.y - eu.y) === 1 && !eu.rota.length) return conversa(n); destino = vizinhoLivre(n.x, n.y); }
+    else if (id === 'placa:mato') destino = [6, 10]; else if (id === 'placa:orla') destino = [15, 10];
+    if (!destino) return;
+    if (destino[0] === eu.x && destino[1] === eu.y && !eu.rota.length) return executa(id);
+    const r = caminho([eu.x, eu.y], destino); if (r) { eu.rota = r; eu.alvo = id; }
+  }
+  function passo(dx, dy) {
+    if (eu.rota.length > 1) return;
+    const bx = eu.rota.length ? eu.rota[0][0] : eu.x, by = eu.rota.length ? eu.rota[0][1] : eu.y;
+    eu.dir = dirDe(dx, dy); const nx = bx + dx, ny = by + dy; eu.alvo = null;
+    if (bx === PORTA[0] && by === PORTA[1] && dx === -1 && dy === 0 && !eu.rota.length) { op.aoPorta && op.aoPorta(); return; }
+    if (livre(nx, ny)) eu.rota.push([nx, ny]);
+  }
+  function aFrente() {
+    const [dx, dy] = DELTA[eu.dir], fx = eu.x + dx, fy = eu.y + dy;
+    const n = npcs.find((x) => x.x === fx && x.y === fy) || npcs.find((x) => Math.abs(x.x - eu.x) + Math.abs(x.y - eu.y) === 1);
+    if (n) return 'npc:' + n.id;
+    if (eu.x === PORTA[0] && eu.y === PORTA[1]) return 'porta';
+    if (Math.abs(eu.x - 6) + Math.abs(eu.y - 9) === 1) return 'placa:mato';
+    if (Math.abs(eu.x - 14) + Math.abs(eu.y - 10) === 1) return 'placa:orla';
+    return null;
+  }
+  function coordInterna(ev) { const r = canvas.getBoundingClientRect(); return [((ev.clientX - r.left) / r.width) * cam.vw + Math.round(cam.x), ((ev.clientY - r.top) / r.height) * cam.vh + Math.round(cam.y)]; }
+  const acha = (x, y) => hits.find((h) => x >= h.x0 && x <= h.x1 && y >= h.y0 && y <= h.y1);
+  canvas.addEventListener('pointermove', (ev) => { if (!ativa) return; origem(); const [x, y] = coordInterna(ev); const h = acha(x, y); hover = h ? h.id : null; canvas.style.cursor = h ? 'pointer' : 'default'; });
+  canvas.addEventListener('click', (ev) => {
+    if (!ativa) return; origem(); op.gesto && op.gesto();
+    const [x, y] = coordInterna(ev); const h = acha(x, y);
+    if (h) return irAte(h.id);
+    const [tx, ty] = tela2tile(x, y).map(Math.floor); if (tx >= 0 && ty >= 0 && tx < W && ty < H && livre(tx, ty)) { const r = caminho([eu.x, eu.y], [tx, ty]); if (r) { eu.rota = r; eu.alvo = null; } }
+  });
+
+  return {
+    ajusta, eu, noite, mover: passo,
+    ativar(b, de) { ativa = b; if (b) { origem(); if (de) { eu.x = eu.px = de[0]; eu.y = eu.py = de[1]; eu.dir = de[2] || 'se'; eu.rota.length = 0; eu.alvo = null; } cam.pronta = false; ajusta(); } },
+    get ativa() { return ativa; },
+    quaseParado: () => !eu.rota.length || (eu.rota.length === 1 && Math.hypot(eu.rota[0][0] - eu.px, eu.rota[0][1] - eu.py) < 0.35),
+    parar() { if (eu.rota.length > 1) eu.rota.length = 1; eu.alvo = null; },
+    interagir() { const a = aFrente(); if (a) { executa(a); return true; } return false; },
+    setClima(c) { clima = { ...clima, ...c }; },
+    posEu: () => { origem(); return iso(eu.px + 0.5, eu.py + 0.5, 14); },
+    noMato: () => tipo(eu.x, eu.y) === 'mato',
+  };
+}

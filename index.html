@@ -183,6 +183,10 @@
   .reveal{opacity:0;transform:translateY(40px);transition:opacity .9s ease,transform .9s ease}
   .reveal.in{opacity:1;transform:none}
   @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}.dot{animation:none}}
+.sede-card{position:relative;display:block;margin-top:28px;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.14);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.sede-card img{display:block;width:100%;height:auto;image-rendering:pixelated;transition:transform .4s}
+.sede-card:hover img{transform:scale(1.02)}
+.sede-card .btn{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);white-space:nowrap}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -198,7 +202,7 @@
     <li><a href="#cases">Cases</a></li>
     <li><a href="#trajetoria">Trajetória</a></li>
     <li><a href="#stack">Stack</a></li>
-    <li><a href="sede/">Sede 3D</a></li>
+    <li><a href="#sede">Sede (jogo)</a></li>
     <li><a href="portfolio/">Portfólio completo</a></li>
     <li><a href="#contato">Contato</a></li>
   </ul>
@@ -404,6 +408,15 @@
       <div class="step"><h4>Construção</h4><p>Entregas em etapas para você testar e ajustar no caminho.</p></div>
       <div class="step"><h4>No ar</h4><p>Implantação, treinamento da equipe e suporte direto comigo.</p></div>
     </div>
+  </section>
+
+  <section id="sede">
+    <div class="reveal">
+      <span class="kicker mono">// portfólio jogável</span>
+      <h2>Conheça meus sistemas <span class="grad">jogando.</span></h2>
+      <p class="sub">A Sede Nexora é uma sede em pixel art com o clima real de Aracaju. Cada estação é um sistema de verdade com um minijogo de 3 fases. Lá fora fica a Vila Nexora: converse com o pessoal, ouça a minha trajetória e capture um Bug selvagem para ganhar de 5% a 10% de desconto em um serviço.</p>
+    </div>
+    <a class="reveal sede-card" href="sede/" aria-label="Entrar na Sede Nexora"><img src="sede/img/vila.jpg" alt="Vila Nexora em pixel art com a sede, a orla e os moradores" width="1088" height="680" loading="lazy"><span class="btn primary">🕹️ Entrar na Sede Nexora</span></a>
   </section>
 
   <section id="trajetoria">
