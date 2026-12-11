@@ -97,6 +97,8 @@ export function criarSala(canvas, op = {}) {
     nuvensC.forEach((c) => { if (c.y > clima.nuvens + 0.15) return; const cx = bx + ((c.x * (bw + 40)) % (bw + 40)) - 20, cy = by + c.y * bh * 0.6; g.fillStyle = cinza > 0.4 ? '#7d8796' : n > 0.5 ? '#2a3360' : '#ffffff'; g.fillRect(cx, cy, c.w, 3); g.fillRect(cx + 2, cy - 2, c.w - 5, 2); g.fillRect(cx + 4, cy - 4, c.w * 0.4, 2); });
     if (n < 0.5 && clima.chuva < 0.3) passaros.forEach((b) => passaro(g, bx + ((b.x * (bw + 20)) % (bw + 20)) - 10, by + b.y * bh * 0.6, Math.sin(t * 9 + b.x * 10) > 0));
     if (clima.chuva > 0) { g.fillStyle = 'rgba(200,220,255,.75)'; chuva.slice(0, Math.round(20 + clima.chuva * 50)).forEach((c) => { g.fillRect(bx + c.x * bw, by + c.y * bh, 1, 3); }); }
+    if (clima.neve) { g.fillStyle = '#f4f8ff'; g.fillRect(bx, by + bh * 0.84, bw, bh); for (let i = 0; i < 26; i++) { const fx = bx + ((i * 37 + Math.sin(t + i) * 6 + t * 4) % bw + bw) % bw, fy = by + ((i * 53 + t * 14) % bh); g.fillRect(Math.round(fx), Math.round(fy), i % 3 ? 1 : 2, i % 3 ? 1 : 2); } }
+    const fe = clima.festa || {}; if (fe.ano && (n > 0.5 || fe.virada)) { for (let k = 0; k < 2; k++) { const ciclo = (t * 0.6 + k * 0.5 + bx * 0.01) % 1, sx = bx + bw * (0.25 + 0.5 * ((Math.floor(t * 0.6 + k * 0.5) * 0.37 + k * 0.3) % 1)), sy = by + bh * 0.3, r = ciclo * 10, cor = ['#ffd54a', '#ff6bd6', '#5fd3ff', '#22e58a'][(Math.floor(t * 0.6 + k * 0.5) + k) % 4]; g.fillStyle = cor; g.globalAlpha = 1 - ciclo; for (let a = 0; a < 8; a++) { const an = (a / 8) * Math.PI * 2; g.fillRect(Math.round(sx + Math.cos(an) * r), Math.round(sy + Math.sin(an) * r), 1, 1); } g.globalAlpha = 1; } }
     if (flash > 0) { g.fillStyle = `rgba(255,255,255,${flash})`; g.fillRect(bx, by, bw, bh); }
     g.restore();
     // cruzeta e peitoril
@@ -126,6 +128,8 @@ export function criarSala(canvas, op = {}) {
     // porta para a rua (parede esquerda) com tapetinho
     paredeE(g, 7.05, 7.95, 0, 58, '#1b1424'); paredeE(g, 7.15, 7.85, 0, 54, '#5a3a2a'); paredeE(g, 7.2, 7.8, 30, 50, '#ffd88a'); px(g, ...iso(0, 7.75, 26), '#ffd54a', 2, 2);
     { const [x, y] = iso(0, 7.5, 66 + Math.sin(t * 3) * 1.5); g.fillStyle = '#ffd54a'; g.fillRect(x - 2, y - 6, 4, 5); g.fillRect(x - 1, y - 1, 2, 2); }
+    if (clima.festa && clima.festa.natal) { const cores = ['#ff4d6d', '#ffd54a', '#22e58a', '#5fd3ff', '#ff6bd6']; for (let k = 0; k < (W + H) * 2; k++) { const u = k / 2, [x, y] = u < W ? iso(u + 0.25, 0, WH - 10 - Math.abs(Math.sin(u * 1.6)) * 4) : iso(0, u - W + 0.25, WH - 10 - Math.abs(Math.sin(u * 1.6)) * 4); g.fillStyle = '#2f6b3a'; g.fillRect(x, y - 1, 2, 1); g.fillStyle = Math.floor(t * 2 + k) % 3 ? cores[k % 5] : '#3a3566'; g.fillRect(x, y, 2, 2); }
+      const [fx, fy] = iso(9.6, 0, 100); g.font = 'bold 9px "Pixelify Sans"'; g.letterSpacing = '0.2px'; g.save(); g.translate(fx, fy); g.transform(1, 0.5, 0, 1, 0, 0); g.fillStyle = '#ff4d6d'; g.fillText(clima.festa.ano ? `FELIZ ${clima.festa.novoAno}!` : 'FELIZ NATAL!', 0, 0); g.restore(); }
     // lagartixa na parede esquerda
     const [gx, gy] = iso(0, lag.y, lag.z); lagartixa(g, gx - 4, gy, lag.esp);
   }
@@ -245,7 +249,12 @@ export function criarSala(canvas, op = {}) {
       caixa(g, 4.4, 0.3, 0.2, 0.2, 40, 0, '#7a5238', { contorno: false }); caixa(g, 4.1, 0.35, 0.8, 0.1, 2, 40, '#7a5238', { contorno: false });
       const p = iso(4.5, 0.4, 41); papagaio(g, p[0] - 3, p[1] - 10, { quadro: papQ > 0 ? Math.floor(t * 10) % 2 : Math.floor(t * 1.2) % 2 });
     },
-    planta1(t) { vaso(0, 0, t); }, planta2(t) { vaso(13, 11, t); },
+    planta1(t) { if (!(clima.festa && clima.festa.natal)) return vaso(0, 0, t);
+      caixa(g, 0.3, 0.3, 0.4, 0.4, 8, 0, '#8a5a38'); const b = iso(0.5, 0.5, 8), cores = ['#ff4d6d', '#ffd54a', '#5fd3ff', '#ff6bd6'];
+      [[22, 0], [17, 12], [12, 24], [7, 34]].forEach(([w, dz], i) => { poly(g, [[b[0], b[1] - dz - 20], [b[0] + w, b[1] - dz], [b[0] - w, b[1] - dz]], i % 2 ? '#2f9a3e' : '#24803a'); });
+      for (let k = 0; k < 14; k++) { const yy = b[1] - 4 - k * 3.6, ww = 20 - k * 1.3, xx = b[0] + Math.sin(k * 2.3) * ww * 0.8; g.fillStyle = Math.floor(t * 3 + k) % 4 ? cores[k % 4] : '#ffffff'; g.fillRect(Math.round(xx), Math.round(yy), 2, 2); }
+      g.fillStyle = '#ffd54a'; const st = [b[0], b[1] - 58]; [[0, -3], [-3, 0], [3, 0], [0, 3], [0, 0], [-1, -1], [1, 1], [1, -1], [-1, 1]].forEach(([dx, dy]) => g.fillRect(st[0] + dx, st[1] + dy, 1, 1));
+      [[-12, 6, '#ff4d6d'], [9, 5, '#5fd3ff']].forEach(([dx, dy, c]) => { g.fillStyle = c; g.fillRect(b[0] + dx, b[1] + dy - 8, 7, 6); g.fillStyle = '#ffd54a'; g.fillRect(b[0] + dx + 3, b[1] + dy - 8, 1, 6); }); }, planta2(t) { vaso(13, 11, t); },
     aquario(t) {
       caixa(g, 0.05, 11.05, 1.9, 0.9, 16, 0, '#3a2d4a');
       caixa(g, 0.15, 11.15, 1.7, 0.7, 22, 16, '#2f86c9', { topo: '#7fd0ff', dir: '#2775b0' });
@@ -314,7 +323,7 @@ export function criarSala(canvas, op = {}) {
     const ents = [];
     [...ESTACOES, ...DECOR].forEach((e) => { const [x, y, w, d] = e.fp; if (M[e.id]) ents.push({ p: x + w + y + d - 1, f: () => M[e.id](t) }); });
     if (M.tripe) {} // já incluído no DECOR
-    ents.push({ p: eu.px + eu.py + 1.05, f: () => { const [cx, cy] = iso(eu.px + 0.5, eu.py + 0.5); heitor(g, cx, cy + 2, { dir: eu.dir, quadro: eu.quadro, acao: eu.acao || (Math.floor(t * 0.7) % 7 === 0 && Math.sin(t * 9) > 0.7 ? 'piscar' : null), t }); } });
+    ents.push({ p: eu.px + eu.py + 1.05, f: () => { const [cx, cy] = iso(eu.px + 0.5, eu.py + 0.5); heitor(g, cx, cy + 2, { dir: eu.dir, quadro: eu.quadro, acao: eu.acao || (Math.floor(t * 0.7) % 7 === 0 && Math.sin(t * 9) > 0.7 ? 'piscar' : null), t, gorro: !!(clima.festa && clima.festa.natal) }); } });
     ents.push({ p: cao.px + cao.py + 1.02, f: () => { const [cx, cy] = iso(cao.px + 0.5, cao.py + 0.5); cachorro(g, cx, cy + 1, { esp: cao.esp, quadro: cao.rota.length ? Math.floor(t * 8) % 2 : 0, deitado: cao.estado === 'deita', abana: Math.floor(t * (Math.hypot(cao.x - eu.x, cao.y - eu.y) < 3 ? 10 : 2)) % 2 }); if (cao.coracao > 0) coracao(cx, cy - 18 - (1 - cao.coracao) * 8); } });
     ents.push({ p: gatoS.px + gatoS.py + 1.01, f: () => { const [cx, cy] = iso(gatoS.px + 0.5, gatoS.py + 0.5); gato(g, cx, cy + 1, { esp: gatoS.esp, quadro: gatoS.rota.length ? Math.floor(t * 8) % 2 : 0, dorme: gatoS.estado === 'dorme' && !gatoS.rota.length, t }); if (gatoS.coracao > 0) coracao(cx, cy - 14 - (1 - gatoS.coracao) * 8); } });
     ents.sort((a, b) => a.p - b.p).forEach((e) => e.f());

@@ -291,3 +291,13 @@ canvas{font-variant-ligatures:none}
 .missoes li{display:flex;gap:8px;align-items:center;background:#140f33;border:2px solid #2a2360;border-radius:6px;padding:6px 8px;font:400 1.08rem var(--vt);line-height:1.05}
 .missoes li small{margin-left:auto;color:#ffd54a;font-size:1rem}.missoes li.ok{border-color:#1f9d55;opacity:.8}
 .dlg-txt p{white-space:pre-line}
+
+.baloes{position:absolute;left:0;top:0;width:0;height:0;z-index:2;pointer-events:none}
+.vbalao{position:absolute;left:0;top:0;max-width:190px;width:max-content;background:#fffef6;color:#1b1424;border:3px solid #1b1424;border-radius:10px;padding:5px 9px 6px;font:400 1.12rem/1.05 var(--vt);box-shadow:0 4px 0 rgba(0,0,0,.35);text-align:left;animation:balaoEntra .22s cubic-bezier(.2,1.5,.4,1);transition:opacity .3s}
+.vbalao::after{content:"";position:absolute;left:50%;bottom:-11px;margin-left:-7px;border:7px solid transparent;border-top-color:#1b1424}
+.vbalao::before{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-4px;border:4px solid transparent;border-top-color:#fffef6;z-index:1}
+.vbalao.some{opacity:0}
+@keyframes balaoEntra{from{opacity:0;margin-top:8px}}
+@media (min-width:901px){.vbalao{font-size:1.25rem;max-width:230px}}
+#clima{cursor:pointer}#clima:hover{border-color:#5fd3ff}
+@media (max-width:900px){#hudE{background:rgba(11,8,32,.62);padding:6px 9px;border-radius:8px;left:8px;top:8px}}
