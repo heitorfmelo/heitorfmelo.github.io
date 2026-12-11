@@ -1,0 +1,267 @@
+// Sede Nexora · conversas em árvore: cada fala abre perguntas, como num RPG
+// Linhas com "@" no começo são do Heitor; as outras são de quem está falando.
+// © Nexora Team · Heitor Freitas Melo
+
+// ---------- moradores da Vila ----------
+export const CONV_NPC = {
+  chefe: {
+    pt: {
+      abre: ['Heitor! Que bom te ver. Preciso de um botãozinho no meu sistema. Coisa simples, cinco minutos, né?', 'E já que tá aí, coloca também um app, um site e um robô no WhatsApp. Pra amanhã, de preferência.'],
+      ops: [
+        { r: 'Que botão é esse?', f: ['Um botão que "resolve tudo". Aperta e o relatório do mês sai pronto.', 'Hoje três pessoas passam dois dias juntando planilha, conferindo e mandando por e-mail.', '@Então o problema não é o botão. É a informação espalhada em três lugares que não conversam.', '@Quando os dados entram num lugar só, o relatório sai mesmo com um clique. Mas o clique é o fim do trabalho, não o começo.'] },
+        { r: 'Por que não dá pra amanhã?', f: ['Ué, não é só programar?', '@Programar é a parte rápida. Antes eu preciso entender quem usa, o que entra, o que sai e o que não pode dar errado.', '@Um sistema feito na pressa vira mais uma planilha pra alguém consertar depois. Prefiro entregar menos, funcionando e testado.'] },
+        { r: 'Como a gente começa?', f: ['@Começa com uma conversa: você me conta como a rotina funciona hoje, do começo ao fim.', '@Eu volto com o que dá pra resolver primeiro e mostro o sistema rodando com dados de exemplo.', '@Aí a gente ajusta ao seu jeito. O orçamento é sem compromisso.'] },
+      ],
+      fim: 'Gostei. Mas o robô do WhatsApp continua na lista, viu?',
+    },
+    en: {
+      abre: ['Heitor! Good to see you. I need one little button in my system. Simple stuff, five minutes, right?', 'And while you are at it, add an app, a website and a WhatsApp bot. For tomorrow, ideally.'],
+      ops: [
+        { r: 'What button is that?', f: ['A button that "fixes everything". Press it and the monthly report is ready.', 'Today three people spend two days merging spreadsheets, checking and emailing.', '@So the problem is not the button. It is the data scattered in three places that do not talk to each other.', '@Once the data lives in one place, the report really is one click. But the click is the end of the work, not the start.'] },
+        { r: 'Why not by tomorrow?', f: ['Isn\'t it just coding?', '@Coding is the quick part. First I need to understand who uses it, what goes in, what comes out and what must never fail.', '@A rushed system becomes one more spreadsheet someone has to fix later. I would rather deliver less, working and tested.'] },
+        { r: 'How do we start?', f: ['@It starts with a conversation: you tell me how the routine works today, start to finish.', '@I come back with what can be solved first and show the system running with sample data.', '@Then we adjust it to your way of working. The quote is free.'] },
+      ],
+      fim: 'I like it. But the WhatsApp bot stays on the list, okay?',
+    },
+  },
+  planilha: {
+    pt: {
+      abre: ['Minha empresa inteira roda numa planilha de 47 abas. Estoque, compras, tudo.', 'Só eu sei a fórmula da aba 32. Se o meu notebook morrer, a empresa morre junto.'],
+      ops: [
+        { r: 'E o que mais dá errado?', f: ['Semana passada faltou luva na obra. A planilha dizia que tinha 40 caixas.', 'Alguém deu baixa na aba errada. E ninguém sabe quem foi, porque todo mundo usa o mesmo arquivo.', '@Esse é o perigo: a planilha aceita qualquer coisa e não guarda quem mexeu.'] },
+        { r: 'Como o Heitor resolveria?', f: ['@No Nexora Estoque cada entrada e saída fica registrada no sistema, não num arquivo que qualquer um sobrescreve.', '@A entrada pode vir direto do XML da nota fiscal, sem digitar item por item.', '@E cada produto tem um estoque mínimo: chegou nele, o sistema avisa e já sugere quanto comprar.', '@Também controla lote, validade e código de barras. Nada de luva vencida esquecida no fundo.'] },
+        { r: 'E minha planilha, eu perco?', f: ['@Não precisa jogar fora. O que você já tem serve de ponto de partida para cadastrar os produtos.', '@A diferença é que a informação deixa de depender de um notebook e de uma pessoa só.'] },
+      ],
+      fim: 'Vou dar um enterro digno pra aba 32.',
+    },
+    en: {
+      abre: ['My whole company runs on a 47-tab spreadsheet. Stock, purchases, everything.', 'Only I know the formula on tab 32. If my laptop dies, the company dies with it.'],
+      ops: [
+        { r: 'What else goes wrong?', f: ['Last week the site ran out of gloves. The spreadsheet said we had 40 boxes.', 'Someone logged it on the wrong tab. Nobody knows who, because everyone uses the same file.', '@That is the danger: a spreadsheet accepts anything and does not record who changed what.'] },
+        { r: 'How would Heitor fix it?', f: ['@In Nexora Stock every entry and exit is recorded in the system, not in a file anyone can overwrite.', '@Entries can come straight from the invoice XML, no typing item by item.', '@Each product has a minimum: when it gets there, the system warns you and suggests how much to buy.', '@It also tracks batches, expiry and barcodes. No expired gloves forgotten at the back.'] },
+        { r: 'Do I lose my spreadsheet?', f: ['@No need to throw it away. What you have is the starting point to register the products.', '@The difference is that the data no longer depends on one laptop and one person.'] },
+      ],
+      fim: 'I will give tab 32 a proper funeral.',
+    },
+  },
+  vale: {
+    pt: {
+      abre: ['Perdi meu vale do almoço de novo! Molhou na chuva e virou papa.', 'E no fim do mês o RH ainda conta esses papeizinhos na mão, um por um.'],
+      ops: [
+        { r: 'Por que isso é um problema?', f: ['Tem gente que pega dois vales. Tem vale que some. E ninguém sabe quanto cada setor gastou.', '@No fim, a empresa paga refeição que não consegue conferir. E o RH perde dias contando papel.'] },
+        { r: 'Como funciona sem vale?', f: ['@No Nexora Refeitório você passa o crachá ou digita a matrícula no terminal.', '@O sistema confere se está no horário e se você ainda não almoçou hoje. Se estiver tudo certo, o ticket sai na impressora.', '@Cada refeição já fica ligada ao setor certo. No fim do mês, o fechamento sai pronto.'] },
+        { r: 'Isso já funciona de verdade?', f: ['@Funciona. Eu fiz esse sistema na TV Atalaia, aqui em Aracaju, quando trabalhei lá.', '@Saiu do vale de papel para o terminal por matrícula, com relatório pronto. Virou um dos meus cases.'] },
+      ],
+      fim: 'Crachá não molha na chuva. Já gostei.',
+    },
+    en: {
+      abre: ['I lost my lunch voucher again! It got soaked in the rain.', 'And at the end of the month HR still counts these little papers by hand, one by one.'],
+      ops: [
+        { r: 'Why is that a problem?', f: ['Some people take two vouchers. Some vouchers vanish. Nobody knows how much each department spent.', '@In the end the company pays for meals it cannot check. And HR loses days counting paper.'] },
+        { r: 'How does it work without vouchers?', f: ['@In Nexora Cafeteria you tap your badge or type your employee ID at the kiosk.', '@The system checks the meal time and whether you already ate today. If all is fine, the ticket prints.', '@Each meal is tied to the right department. At month end, the closing is ready.'] },
+        { r: 'Does this really work?', f: ['@It does. I built it at TV Atalaia, here in Aracaju, when I worked there.', '@It went from paper vouchers to an ID kiosk with ready reports. It became one of my cases.'] },
+      ],
+      fim: 'Badges do not get soaked. I like it already.',
+    },
+  },
+  motorista: {
+    pt: {
+      abre: ['E aí, Heitor! Acabei de voltar de uma obra lá pros lados da Zona de Expansão.', 'Antes eu ligava pro escritório toda hora pra saber a próxima entrega. Hoje o celular me diz tudo.'],
+      ops: [
+        { r: 'O que o app mostra?', f: ['A rota do dia, com o GPS e a previsão de chegada em cada obra.', 'Chegou, eu tiro a foto da entrega e o cliente assina na tela.', '@Assim o escritório sabe o que foi entregue, quando e pra quem, sem ligação.'] },
+        { r: 'E quando não tem sinal?', f: ['Obra no meio do nada não tem sinal nenhum. Antes eu perdia a entrega.', '@O app guarda a entrega no celular e manda sozinho quando a internet volta. Nada se perde.'] },
+        { r: 'E o escritório, o que ganha?', f: ['@O escritório vê as entregas acontecendo, os pedidos e a nota fiscal eletrônica emitida direto na SEFAZ.', '@É o sistema da GSI Alimentação, uma empresa de refeições para obras. Eu mantenho no ar, todo dia, junto com o site deles.'] },
+      ],
+      fim: 'Bora que ainda tenho mais três entregas hoje!',
+    },
+    en: {
+      abre: ['Hey, Heitor! I just got back from a construction site out on the edge of town.', 'I used to call the office all the time to ask for the next delivery. Now my phone tells me everything.'],
+      ops: [
+        { r: 'What does the app show?', f: ['The route of the day, with GPS and the arrival estimate for each site.', 'When I arrive, I take a photo of the delivery and the client signs on the screen.', '@That way the office knows what was delivered, when and to whom, without a phone call.'] },
+        { r: 'And with no signal?', f: ['Sites in the middle of nowhere have no signal. I used to lose deliveries.', '@The app stores the delivery on the phone and sends it by itself when the internet is back. Nothing is lost.'] },
+        { r: 'What does the office get?', f: ['@The office sees deliveries happening, the orders and the e-invoices issued straight to SEFAZ.', '@It is the GSI Alimentação system, a catering company for construction sites. I keep it running every day, along with their website.'] },
+      ],
+      fim: 'Gotta go, three more deliveries today!',
+    },
+  },
+  estagiario: {
+    pt: {
+      abre: ['Heitor, copiei um código da internet e funcionou! Não sei por quê. Ninguém mexe!', 'Aí alguém mexeu. Agora não funciona e eu continuo sem saber por quê.'],
+      ops: [
+        { r: 'Isso acontece muito?', f: ['Toda sexta, umas cinco da tarde. É quase uma tradição.', '@Acontece quando ninguém consegue provar que o sistema ainda funciona depois de uma mudança.'] },
+        { r: 'Como evitar?', f: ['@Com testes automatizados: pequenos programas que conferem o sistema inteiro sozinhos, em segundos.', '@Os produtos Nexora somam 2.285 testes. Mudou alguma coisa, eles rodam. Quebrou, o teste avisa antes do cliente.', '@Não é burocracia. É o que deixa eu mexer num sistema na sexta e dormir tranquilo.'] },
+        { r: 'E se eu quiser aprender?', f: ['@Entenda o problema antes de copiar a solução. Leia o código que você cola.', '@E escreva um teste pra cada bug que você corrigir. Ele nunca mais volta escondido.'] },
+      ],
+      fim: 'Vou escrever meu primeiro teste. Depois do café.',
+    },
+    en: {
+      abre: ['Heitor, I copied some code from the internet and it worked! No idea why. Nobody touch it!', 'Then someone touched it. Now it does not work and I still do not know why.'],
+      ops: [
+        { r: 'Does this happen a lot?', f: ['Every Friday, around 5 pm. It is almost a tradition.', '@It happens when nobody can prove the system still works after a change.'] },
+        { r: 'How do you avoid it?', f: ['@With automated tests: small programs that check the whole system by themselves, in seconds.', '@Nexora products add up to 2,285 tests. Change something and they run. If it breaks, the test tells me before the client.', '@It is not red tape. It is what lets me change a system on Friday and sleep well.'] },
+        { r: 'What if I want to learn?', f: ['@Understand the problem before copying a solution. Read the code you paste.', '@And write a test for every bug you fix. It will never sneak back in.'] },
+      ],
+      fim: 'I will write my first test. After coffee.',
+    },
+  },
+  salao: {
+    pt: {
+      abre: ['Meu salão funcionava no caderno e no WhatsApp. Um dia marquei dois clientes na mesma cadeira, no mesmo horário.', 'Um veio cortar o cabelo e quase saiu tatuado. Quase!'],
+      ops: [
+        { r: 'E o cliente, como marca?', f: ['Me manda mensagem às onze da noite perguntando se tem horário amanhã.', '@No Nexora Studio o salão tem um site com a própria marca. O cliente escolhe o serviço, o profissional e o horário, sem criar conta.', '@E o sistema só mostra horário que está vago de verdade.'] },
+        { r: 'E pra quem trabalha no salão?', f: ['@Cada profissional vê a própria agenda. A dona vê tudo: equipe, estoque de produtos e financeiro.', '@Serve para barbearia e para estúdio de tatuagem, que têm serviços de duração bem diferente.'] },
+        { r: 'Por que não basta o caderno?', f: ['Porque o caderno não avisa quando eu erro.', '@Exatamente. O sistema nunca põe dois clientes no mesmo horário. Ele não deixa o erro acontecer.'] },
+      ],
+      fim: 'Vou mostrar pro meu tatuador. Ele vive perdendo cliente.',
+    },
+    en: {
+      abre: ['My salon ran on a notebook and WhatsApp. One day I booked two clients in the same chair at the same time.', 'One came for a haircut and almost left with a tattoo. Almost!'],
+      ops: [
+        { r: 'How do clients book?', f: ['They text me at 11 pm asking if there is a slot tomorrow.', '@In Nexora Studio the salon has its own branded website. Clients pick the service, the professional and the time, with no account.', '@And the system only shows slots that are really free.'] },
+        { r: 'What about the staff?', f: ['@Each professional sees their own schedule. The owner sees everything: staff, product stock and finances.', '@It works for barbershops and tattoo studios, whose services take very different times.'] },
+        { r: 'Why is the notebook not enough?', f: ['Because the notebook does not warn me when I make a mistake.', '@Exactly. The system never puts two clients at the same time. It does not let the mistake happen.'] },
+      ],
+      fim: 'I will show it to my tattoo artist. He keeps losing clients.',
+    },
+  },
+  coco: {
+    pt: {
+      abre: ['Olha a água de coco geladinha! Aqui na orla de Atalaia eu escuto o jogo pelo app da rádio.', 'Deixo o celular no bolso, tela bloqueada, e o som continua.'],
+      ops: [
+        { r: 'Que app é esse?', f: ['O app da Rádio Atalaia. Tem na Google Play e na App Store.', '@Fui eu que fiz, quando trabalhava na TV Atalaia. Todas as rádios do grupo ficam num app só.'] },
+        { r: 'E quando a internet cai?', f: ['Na areia o sinal some às vezes. Antes eu tinha que abrir o app de novo.', '@Agora ele reconecta sozinho quando o sinal volta. O ouvinte nem precisa mexer.'] },
+        { r: 'Outra rádio pode ter um?', f: ['@Pode. Desse app nasceu o Nexora Rádio: cada emissora ganha o próprio app, com a própria marca.', '@Ele é publicado nas lojas no nome da rádio, com as mesmas qualidades: tela bloqueada e reconexão automática.'] },
+      ],
+      fim: 'Leva um coco aí! Por conta da casa… brincadeira, é cinco reais.',
+    },
+    en: {
+      abre: ['Ice-cold coconut water! Here on Atalaia beach I listen to the match on the radio app.', 'I keep my phone in my pocket, screen locked, and the sound keeps going.'],
+      ops: [
+        { r: 'Which app is that?', f: ['The Rádio Atalaia app. It is on Google Play and the App Store.', '@I built it when I worked at TV Atalaia. Every station of the group is in one app.'] },
+        { r: 'And when the internet drops?', f: ['On the sand the signal disappears sometimes. I used to reopen the app.', '@Now it reconnects by itself when the signal is back. Listeners do not need to touch it.'] },
+        { r: 'Can another station have one?', f: ['@Yes. Nexora Radio was born from that app: each station gets its own app, with its own brand.', '@It is published in the stores under the station name, with the same features: locked screen and automatic reconnection.'] },
+      ],
+      fim: 'Grab a coconut! On the house… just kidding.',
+    },
+  },
+  veterana: {
+    pt: {
+      abre: ['Ali é a faculdade. O Heitor se formou em Sistemas de Informação na UNIT, em 2025.', 'Mas antes de programar ele trabalhou com suporte técnico e redes.'],
+      ops: [
+        { r: 'E isso mudou o quê?', f: ['Quem já atendeu cliente com o sistema fora do ar aprende a pensar no problema antes do código.', 'Ele coordenava equipe de campo, configurava equipamento e cuidava do estoque de equipamentos. Conhece a rotina por dentro.'] },
+        { r: 'E depois da faculdade?', f: ['Foi para a TV Atalaia como dev full stack e de infraestrutura. Fez o refeitório, a escala de gravações, o app das rádios, os memorandos e o visual do GLPI.', 'E desde 2024 tem a Nexora Team, onde cria os próprios produtos e mantém o sistema da GSI.'] },
+        { r: 'Onde vejo a história toda?', f: ['Na sede tem um mural da trajetória, em cima da mesa dele. Ele conta tudo direitinho.', 'Ou pede pra ele aqui mesmo: escolhe a opção da trajetória.'] },
+      ],
+      fim: 'Boa sorte com os Bugs do mato! Eles são lisos.',
+    },
+    en: {
+      abre: ['That is the college. Heitor graduated in Information Systems at UNIT in 2025.', 'But before coding he worked in tech support and networks.'],
+      ops: [
+        { r: 'What did that change?', f: ['Anyone who served clients with a system down learns to think about the problem before the code.', 'He coordinated field crews, set up equipment and managed the equipment stock. He knows the routine from the inside.'] },
+        { r: 'And after college?', f: ['He joined TV Atalaia as a full stack and infrastructure developer. He built the cafeteria, the crew schedule, the radio app, the memos and the GLPI look.', 'And since 2024 he runs Nexora Team, building his own products and maintaining the GSI system.'] },
+        { r: 'Where can I see the whole story?', f: ['At the HQ there is a story board above his desk. He tells it all there.', 'Or ask him right here: pick the story option.'] },
+      ],
+      fim: 'Good luck with the grass Bugs! They are slippery.',
+    },
+  },
+};
+
+// ---------- estações da sede ----------
+export const CONV_EST = {
+  escritorio: {
+    pt: { abre: ['Essa é a minha mesa. Daqui saem os sistemas da Nexora, do banco de dados ao app na loja.', 'No mural ficam os cases que estão em uso todo dia.'],
+      ops: [
+        { r: 'O que você faz, exatamente?', f: ['@Eu crio sistemas web e apps que trocam papel, planilha e mensagem solta por um processo organizado.', '@Cuido de tudo: banco de dados, telas, app no celular, servidor e publicação nas lojas.', '@E deixo cada produto testado: os produtos Nexora somam 2.285 testes automatizados.'] },
+        { r: 'Quais cases já estão no ar?', f: ['@O app da Rádio Atalaia, nas lojas. O refeitório e a escala de gravações da TV Atalaia.', '@O fluxo de memorandos no Google Workspace e os e-mails do GLPI.', '@E o sistema e o site da GSI Alimentação, que eu mantenho todo dia.'] },
+      ] },
+    en: { abre: ["This is my desk. Nexora's systems come out of here, from the database to the app in the store.", 'The board shows cases used every day.'],
+      ops: [
+        { r: 'What exactly do you do?', f: ['@I build web systems and apps that replace paper, spreadsheets and loose messages with an organized process.', '@I handle it all: database, screens, mobile app, server and store publishing.', '@And every product is tested: Nexora products add up to 2,285 automated tests.'] },
+        { r: 'Which cases are live?', f: ['@The Rádio Atalaia app, in the stores. The cafeteria and the crew schedule at TV Atalaia.', '@The memo workflow on Google Workspace and the GLPI emails.', '@And the GSI Alimentação system and website, which I maintain every day.'] },
+      ] },
+  },
+  licencas: {
+    pt: { abre: ['Esse é o cofre de licenças. Cada sistema Nexora instalado num cliente tem uma chave que sai daqui.'],
+      ops: [
+        { r: 'Pra que serve uma licença?', f: ['@Ela diz quem é o cliente e até quando o acesso dele vale.', '@Daqui eu suspendo ou libero um cliente com um clique, sem precisar mexer no servidor dele.'] },
+        { r: 'E se alguém falsificar?', f: ['@Cada chave é assinada digitalmente com Ed25519. Mudou um único caractere, a assinatura não confere e o sistema não abre.', '@E se a internet cair, o sistema continua funcionando com a última chave válida.'] },
+      ] },
+    en: { abre: ['This is the license vault. Every Nexora system installed at a client has a key that comes from here.'],
+      ops: [
+        { r: 'What is a license for?', f: ['@It says who the client is and until when their access is valid.', '@From here I suspend or release a client in one click, without touching their server.'] },
+        { r: 'What if someone forges one?', f: ['@Every key is digitally signed with Ed25519. Change a single character and the signature fails, so the system will not open.', '@And if the internet drops, the system keeps working with the last valid key.'] },
+      ] },
+  },
+  estoque: {
+    pt: { abre: ['Aqui é o Nexora Estoque, para almoxarifado e estoque de empresas.', 'A ideia é simples: saber o que tem antes de faltar.'],
+      ops: [
+        { r: 'Como funciona?', f: ['@A entrada pode vir do XML da nota fiscal: o sistema lê os itens e dá entrada sozinho.', '@Você vê na hora o que tem, o que está acabando e o que está perto de vencer.', '@E cada produto tem um mínimo. Chegou nele, o sistema avisa e sugere quanto comprar.'] },
+        { r: 'Pra quem serve?', f: ['@Para quem tem almoxarifado, obra, loja ou cozinha e hoje controla tudo em planilha ou caderno.', '@Também controla lote, validade e código de barras, o que ajuda muito com alimento e produto químico.'] },
+      ] },
+    en: { abre: ['This is Nexora Stock, for company warehouses and storerooms.', 'The idea is simple: know what you have before it runs out.'],
+      ops: [
+        { r: 'How does it work?', f: ['@Entries can come from the invoice XML: the system reads the items and enters them by itself.', '@You see right away what you have, what is running low and what is close to expiring.', '@Each product has a minimum. When it gets there, the system warns you and suggests how much to buy.'] },
+        { r: 'Who is it for?', f: ['@For anyone with a storeroom, construction site, shop or kitchen who still tracks it in a spreadsheet or notebook.', '@It also tracks batches, expiry and barcodes, which helps a lot with food and chemicals.'] },
+      ] },
+  },
+  gsi: {
+    pt: { abre: ['Esse caminhão é da GSI Alimentação, uma empresa de refeições para obras que usa o meu sistema todo dia.'],
+      ops: [
+        { r: 'O que o sistema faz?', f: ['@Organiza pedidos, rotas e entregas. O motorista segue a rota no GPS, com previsão de chegada.', '@Na obra, confirma a entrega com foto e assinatura. Sem internet, guarda no celular e envia depois.', '@E o escritório emite a nota fiscal eletrônica direto na SEFAZ.'] },
+        { r: 'E o site da GSI?', f: ['@Também fui eu: tem cotação online, foi preparado para aparecer bem no Google e nas buscas com IA.', '@O vídeo da capa caiu de 4,7 MB para 0,45 MB, então abre rápido até no 4G da obra.'] },
+      ] },
+    en: { abre: ['This truck belongs to GSI Alimentação, a catering company for construction sites that uses my system every day.'],
+      ops: [
+        { r: 'What does the system do?', f: ['@It organizes orders, routes and deliveries. Drivers follow the GPS route with arrival estimates.', '@At the site they confirm with photo and signature. Offline, it is stored on the phone and sent later.', '@And the office issues e-invoices straight to SEFAZ.'] },
+        { r: 'And the GSI website?', f: ['@I built it too: online quotes, prepared to show up well on Google and in AI search.', '@The hero video went from 4.7 MB to 0.45 MB, so it loads fast even on 4G at a site.'] },
+      ] },
+  },
+  radio: {
+    pt: { abre: ['Cabine da rádio! O Nexora Rádio nasceu do app da Rádio Atalaia, que está na Google Play e na App Store.'],
+      ops: [
+        { r: 'O que o app tem de especial?', f: ['@Toca com a tela bloqueada, então o ouvinte guarda o celular e continua ouvindo.', '@Se o sinal cair, ele reconecta sozinho. E todas as rádios do grupo ficam num app só.'] },
+        { r: 'Como a minha rádio teria um?', f: ['@Cada emissora ganha o próprio app, com a própria marca, publicado nas lojas no nome dela.', '@A gente conversa sobre as rádios, as cores e o conteúdo, e eu cuido da parte técnica e da publicação.'] },
+      ] },
+    en: { abre: ['Radio booth! Nexora Radio was born from the Rádio Atalaia app, live on Google Play and the App Store.'],
+      ops: [
+        { r: 'What is special about it?', f: ['@It plays with the screen locked, so listeners pocket the phone and keep listening.', '@If the signal drops, it reconnects by itself. And every station of the group lives in one app.'] },
+        { r: 'How would my station get one?', f: ['@Each station gets its own app, with its own brand, published in the stores under its name.', '@We talk about the stations, colors and content, and I handle the technical side and publishing.'] },
+      ] },
+  },
+  agenda: {
+    pt: { abre: ['Estúdio de TV. O Nexora Agenda organiza gravações e escalas de equipe para emissoras e produtoras.', 'Ele nasceu na TV Atalaia.'],
+      ops: [
+        { r: 'Qual problema ele resolve?', f: ['@Antes a escala vivia em planilha e mensagem. Era comum escalar a mesma pessoa em duas gravações no mesmo horário.', '@No Nexora Agenda isso não acontece: o sistema confere e não deixa escalar quem já está ocupado.'] },
+        { r: 'O que mais ele faz?', f: ['@Mostra o quadro do dia numa TV do corredor, com a luz de "no ar" acesa durante as gravações.', '@E gera as horas por pessoa em Excel e CSV, prontas para o fechamento.'] },
+      ] },
+    en: { abre: ['TV studio. Nexora Agenda organizes recordings and crew schedules for TV stations and producers.', 'It was born at TV Atalaia.'],
+      ops: [
+        { r: 'What problem does it solve?', f: ['@Schedules used to live in spreadsheets and messages. The same person often got booked on two shoots at once.', '@With Nexora Agenda that cannot happen: the system checks and blocks booking someone who is busy.'] },
+        { r: 'What else does it do?', f: ['@It shows the day board on a hallway TV, with the "on air" light during shoots.', '@And it exports hours per person in Excel and CSV, ready for payroll.'] },
+      ] },
+  },
+  studio: {
+    pt: { abre: ['Barbearia e tattoo! O Nexora Studio é agenda e gestão para barbearias e estúdios de tatuagem.'],
+      ops: [
+        { r: 'Como o cliente agenda?', f: ['@Pelo site com a marca do estabelecimento, sem precisar criar conta.', '@Ele escolhe o serviço e o profissional, e o sistema só mostra horário que está vago de verdade.'] },
+        { r: 'E a gestão do salão?', f: ['@Cada profissional tem a própria agenda. A dona do salão acompanha equipe, estoque de produtos e financeiro.', '@E nunca entram dois clientes no mesmo horário na mesma cadeira.'] },
+      ] },
+    en: { abre: ['Barbershop and tattoo! Nexora Studio is booking and management for barbershops and tattoo studios.'],
+      ops: [
+        { r: 'How do clients book?', f: ['@On a website with the shop brand, with no account needed.', '@They pick the service and the professional, and the system only shows slots that are really free.'] },
+        { r: 'And running the shop?', f: ['@Each professional has their own schedule. The owner follows staff, product stock and finances.', '@And two clients never land on the same chair at the same time.'] },
+      ] },
+  },
+  refeitorio: {
+    pt: { abre: ['Refeitório sem vale de papel: o funcionário passa o crachá e o ticket sai na hora.'],
+      ops: [
+        { r: 'Como funciona o terminal?', f: ['@O funcionário passa o crachá ou digita a matrícula.', '@O sistema confere o horário e se ele já fez aquela refeição hoje. Se estiver tudo certo, imprime o ticket.'] },
+        { r: 'E o fechamento do mês?', f: ['@Cada refeição já fica ligada ao setor certo. O fechamento sai pronto, por setor.', '@Esse sistema eu fiz na TV Atalaia: trocou o vale de papel por terminal e relatório pronto.'] },
+      ] },
+    en: { abre: ['A cafeteria with no paper vouchers: employees tap their badge and the ticket prints right away.'],
+      ops: [
+        { r: 'How does the kiosk work?', f: ['@The employee taps the badge or types their ID.', '@The system checks the time and whether they already had that meal today. If all is fine, it prints the ticket.'] },
+        { r: 'And the monthly closing?', f: ['@Each meal is tied to the right department. The closing is ready, by department.', '@I built this at TV Atalaia: paper vouchers became a kiosk and ready reports.'] },
+      ] },
+  },
+};

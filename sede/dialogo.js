@@ -39,5 +39,5 @@ export function criarDialogo(caixa) {
       digita();
     });
   }
-  return { dizer, aberto: () => !!ativo, fechar: () => ativo && ativo.encerrar(null) };
+  return { dizer, aberto: () => !!ativo, fechar: () => ativo && ativo.encerrar(undefined) };
 }
