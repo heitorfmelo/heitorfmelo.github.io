@@ -107,9 +107,9 @@ export const CASES = [
 
 // nomes curtos nas etiquetas da sala
 export const TAGS = {
-  pt: { escritorio: 'Mesa do Heitor', licencas: 'Cofre', estoque: 'Estoque', gsi: 'Pátio GSI', radio: 'Rádio', agenda: 'Estúdio', studio: 'Barbearia', refeitorio: 'Refeitório', arcade: 'Fliperama', farol: 'Contato',
+  pt: { porta: '🚪 Vila', mural: '📜 Trajetória', escritorio: 'Mesa do Heitor', licencas: 'Cofre', estoque: 'Estoque', gsi: 'Pátio GSI', radio: 'Rádio', agenda: 'Estúdio', studio: 'Barbearia', refeitorio: 'Refeitório', arcade: 'Fliperama', farol: 'Contato',
     gato: 'Gata Pipoca', cachorro: 'Caramelo', papagaio: 'Louro José', aquario: 'Aquário', cafe: 'Café' },
-  en: { escritorio: "Heitor's desk", licencas: 'Vault', estoque: 'Stock', gsi: 'GSI yard', radio: 'Radio', agenda: 'Studio', studio: 'Barbershop', refeitorio: 'Cafeteria', arcade: 'Arcade', farol: 'Contact',
+  en: { porta: '🚪 Village', mural: '📜 My story', escritorio: "Heitor's desk", licencas: 'Vault', estoque: 'Stock', gsi: 'GSI yard', radio: 'Radio', agenda: 'Studio', studio: 'Barbershop', refeitorio: 'Cafeteria', arcade: 'Arcade', farol: 'Contact',
     gato: 'Pipoca the cat', cachorro: 'Caramelo', papagaio: 'Louro the parrot', aquario: 'Aquarium', cafe: 'Coffee' },
 };
 export const ARCADE = { id: 'arcade', cor: '#8a6cff', icone: '🕹️', jogo: 'cobrinha',
@@ -148,6 +148,66 @@ export const FALAS = {
   farol: [['Gostou do que viu? Me conta como funciona a sua operação hoje.', 'Eu respondo rapidinho no WhatsApp ou por e-mail.'], ['Liked what you saw? Tell me how your operation works today.', 'I reply quickly on WhatsApp or by email.']],
 };
 export const TUTORIAL = {
-  pt: { louro1: 'Curupaco! Bem-vindo à Sede Nexora!', heitor1: 'Oi! Eu sou o Heitor. Cada estação desta sala é um sistema que eu criei.', pc: 'Ande com as setas ou clicando no chão. Chegou numa estação? Aperte Z ou Enter.', cel: 'Ande com a cruz ou tocando no chão. Chegou numa estação? Aperte Ⓐ.', louro2: 'E fala com a gente também! Os bichos guardam segredos. Curupaco!', volta: 'Curupaco! Bem-vindo de volta à Sede Nexora!' },
-  en: { louro1: 'Squawk! Welcome to Nexora HQ!', heitor1: "Hi! I'm Heitor. Every station in this room is a system I built.", pc: 'Walk with the arrows or by clicking the floor. Reached a station? Press Z or Enter.', cel: 'Walk with the D-pad or by tapping the floor. Reached a station? Press Ⓐ.', louro2: 'And talk to us too! The animals keep secrets. Squawk!', volta: 'Squawk! Welcome back to Nexora HQ!' },
+  pt: { louro1: 'Curupaco! Bem-vindo à Sede Nexora!', heitor1: 'Oi! Eu sou o Heitor. Cada estação desta sala é um sistema que eu criei.', pc: 'Ande com as setas ou clicando no chão. Chegou numa estação? Aperte Z ou Enter.', cel: 'Arraste o dedo na área do controle para andar, ou toque no chão. Chegou numa estação? Aperte Ⓐ.', louro2: 'E fala com a gente também! Os bichos guardam segredos. Curupaco!', vila: 'Psiu! A porta amarela leva pra Vila Nexora, lá fora. Tem gente pra conversar e Bugs selvagens no mato. Pegou um, ganha desconto!', volta: 'Curupaco! Bem-vindo de volta à Sede Nexora!' },
+  en: { louro1: 'Squawk! Welcome to Nexora HQ!', heitor1: "Hi! I'm Heitor. Every station in this room is a system I built.", pc: 'Walk with the arrows or by clicking the floor. Reached a station? Press Z or Enter.', cel: 'Drag your finger on the control area to walk, or tap the floor. Reached a station? Press Ⓐ.', louro2: 'And talk to us too! The animals keep secrets. Squawk!', vila: 'Psst! The yellow door leads to Nexora Village outside. People to talk to and wild Bugs in the tall grass. Catch one, win a discount!', volta: 'Squawk! Welcome back to Nexora HQ!' },
+};
+
+// ---------- Vila Nexora ----------
+export const NPC_INFO = {
+  prof: { nome: ['Prof. Debug', 'Prof. Debug'], vai: null },
+  chefe: { nome: ['Seu Botãozinho', 'Mr. Little Button'], vai: 'farol',
+    pt: ['Heitor, é só um botãozinho! Faz em cinco minutos, né?', 'E já que tá aí… coloca um app, um site e um robô no WhatsApp. Pra amanhã.', '@Bora entender o problema primeiro. Às vezes o botão certo resolve tudo. Às vezes o problema é outro.'],
+    en: ['Heitor, it is just one little button! Five minutes, right?', 'And while you are at it… add an app, a website and a WhatsApp bot. For tomorrow.', '@Let us understand the problem first. Sometimes the right button solves it all. Sometimes the problem is elsewhere.'] },
+  planilha: { nome: ['Seu Planilhão', 'Mr. Spreadsheet'], vai: 'estoque',
+    pt: ['Minha empresa roda numa planilha de 47 abas. Só eu sei a fórmula da aba 32.', 'Se o meu notebook morrer, a empresa morre junto.', '@Isso cabe num sistema com estoque mínimo e aviso automático. Ninguém fica refém de uma aba.'],
+    en: ['My company runs on a 47-tab spreadsheet. Only I know the formula on tab 32.', 'If my laptop dies, the company dies with it.', '@That fits in a system with minimum stock and automatic alerts. Nobody held hostage by a tab.'] },
+  vale: { nome: ['Dona Vale', 'Ms. Voucher'], vai: 'refeitorio',
+    pt: ['Perdi meu vale do almoço de novo! Molhou na chuva.', 'E o RH ainda conta os papeizinhos na mão no fim do mês.', '@No Nexora Refeitório é o crachá: passou, sai o ticket e o relatório fecha sozinho.'],
+    en: ['I lost my lunch voucher again! It got soaked in the rain.', 'And HR still counts the little papers by hand at the end of the month.', '@In Nexora Cafeteria it is the badge: tap it, the ticket prints and the report closes by itself.'] },
+  motorista: { nome: ['Zé do Caminhão', 'Joe the Trucker'], vai: 'gsi',
+    pt: ['Antes eu ligava pro escritório pra saber a próxima entrega.', 'Hoje o app me dá a rota e guarda a entrega mesmo sem sinal. Sobe sozinha quando a internet volta.', '@Esse é o app da GSI Alimentação. Eu mantenho ele no ar, todo dia.'],
+    en: ['I used to call the office to find out the next delivery.', 'Now the app gives me the route and stores the delivery even with no signal. It uploads when the internet is back.', '@That is the GSI Alimentação app. I keep it running every day.'] },
+  estagiario: { nome: ['Estagiário Ctrl+C', 'Intern Ctrl+C'], vai: 'escritorio',
+    pt: ['Copiei um código da internet e funcionou. Não sei por quê. Ninguém mexe!', 'Aí alguém mexeu. Agora não funciona e eu também não sei por quê.', '@Por isso os produtos Nexora têm 2.285 testes automatizados. Quebrou, o teste avisa antes do cliente.'],
+    en: ['I copied some code from the internet and it worked. No idea why. Nobody touch it!', 'Then someone touched it. Now it does not work and I still do not know why.', '@That is why Nexora products have 2,285 automated tests. If it breaks, the test tells me before the client does.'] },
+  salao: { nome: ['Dona Navalha', 'Ms. Razor'], vai: 'studio',
+    pt: ['Meu salão era caderno e WhatsApp. Já marquei dois clientes na mesma cadeira.', 'Um veio cortar o cabelo e quase saiu tatuado. Quase!', '@O Nexora Studio só mostra horário vago, e o cliente agenda sozinho pelo site.'],
+    en: ['My salon ran on a notebook and WhatsApp. I once booked two clients in the same chair.', 'One came for a haircut and almost left with a tattoo. Almost!', '@Nexora Studio only shows free slots, and clients book by themselves on the website.'] },
+  coco: { nome: ['Seu Coco', 'Mr. Coconut'], vai: 'radio',
+    pt: ['Olha a água de coco! Aqui na orla de Atalaia o sinal da rádio pega até na areia.', 'O app toca com a tela bloqueada. Vendo coco e escuto o jogo ao mesmo tempo.', '@É o app da Rádio Atalaia, que eu fiz. Está na Google Play e na App Store.'],
+    en: ['Fresh coconut water! Here on Atalaia beach the radio signal reaches the sand.', 'The app plays with the screen locked. I sell coconuts and listen to the match at the same time.', '@That is the Rádio Atalaia app I built. It is on Google Play and the App Store.'] },
+  veterana: { nome: ['Veterana de SI', 'IS senior'], vai: 'trajetoria',
+    pt: ['Ali é a faculdade. O Heitor se formou em Sistemas de Informação na UNIT, em 2025.', 'Antes de programar ele trabalhou com suporte e redes. Por isso pensa no problema antes do código.', '@Quer a história completa? Tem um mural lá na sede, em cima da minha mesa.'],
+    en: ['That is the college. Heitor graduated in Information Systems at UNIT in 2025.', 'Before coding he worked in tech support and networks. That is why he thinks about the problem before the code.', '@Want the full story? There is a wall board back at the HQ, above my desk.'] },
+};
+export const PROF = {
+  pt: ['Olá! Eu sou o Prof. Debug. Estudo os Bugs selvagens que vivem no mato alto da Vila.', 'Todo dia te dou 3 Nexobolas. Ande pelo mato, espere um Bug aparecer e jogue a bola no momento certo.', 'Pegou um? Você ganha um cupom de desconto num serviço da Nexora Team. Mas Bug é liso: às vezes escapa.'],
+  en: ['Hello! I am Prof. Debug. I study the wild Bugs living in the Village tall grass.', 'Every day I give you 3 Nexoballs. Walk in the grass, wait for a Bug and throw the ball at the right moment.', 'Caught one? You win a discount coupon on a Nexora Team service. But Bugs are slippery: sometimes they escape.'],
+};
+export const PLACAS = {
+  mato: ['⚠️ Mato alto! Bugs selvagens à solta. Fale com o Prof. Debug antes de entrar.', '⚠️ Tall grass! Wild Bugs on the loose. Talk to Prof. Debug before going in.'],
+  orla: ['Orla de Atalaia · Aracaju/SE. A Sede Nexora fica logo ali, na porta com a estrela.', 'Atalaia beach · Aracaju, Brazil. Nexora HQ is right there, at the door with the star.'],
+};
+// criaturas originais: chance base de captura e peso de aparição
+export const BUGDEX = [
+  { id: 'bugzinho', peso: 26, base: 0.7, rar: 1, pt: ['Bugzinho', 'Aparece toda sexta-feira às 17h59, logo depois do deploy.'], en: ['Lil Bug', 'Shows up every Friday at 5:59 pm, right after the deploy.'] },
+  { id: 'gambiarra', peso: 24, base: 0.65, rar: 1, pt: ['Gambiarrão', 'Feito de fita isolante e boa intenção. Funciona, mas ninguém sabe até quando.'], en: ['Duct Taper', 'Made of duct tape and good intentions. It works, nobody knows for how long.'] },
+  { id: 'planilhossauro', peso: 17, base: 0.5, rar: 2, pt: ['Planilhossauro', 'Fóssil vivo de 47 abas. Ruge #REF! quando alguém apaga uma coluna.'], en: ['Spreadsheetosaur', 'A living fossil with 47 tabs. Roars #REF! when someone deletes a column.'] },
+  { id: 'loop', peso: 15, base: 0.45, rar: 2, pt: ['Loop Infinito', 'Nunca termina. Se você está lendo isto, ele ainda está rodando.'], en: ['Infinite Loop', 'It never ends. If you are reading this, it is still running.'] },
+  { id: 'erro404', peso: 10, base: 0.35, rar: 3, pt: ['Erro 404', 'Ninguém encontra. Só aparece quando alguém muda o link sem avisar.'], en: ['Error 404', 'Nobody can find it. It only shows up when someone changes a link without telling.'] },
+  { id: 'telaazul', peso: 8, base: 0.3, rar: 3, pt: ['Tela Azul', 'Lendário. Some com tudo o que você não salvou.'], en: ['Blue Screen', 'Legendary. Takes away everything you did not save.'] },
+];
+// trajetória do Heitor (mesmos fatos do portfólio)
+export const TRAJETORIA = {
+  falas: {
+    pt: ['Prazer, Heitor Freitas Melo! Sou de Aracaju e comecei no suporte técnico e redes, na NETIZ.', 'Configurava equipamento, coordenava equipe de campo e atendia cliente com prazo apertado. Ali aprendi a enxergar o problema antes do código.', 'Em agosto de 2024 criei a Nexora Team, para fazer sistemas próprios e sob medida.', 'Em 2025 me formei em Sistemas de Informação na UNIT e fui para a TV Atalaia como dev full stack e infraestrutura.', 'Lá fiz o refeitório com crachá, a escala de gravações, o app das rádios, os memorandos e o novo visual do GLPI.', 'Hoje mantenho no ar o sistema e o site da GSI Alimentação e sigo criando os produtos Nexora. Meu jeito: entender a rotina, trocar papel por sistema simples e deixar tudo testado.'],
+    en: ['Nice to meet you, I am Heitor Freitas Melo! I am from Aracaju and I started in tech support and networks at NETIZ.', 'I set up equipment, coordinated field crews and served clients on tight deadlines. That is where I learned to see the problem before the code.', 'In August 2024 I founded Nexora Team, to build my own products and custom systems.', 'In 2025 I graduated in Information Systems at UNIT and joined TV Atalaia as a full stack and infrastructure developer.', 'There I built the badge cafeteria, the crew schedule, the radio app, the memo workflow and the new GLPI look.', 'Today I keep the GSI Alimentação system and website running and keep building Nexora products. My way: understand the routine, swap paper for simple systems and test everything.'],
+  },
+  etapas: [
+    { ic: '🛠️', quando: ['antes', 'before'], pt: ['NETIZ · suporte técnico e redes (N1 e N2)', 'Redes e equipamentos Huawei, equipes de campo, estoque de equipamentos, treinamento e atendimento com SLA.'], en: ['NETIZ · tech support and networks (L1/L2)', 'Huawei networks and equipment, field crews, equipment stock, training and SLA-driven support.'] },
+    { ic: '🚀', quando: ['desde ago/2024', 'since Aug 2024'], pt: ['Nexora Team · dev full stack autônomo', 'Produtos próprios (Estoque, Refeitório, Agenda, Studio, Rádio, Licenças) e sistemas sob medida.'], en: ['Nexora Team · independent full stack dev', 'Own products (Stock, Cafeteria, Agenda, Studio, Radio, Licenses) and custom systems.'] },
+    { ic: '🎓', quando: ['2025', '2025'], pt: ['UNIT · bacharel em Sistemas de Informação', 'Universidade Tiradentes, Aracaju/SE.'], en: ['UNIT · B.Sc. in Information Systems', 'Universidade Tiradentes, Aracaju, Brazil.'] },
+    { ic: '📺', quando: ['2025', '2025'], pt: ['TV Atalaia (Record TV) · dev full stack e infraestrutura', 'Refeitório com terminal e ticket, escalas e gravações, app de rádios em Flutter, memorandos no Google Workspace, GLPI, Zabbix e Grafana.'], en: ['TV Atalaia (Record TV) · full stack and infrastructure dev', 'Badge cafeteria and tickets, crew schedules, Flutter radio app, Google Workspace memos, GLPI, Zabbix and Grafana.'] },
+    { ic: '🚚', quando: ['hoje', 'today'], pt: ['GSI Alimentação · sistema e site em produção', 'Pedidos, rotas, entregas com foto e assinatura, nota fiscal eletrônica e o site com cotação online.'], en: ['GSI Alimentação · system and website in production', 'Orders, routes, deliveries with photo and signature, e-invoices and the website with online quotes.'] },
+  ],
 };

@@ -63,7 +63,7 @@ export function mapa(g, x, y, linhas, pal, esp = false) {
 
 // etiqueta em fonte pixel
 export function etiqueta(g, txt, cx, y, { cor = '#f4f2ff', fundo = 'rgba(14,11,34,.86)', borda = null, fonte = '8px Pixelify Sans' } = {}) {
-  g.font = fonte; const w = Math.ceil(g.measureText(txt).width) + 8, x = Math.round(cx - w / 2);
+  g.font = fonte; g.letterSpacing = '0.2px'; const w = Math.ceil(g.measureText(txt).width) + 8, x = Math.round(cx - w / 2);
   g.fillStyle = fundo; g.fillRect(x, y, w, 11); if (borda) { g.fillStyle = borda; g.fillRect(x, y + 10, w, 1); }
   g.fillStyle = cor; g.textBaseline = 'top'; g.fillText(txt, x + 4, y + 2);
   return { x0: x, x1: x + w, y0: y, y1: y + 11 };
@@ -76,10 +76,20 @@ const PAL = {
   C: '#5b6472', c: '#434b57', b: '#e9e9ef', J: '#2f3e5e', j: '#24304a', T: '#f4f4f8', t: '#b9bccb', n: '#3fc3ff',
 };
 // partes desenhadas com retângulos para permitir animação
-export function heitor(g, cx, by, { dir = 'se', quadro = 0, acao = null, t = 0 } = {}) {
+const CABELOS = {
+  curto: { f: ['..kkkkkkkk..', '.kHHhHHhHHk.', 'kHHhHHHhHHHk', 'kHk......kHk'], c: ['..kkkkkkkk..', '.kHHhHHhHHk.', 'kHHhHHHhHHHk', 'kHHHhHHHhHHk', 'kHhHHHhHHHHk', 'kHHHHhHHHHHk', '.kHHHHHHHHk.', '..kkkkkkkk..'] },
+  longo: { f: ['..kkkkkkkk..', '.kHHhHHhHHk.', 'kHHhHHHhHHHk', 'kHk......kHk', 'kHk......kHk', 'kHk......kHk', 'kHk......kHk', 'kHk......kHk', 'kHk......kHk', '.k........k.'], c: ['..kkkkkkkk..', '.kHHhHHhHHk.', 'kHHhHHHhHHHk', 'kHHHhHHHhHHk', 'kHhHHHhHHHHk', 'kHHHHhHHHHHk', 'kHHhHHHhHHHk', 'kHHHHHHHHHHk', 'kHHhHHHhHHHk', 'kHHHHHHHHHHk', '.kHHHHHHHHk.', '..kkkkkkkk..'] },
+  careca: { f: ['...kkkkkk...', '..k......k..'], c: ['...kkkkkk...', '..kSSSSSSk..'] },
+  bone: { f: ['..kkkkkkkk..', '.kRRRRRRRRk.', 'kRRRRRRRRRRk', 'kkkkkkkkkkkkkk', 'kHk......kHk'], c: ['..kkkkkkkk..', '.kRRRRRRRRk.', 'kRRRRRRRRRRk', 'kRRRRRRRRRRk', 'kHHHHHHHHHHk', 'kHHHHHHHHHHk', '.kHHHHHHHHk.', '..kkkkkkkk..'] },
+  coque: { f: ['....kkkk....', '...kHHHHk...', '..kkkkkkkk..', '.kHHhHHhHHk.', 'kHHhHHHhHHHk', 'kHk......kHk'], c: ['....kkkk....', '...kHHHHk...', '..kkkkkkkk..', '.kHHhHHhHHk.', 'kHHhHHHhHHHk', 'kHHHhHHHhHHk', 'kHhHHHhHHHHk', 'kHHHHhHHHHHk', '.kHHHHHHHHk.', '..kkkkkkkk..'] },
+};
+// gente da vila: mesmo corpo do Heitor com outras cores, cabelos e acessórios
+export function pessoa(g, cx, by, op = {}) { heitor(g, cx, by, { ...op, outro: true }); }
+export function heitor(g, cx, by, { dir = 'se', quadro = 0, acao = null, t = 0, outro = false, pal = {}, cab: cabTipo = 'curto', oculos = false, barba = false, extra = null } = {}) {
+  const P = outro ? { ...PAL, G: '#1b1424', ...pal } : PAL;
   const frente = dir === 'se' || dir === 'sw', esp = dir === 'sw' || dir === 'nw';
   const x0 = Math.round(cx - 8), y0 = Math.round(by - 28);
-  const R = (x, y, c, w = 1, h = 1) => { g.fillStyle = PAL[c] || c; g.fillRect(x0 + (esp ? 16 - x - w : x), y0 + y, w, h); };
+  const R = (x, y, c, w = 1, h = 1) => { g.fillStyle = P[c] || c; g.fillRect(x0 + (esp ? 16 - x - w : x), y0 + y, w, h); };
   const passo = quadro === 1 ? 1 : quadro === 2 ? -1 : 0;
   const pula = acao === 'pular' ? -Math.round(Math.abs(Math.sin(t * 9)) * 4) : 0;
   const yo = pula + (quadro ? 0 : 0);
@@ -104,12 +114,11 @@ export function heitor(g, cx, by, { dir = 'se', quadro = 0, acao = null, t = 0 }
     // orelhas
     R(3, Y(6), 'S'); R(12, Y(6), 's');
     // óculos redondos dourados e olhos
-    R(4, Y(5), 'G', 3, 1); R(4, Y(7), 'G', 3, 1); R(4, Y(6), 'G'); R(6, Y(6), 'G'); R(5, Y(6), 'e');
-    R(9, Y(5), 'G', 3, 1); R(9, Y(7), 'G', 3, 1); R(9, Y(6), 'G'); R(11, Y(6), 'G'); R(10, Y(6), 'e');
-    R(7, Y(6), 'G', 2, 1);
+    if (!outro || oculos) { R(4, Y(5), 'G', 3, 1); R(4, Y(7), 'G', 3, 1); R(4, Y(6), 'G'); R(6, Y(6), 'G'); R(9, Y(5), 'G', 3, 1); R(9, Y(7), 'G', 3, 1); R(9, Y(6), 'G'); R(11, Y(6), 'G'); R(7, Y(6), 'G', 2, 1); }
+    R(5, Y(6), 'e'); R(10, Y(6), 'e');
     if (acao === 'piscar') { R(5, Y(6), 'S'); R(10, Y(6), 'S'); }
     // nariz, bigode e cavanhaque
-    R(8, Y(8), 's'); R(6, Y(9), 'm', 4, 1); R(7, Y(10), 'm', 2, 1);
+    R(8, Y(8), 's'); if (!outro || barba) { R(6, Y(9), 'm', 4, 1); R(7, Y(10), 'm', 2, 1); } else R(7, Y(9), 'k', 2, 1);
     if (acao === 'feliz' || acao === 'acenar') { R(6, Y(9), 'm', 4, 1); R(7, Y(10), 'k', 2, 1); }
   }
   // cabelo cacheado com volume
@@ -118,7 +127,13 @@ export function heitor(g, cx, by, { dir = 'se', quadro = 0, acao = null, t = 0 }
   ] : [
     '..kkkkkkkk..', '.kHlhLhlHhk.', 'kHhLhHlhLhHk', 'kHlhHLhHhlHk', 'kHHhHhHHhHHk', 'kHhHhHHhHhHk', 'kHHhHhHhHHHk', 'kHhHHhHHhHHk', '.kHhHHHhHHk.', '..kkkkkkkk..',
   ];
-  for (let j = 0; j < cab.length; j++) for (let i = 0; i < 12; i++) { const c = cab[j][i]; if (c === '.') continue; R(2 + i, Y(-1 + j), c); }
+  const cabF = outro ? (frente ? CABELOS[cabTipo].f : CABELOS[cabTipo].c) : cab;
+  for (let j = 0; j < cabF.length; j++) for (let i = 0; i < 12; i++) { const c = cabF[j][i]; if (!c || c === '.') continue; R(2 + i, Y(-1 + j), c); }
+  if (extra === 'gravata' && frente) { R(7, Y(13), '#c62f3a', 2, 1); R(7, Y(14), '#e2453a', 2, 4); R(7, Y(18), '#c62f3a', 2, 1); }
+  if (extra === 'laptop') { R(10, Y(15), 'k', 7, 5); R(11, Y(16), '#9aa3ad', 5, 3); R(11, Y(16), '#3fc3ff', 2, 1); }
+  if (extra === 'papel') { R(11, Y(15), 'k', 6, 7); R(12, Y(16), '#f4f1e8', 4, 5); R(12, Y(17), '#ff4d6d', 4, 1); }
+  if (extra === 'prancheta') { R(11, Y(14), 'k', 6, 8); R(12, Y(15), '#c9925a', 4, 6); R(12, Y(16), '#f4f1e8', 4, 4); }
+  if (extra === 'coco') { R(11, Y(15), 'k', 6, 6); R(12, Y(16), '#3d9b4a', 4, 4); R(14, Y(13), '#ffffff', 1, 3); }
 }
 
 // ---------- animais ----------
@@ -150,3 +165,21 @@ export function papagaio(g, x, y, { quadro = 0, fala = false } = {}) {
 export function peixe(g, x, y, cor, esp) { mapa(g, x, y, ['.kk.k', 'kccck', '.kk.k'], { k: tom(cor, -0.5), c: cor }, esp); }
 export function lagartixa(g, x, y, esp) { mapa(g, x, y, ['k...k.', '.kkkkkkk', 'k...k...'], { k: '#9bb07a' }, esp); }
 export function passaro(g, x, y, q) { mapa(g, x, y, q ? ['k...k', '.k.k.', '..k..'] : ['.....', 'kk.kk', '..k..'], { k: '#2a2a3a' }); }
+
+// ---------- bugs selvagens (criaturas originais da Vila Nexora) ----------
+const BUGS_MAPA = {
+  bugzinho: { m: ['..k......k....', '...k....k.....', '....kkkk......', '..kkGGGGkk....', '.kGGgGGgGGk...', 'kGGkwGGkwGGk..', 'kGGkkGGkkGGk..', 'kGGGGGGGGGGk..', '.kGgGGGGgGk...', 'k.kkkkkkkk.k..', '.k.k....k.k...'], p: { k: '#1b1424', G: '#4fd16a', g: '#2e9a48', w: '#ffffff' } },
+  gambiarra: { m: ['....kkkkk.....', '...kAAAAAk....', '..kAAsAsAAk...', '.kAsAAsAAsAk..', '.kAAkwAkwAAk..', '.kAsAAAAAAsAk.', '.kAAAkkkAAAk..', '..kAsAAAsAk...', '...kkAkAkk....', '....k.k.k.....'], p: { k: '#1b1424', A: '#8a93a6', s: '#d9dde6', w: '#ffffff' } },
+  planilhossauro: { m: ['.........kkkk...', '........kDDDDk..', '........kDwkDk..', '........kDDDDDk.', '..kkkkkkkDDkkk..', '.kLgLgLgLDDk....', 'kDLgLgLgLDDk....', 'kDLLLLLLLDDk....', 'kDDDDDDDDDDk....', '.kDDkDDDkDDk....', '..kk.kk..kk.....'], p: { k: '#1b1424', D: '#1f9d55', L: '#e8fff0', g: '#1f9d55', w: '#ffffff' } },
+  loop: { m: ['..kkk....kkk..', '.kPPPk..kPPPk.', 'kPPkPPkkPPwkPk', 'kPk.kPPPPk.kPk', 'kPPkPPkkPPkPPk', '.kPPPk..kPPPk.', '..kkk....kkk..'], p: { k: '#1b1424', P: '#a46cff', w: '#ffffff' } },
+  erro404: { m: ['....kkkkkk....', '..kkWWWWWWkk..', '.kWWWWWWWWWWk.', 'kWWkkWWWWkkWWk', 'kWWkkWWWWkkWWk', 'kWWWWWWWWWWWWk', 'kWrWrWrrWrWrWk', 'kWrrWWrrWrrWWk', 'kWWrWWrrWWrWWk', 'kWkWWkWWkWWkWk', 'k.k..k..k..k.k'], p: { k: '#1b1424', W: '#f4f2ff', r: '#ff4d6d' } },
+  telaazul: { m: ['kkkkkkkkkkkkkk', 'kBBBBBBBBBBBBk', 'kBBwBBBBBBwBBk', 'kBBBBBBBBBBBBk', 'kBBBBwwwwBBBBk', 'kBBBwBBBBwBBBk', 'kBBBBBBBBBBBBk', 'kkkkkkkkkkkkkk', '.....kkkk.....', '....kkkkkk....'], p: { k: '#1b1424', B: '#1f5fd6', w: '#ffffff' } },
+};
+export function bug(g, x, y, tipo, { esc = 1, esp = false, alpha = 1 } = {}) {
+  const b = BUGS_MAPA[tipo]; if (!b) return; const w = Math.max(...b.m.map((l) => l.length));
+  g.save(); g.globalAlpha = alpha;
+  for (let j = 0; j < b.m.length; j++) for (let i = 0; i < w; i++) { const c = b.m[j][i]; if (!c || c === '.' || !b.p[c]) continue; g.fillStyle = b.p[c]; g.fillRect(Math.round(x + (esp ? w - 1 - i : i) * esc), Math.round(y + j * esc), esc, esc); }
+  g.restore();
+}
+export const bugTam = (tipo) => { const b = BUGS_MAPA[tipo]; return [Math.max(...b.m.map((l) => l.length)), b.m.length]; };
+export function caranguejo(g, x, y, q) { mapa(g, x, y, q ? ['k.k..k.k', '.krrrrk.', 'krwrrwrk', '.rrrrrr.', 'r.r..r.r'] : ['.k....k.', 'kkrrrrkk', '.rwrrwr.', '.rrrrrr.', '.r.rr.r.'], { k: '#1b1424', r: '#ff5a3d', w: '#ffffff' }); }

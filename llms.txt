@@ -21,6 +21,6 @@
 ## Contato
 - WhatsApp: (79) 99850-0905
 - Portfólio 3D: https://heitorfmelo.github.io/
-- Sede Nexora (portfólio jogável em pixel art: cada estação é um sistema com minijogo, bichos com curiosidades e o clima real de Aracaju na janela): https://heitorfmelo.github.io/sede/
+- Sede Nexora (portfólio jogável em pixel art: cada estação é um sistema com minijogo de 3 fases, a trajetória do Heitor, a Vila Nexora com moradores e Bugs para capturar, e o clima real de Aracaju): https://heitorfmelo.github.io/sede/
 - Portfólio com as telas: https://heitorfmelo.github.io/portfolio/
 - Orçamento sem compromisso pelo WhatsApp.
