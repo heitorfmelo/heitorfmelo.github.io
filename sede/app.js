@@ -4,7 +4,9 @@ import { PREDIOS, ARCADE, TAGS, SEGREDO_TXT, CASES, IMG, WHATS, FALAS, TUTORIAL,
 import { som, acorda, setLigado, estaLigado, chuva as somChuva, ambiente } from './som.js';
 import { climaAoVivo, interpretar, horaAracaju, CENARIOS, rotulo, festas } from './clima.js';
 import { criarSala, CW, CH, ESTACOES, PORTA_SALA } from './sala.js';
-import { criarVila, PORTA } from './vila.js';
+import { criarVila, PORTA, PORTAS_V } from './vila.js';
+import { criarInterior, INTERIORES } from './interior.js';
+import { criarExtras } from './extras.js';
 import { criarCaptura, estadoBugs, restam, cupomAtivo, dataBR, msgCupom, totalBolas, missoesHoje, evento } from './captura.js';
 import { criarJogos } from './jogos.js';
 import { focar, ligarPad, ligarJoy, segurando, joyAng } from './controle.js';
@@ -20,8 +22,8 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const CHAVE = 'sedeNexora.pixel.v1';
 const salvo = (() => { try { return JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch (e) { return {}; } })();
 const recente = salvo.t && Date.now() - salvo.t < 3600e3;
-const st = { lang: salvo.lang || (/^pt/i.test(navigator.language || 'pt') ? 'pt' : 'en'), visitas: new Set(salvo.visitas || []), segredos: new Set(salvo.segredos || []), jogos: salvo.jogos || {}, som: salvo.som !== false, fatos: salvo.fatos || 0, tut: !!salvo.tut, npcs: new Set(salvo.npcs || []), vila: !!salvo.vila };
-const gravar = () => { try { localStorage.setItem(CHAVE, JSON.stringify({ t: Date.now(), lang: st.lang, visitas: [...st.visitas], segredos: [...st.segredos], jogos: st.jogos, som: st.som, fatos: st.fatos, tut: st.tut, npcs: [...st.npcs], vila: st.vila })); } catch (e) {} };
+const st = { lang: salvo.lang || (/^pt/i.test(navigator.language || 'pt') ? 'pt' : 'en'), visitas: new Set(salvo.visitas || []), segredos: new Set(salvo.segredos || []), jogos: salvo.jogos || {}, som: salvo.som !== false, fatos: salvo.fatos || 0, tut: !!salvo.tut, npcs: new Set(salvo.npcs || []), vila: !!salvo.vila, conq: new Set(salvo.conq || []), piadas: salvo.piadas || [], dentro: salvo.dentro || [] };
+const gravar = () => { try { localStorage.setItem(CHAVE, JSON.stringify({ t: Date.now(), lang: st.lang, visitas: [...st.visitas], segredos: [...st.segredos], jogos: st.jogos, som: st.som, fatos: st.fatos, tut: st.tut, npcs: [...st.npcs], vila: st.vila, conq: [...st.conq], piadas: st.piadas, dentro: st.dentro })); } catch (e) {} };
 const L = (pt, en) => (st.lang === 'en' ? en : pt);
 const ITEM = (id) => { const p = id === 'arcade' ? ARCADE : PREDIOS.find((x) => x.id === id); return p && { ...p, ...p[st.lang] }; };
 const params = new URLSearchParams(location.search);
@@ -39,25 +41,65 @@ const sala = criarSala(canvas, {
 const vila = criarVila(canvas, {
   area: () => area(), lang: () => st.lang, nomeNpc: (id) => NPC_INFO[id].nome[st.lang === 'en' ? 1 : 0], falou: (id) => st.npcs.has(id),
   gesto: () => acorda(), trovao: () => som.trovao(), fogos: () => { if (Math.random() < 0.5) som.fogos(); }, aoPorta: () => irSala(), aoNpc: (id, fim) => falaNpc(id).then(fim), aoPlaca: (id) => placa(id),
-  aoEncontro: () => encontro(), balao: (id) => { if (dlg.aberto()) return null; const l = [...((BALOES[id] && BALOES[id][st.lang]) || []), ...((BALOES_EXTRA[id] && BALOES_EXTRA[id][st.lang]) || [])]; const fe = FESTA.natal && Math.random() < 0.35 ? BALOES_FESTA[st.lang] : null; return fe ? sorteiaSemRepetir('festa', fe) : l.length ? sorteiaSemRepetir('b:' + id, l) : null; }, aoPasso: () => sala.aoPassoF && sala.aoPassoF(),
+  aoEncontro: () => encontro(), aoEntrar: (nome) => irInterior(nome), aoTotem: () => extras.demos(), balao: (id) => { if (dlg.aberto()) return null; const l = [...((BALOES[id] && BALOES[id][st.lang]) || []), ...((BALOES_EXTRA[id] && BALOES_EXTRA[id][st.lang]) || [])]; const fe = FESTA.natal && Math.random() < 0.35 ? BALOES_FESTA[st.lang] : null; return fe ? sorteiaSemRepetir('festa', fe) : l.length ? sorteiaSemRepetir('b:' + id, l) : null; }, aoPasso: () => sala.aoPassoF && sala.aoPassoF(),
+});
+const inter = criarInterior(canvas, {
+  area: () => area(), lang: () => st.lang, nomeNpc: (id) => NPC_INFO[id].nome[st.lang === 'en' ? 1 : 0], noite: () => sala.noite(), festa: () => FESTA,
+  gesto: () => acorda(), aoSair: (nome) => sairInterior(nome), aoNpc: (id, fim) => falaNpc(id).then(fim), aoEstacao: (jogo) => estacaoInterior(jogo), aoMural: () => trajetoria(),
 });
 let cena = sala, trocando = false;
 function trocaCena(nova, de, msg) {
   if (trocando) return; trocando = true; acorda(); som.whoosh(); if (dlg.aberto()) dlg.fechar();
   $('cena').classList.add('fade');
   setTimeout(() => {
-    (nova === vila ? sala : vila).ativar(false); nova.ativar(true, de); cena = nova; document.body.classList.toggle('na-vila', nova === vila); tocaChuva();
+    [sala, vila, inter].forEach((c) => { if (c !== nova) c.ativar(false); }); nova.ativar(true, de); cena = nova; document.body.classList.toggle('na-vila', nova !== sala); tocaChuva();
     $('cena').classList.remove('fade'); trocando = false; hud(); canvas.focus({ preventScroll: true }); if (msg) msg();
     if (atual === null) inicio();
   }, 380);
 }
 function irVila() { trocaCena(vila, [PORTA[0], PORTA[1], 'se'], () => { if (!st.vila) { st.vila = true; gravar(); setTimeout(() => dlg.dizer([{ quem: 'Heitor', retrato: RET, txt: L('Essa é a Vila Nexora, na orla de Aracaju! Fale com o pessoal: cada um tem uma história de empresa. E cuidado com o mato alto…', 'This is Nexora Village, on the Aracaju beach! Talk to people: each one has a business story. And watch out for the tall grass…') }]), 300); } }); }
 function irSala() { trocaCena(sala, [PORTA_SALA[0], PORTA_SALA[1], 'se']); }
+function irInterior(nome) {
+  trocaCena(inter, nome, () => { st.dentro = st.dentro || []; if (!st.dentro.includes(nome)) { st.dentro.push(nome); gravar(); if (st.dentro.length >= 2) conquista('explorador'); setTimeout(() => dlg.dizer([{ quem: 'Heitor', retrato: RET, txt: nome === 'padaria' ? L('A Padaria Pão de Bit! Fala com o Seu Pão de Bit e vai pro balcão atender a fila.', 'Pão de Bit bakery! Talk to the baker and go to the counter to serve the line.') : L('A faculdade! A professora está dando aula de processos. O quadro vira jogo, e na parede tem o mural da minha turma.', 'The college! The professor is teaching processes. The board is a game, and my class photo is on the wall.') }]), 300); } });
+}
+function sairInterior(nome) { const pt = PORTAS_V[nome]; trocaCena(vila, [pt.fora[0], pt.fora[1], pt.d[0] ? 'se' : 'sw']); }
+async function estacaoInterior(jogo) {
+  if (dlg.aberto()) dlg.fechar(); const nome = jogo === 'padaria' ? L('Fila do pão', 'Bread line') : L('Passo a passo', 'Step by step');
+  const r = await dlg.dizer([{ quem: 'Heitor', retrato: RET, txt: jogo === 'padaria' ? L('Bora atender a fila! Cada cliente pede no balão, e eu entrego na ordem certa.', 'Let us serve the line! Each client orders in the bubble, and I hand it over in the right order.') : L('O quadro da aula: montar cada processo na ordem certa. É assim que eu começo todo sistema.', 'The class board: build each process in the right order. That is how I start every system.') }], [{ rotulo: `🎮 ${L('Jogar', 'Play')}: ${nome}`, valor: 'j' }, { rotulo: L('✖ Agora não', '✖ Not now'), valor: null }]);
+  if (r === 'j') jogar(jogo, null);
+}
+// ---------- conquistas ----------
+const CONQ = [
+  ['papo', '💬', ['Bom de papo', 'Smooth talker'], ['Conversou com todos os moradores da Vila', 'Talked to every villager']],
+  ['turista', '🗺️', ['Turista da sede', 'HQ tourist'], ['Visitou as 10 estações da sede', 'Visited all 10 HQ stations']],
+  ['estrela3', '⭐', ['Três estrelas', 'Three stars'], ['Tirou 3 estrelas em um minijogo', 'Got 3 stars in a mini game']],
+  ['craque', '🎮', ['Craque dos minijogos', 'Mini game ace'], ['Tirou estrela em todos os 9 minijogos', 'Got a star in all 9 mini games']],
+  ['segredos', '🔍', ['Detetive', 'Detective'], ['Descobriu os 6 segredos dos bichos', 'Found all 6 animal secrets']],
+  ['cacador', '🔴', ['Caçador de Bugs', 'Bug hunter'], ['Capturou o primeiro Bug', 'Caught the first Bug']],
+  ['bugdex', '📖', ['Bugdex completo', 'Full Bugdex'], ['Capturou os 6 tipos de Bug', 'Caught all 6 Bug types']],
+  ['lenda', '💙', ['Lenda da Tela Azul', 'Blue Screen legend'], ['Capturou a lendária Tela Azul', 'Caught the legendary Blue Screen']],
+  ['historia', '📜', ['Conhece a história', 'Knows the story'], ['Ouviu a trajetória do Heitor até o fim', "Heard Heitor's story to the end"]],
+  ['humor', '😂', ['Rei da resenha', 'Joke king'], ['Ouviu 5 "Mito ou verdade?" diferentes', 'Heard 5 different "Myth or truth?"']],
+  ['explorador', '🚪', ['Explorador', 'Explorer'], ['Entrou na padaria e na faculdade', 'Went into the bakery and the college']],
+  ['arquiteto', '🧩', ['Arquiteto de sistemas', 'System architect'], ['Montou o próprio sistema', 'Built their own system']],
+  ['testador', '🧪', ['Testador oficial', 'Official tester'], ['Testou as 4 demonstrações', 'Tried all 4 demos']],
+  ['missoes', '✅', ['Aluno do Prof. Debug', "Prof. Debug's student"], ['Cumpriu as 3 missões de um dia', 'Completed all 3 missions in a day']],
+];
+function conquista(id) {
+  if (!st.conq || st.conq.has(id)) return; const c = CONQ.find((x) => x[0] === id); if (!c) return; st.conq.add(id); gravar(); som.conquista();
+  const t = document.createElement('div'); t.className = 'toast trofeu'; t.innerHTML = `<b>🏆 ${L('Conquista desbloqueada', 'Achievement unlocked')}</b><span>${c[1]} ${esc(c[2][st.lang === 'en' ? 1 : 0])}</span><em>${esc(c[3][st.lang === 'en' ? 1 : 0])}</em>`; t.style.marginTop = document.querySelectorAll('.toast').length * 92 + 'px'; document.body.appendChild(t); setTimeout(() => t.classList.add('sai'), 3800); setTimeout(() => t.remove(), 4400);
+}
+function trofeus() {
+  atual = 'trofeus'; $('caminho').textContent = '~/sede-nexora/conquistas'; $('painel').style.setProperty('--c', '#ffd54a'); $('pin').style.setProperty('--c', '#ffd54a');
+  $('pin').innerHTML = `<button class="voltar" type="button" id="vInicio">← ${L('início', 'home')}</button><p class="kick">${L('sala de troféus', 'trophy room')}</p><h2 class="pin-h">🏆 ${L('Conquistas', 'Achievements')} ${st.conq.size}/${CONQ.length}</h2>
+    <div class="trofeus">${CONQ.map(([id, ic, n, d]) => `<div class="tf ${st.conq.has(id) ? 'on' : ''}"><span>${st.conq.has(id) ? ic : '🔒'}</span><b>${esc(n[st.lang === 'en' ? 1 : 0])}</b><small>${esc(d[st.lang === 'en' ? 1 : 0])}</small></div>`).join('')}</div>`;
+  $('vInicio').addEventListener('click', inicio); som.abre(); $('pin').scrollTop = 0; mostraPainel();
+}
 // missões do Prof. Debug: avisa sem interromper o jogo
 function missao(ev, chave) {
-  const novas = evento(ev, chave, st.lang); if (!novas.length) return;
+  const novas = evento(ev, chave, st.lang); if (!novas.length) return; if (missoesHoje(st.lang).every((m) => m.feita)) setTimeout(() => conquista('missoes'), 1500);
   hud(); som.conquista();
-  novas.forEach((txt, i) => setTimeout(() => { const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = `<b>✅ ${L('Missão do Prof. Debug', 'Prof. Debug mission')}</b><span>${esc(txt)}</span><em>+1 Nexobola 🔴</em>`; document.body.appendChild(t); setTimeout(() => t.classList.add('sai'), 3600); setTimeout(() => t.remove(), 4200); }, i * 900));
+  novas.forEach((txt, i) => setTimeout(() => { const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = `<b>✅ ${L('Missão do Prof. Debug', 'Prof. Debug mission')}</b><span>${esc(txt)}</span><em>+1 Nexobola 🔴</em>`; t.style.marginTop = document.querySelectorAll('.toast').length * 92 + 'px'; document.body.appendChild(t); setTimeout(() => t.classList.add('sai'), 3600); setTimeout(() => t.remove(), 4200); }, i * 900));
 }
 function listaMissoes() { return missoesHoje(st.lang).map((m) => `<li class="${m.feita ? 'ok' : ''}"><span>${m.feita ? '✅' : '⬜'}</span>${esc(m.txt)}<small>${m.prog}/${m.meta}</small></li>`).join(''); }
 // conversa em árvore: abre, mostra perguntas, responde e volta ao menu até a pessoa sair
@@ -78,15 +120,18 @@ async function falaNpc(id) {
   if (id === 'prof') return falaProf();
   const c = CONV_NPC[id][st.lang]; missao('npc', id);
   const piada = PIADAS[id] && PIADAS[id][st.lang];
-  const finais = info.vai === 'trajetoria' ? [{ rotulo: L('📜 Ouvir a trajetória do Heitor', "📜 Hear Heitor's story"), valor: 'ver' }]
+  const jogoNpc = info.vai && info.vai.startsWith('jogo:') ? info.vai.slice(5) : null;
+  const finais = jogoNpc ? [{ rotulo: `🎮 ${L('Jogar', 'Play')}: ${jogoNpc === 'padaria' ? L('Fila do pão', 'Bread line') : L('Passo a passo', 'Step by step')}`, valor: 'jogo' }] : info.vai === 'escritorio' ? [{ rotulo: L('🏆 Ver o case no mural', '🏆 See the case on the board'), valor: 'ver' }] : info.vai === 'trajetoria' ? [{ rotulo: L('📜 Ouvir a trajetória do Heitor', "📜 Hear Heitor's story"), valor: 'ver' }]
     : [{ rotulo: `${ITEM(info.vai).icone} ${L('Ver', 'See')}: ${ITEM(info.vai).nome}`, valor: 'ver' }];
   if (id === 'motorista') finais.unshift({ rotulo: L('🌐 Abrir o site da GSI', '🌐 Open the GSI website'), valor: 'site' }, { rotulo: L('📱 Ver as telas do app da GSI', '📱 See the GSI app screens'), valor: 'app' });
   finais.push({ rotulo: L('✖ Tchau', '✖ Bye'), valor: null });
   const alt = (ABRE_ALT[id] && ABRE_ALT[id][st.lang]) || [], abre = sorteiaSemRepetir('abre:' + id, [c.abre, ...alt]), fim = sorteiaSemRepetir('fim:' + id, [c.fim, ...((FIM_ALT[id] && FIM_ALT[id][st.lang]) || [])]);
-  const r = await arvore({ quem: nome, retrato: retratoNpc(id), abre: jaFalou ? [sorteiaSemRepetir('rev', REVISITA[st.lang]), ...abre] : abre, ops: piada ? [...c.ops, piada] : c.ops, finais, fim, aoPerguntar: (o) => { if (o === piada) missao('piada', id); } });
+  const r = await arvore({ quem: nome, retrato: retratoNpc(id), abre: jaFalou ? [sorteiaSemRepetir('rev', REVISITA[st.lang]), ...abre] : abre, ops: piada ? [...c.ops, piada] : c.ops, finais, fim, aoPerguntar: (o) => { if (o === piada) { missao('piada', id); st.piadas = st.piadas || []; if (!st.piadas.includes(id)) { st.piadas.push(id); gravar(); } if (st.piadas.length >= 5) conquista('humor'); } } });
   if (r === 'site') window.open('https://gsialimentacao.com', '_blank', 'noopener');
   if (r === 'app') { const p = ITEM('gsi'); abrirGaleria(p.telas.map((n) => IMG + n + '.jpg'), 0, p.nome); }
+  if (r === 'jogo') jogar(jogoNpc, null);
   if (r === 'ver') { if (info.vai === 'trajetoria') trajetoria(); else { abrirEstacao(info.vai); mostraPainel(); } }
+  const todos = NPCS.map((n) => n.id).filter((x) => x !== 'prof'); if (todos.every((x) => st.npcs.has(x))) conquista('papo');
 }
 async function falaProf() {
   const R = '🧑‍🔬', nome = 'Prof. Debug', c = cupomAtivo(), n = restam();
@@ -106,6 +151,7 @@ async function placa(id) { if (dlg.aberto()) return; som.clique(); missao('placa
 async function encontro() {
   if (cap.ativo() || jogos.ativo()) return; if (dlg.aberto()) dlg.fechar(); fechaFicha();
   const r = await cap.encontro(); canvas.focus({ preventScroll: true }); hud();
+  if (r && r.pegou) { const dex = estadoBugs().dex; conquista('cacador'); if (r.pegou === 'telaazul') conquista('lenda'); if (BUGDEX.every((b) => dex[b.id])) conquista('bugdex'); }
   if (r && r.cupom && atual === null) inicio();
 }
 let ultPasso = 0;
@@ -120,14 +166,14 @@ sala.aoSegredo = (id) => {
   else txt = SEGREDO_TXT[id][0][st.lang === 'en' ? 1 : 0];
   falaBicho(id, txt); descobre(id);
 };
-function descobre(id) { missao('segredo', id); if (!st.segredos.has(id)) { st.segredos.add(id); gravar(); hud(); if (st.segredos.size === 6) setTimeout(() => { som.conquista(); dlg.dizer([{ quem: 'Louro', retrato: '🦜', txt: L('Curupaco! Você achou todos os segredos da sede! 🏆', 'Squawk! You found every secret in the HQ! 🏆') }]); }, 900); } }
+function descobre(id) { missao('segredo', id); setTimeout(() => { if (st.segredos.size >= 6) conquista('segredos'); }, 50); if (!st.segredos.has(id)) { st.segredos.add(id); gravar(); hud(); if (st.segredos.size === 6) setTimeout(() => { som.conquista(); dlg.dizer([{ quem: 'Louro', retrato: '🦜', txt: L('Curupaco! Você achou todos os segredos da sede! 🏆', 'Squawk! You found every secret in the HQ! 🏆') }]); }, 900); } }
 // sons dos bichos (sintetizados)
 function miau() { som.aviso(); } function au() { som.buzina(); } function curupaco() { som.chip(); }
 
 // ---------- câmera ----------
 // a sala ocupa a tela toda e a câmera (dentro do canvas) acompanha o Heitor nos dois eixos
 import { NPCS } from './vila.js';
-const vilaNpcs = Object.fromEntries(NPCS.map((n) => [n.id, { pal: n.pal, cab: n.cab, oculos: n.oculos, barba: n.barba, extra: n.extra, saia: n.saia, jaleco: n.jaleco }]));
+const vilaNpcs = Object.fromEntries([...NPCS, ...Object.values(INTERIORES).flatMap((i) => i.npcs)].map((n) => [n.id, { pal: n.pal, cab: n.cab, oculos: n.oculos, barba: n.barba, extra: n.extra, saia: n.saia, jaleco: n.jaleco }]));
 function area() { const c = $('cena'), pad = $('pad'), padH = pad && getComputedStyle(pad).display !== 'none' ? pad.offsetHeight : 0, cel = c.clientWidth < 900;
   return { w: c.clientWidth, h: c.clientHeight - padH, topo: cel ? $('hudE').offsetHeight + 18 : 0, base: cel ? 96 : 40 }; }
 new ResizeObserver(() => cena.ajusta()).observe($('cena')); requestAnimationFrame(() => cena.ajusta());
@@ -185,7 +231,7 @@ function inicio() {
   $('pin').innerHTML = `<p class="kick">${L('ficha do dev', 'dev sheet')}</p><h2 class="pin-h">${L('Oi, eu sou o Heitor 👋', "Hi, I'm Heitor 👋")}</h2>
     <p class="txt">${L('Desenvolvedor Full Stack em Aracaju/SE e criador da Nexora Team. Monto sistemas do banco de dados ao app na loja.', 'Full Stack developer in Aracaju, Brazil, and creator of Nexora Team. I build systems from the database to the app in the store.')}</p>
     <p class="txt">${L('Cada estação desta sala é um sistema de verdade. Ande até ela, veja o que faz e jogue o minigame. E repare nos bichos: eles também têm segredos.', 'Each station in this room is a real system. Walk to it, see what it does and play the mini game. And pay attention to the animals: they have secrets too.')}</p>
-    <div class="atalhos"><button type="button" class="btn" id="aTraj">📜 ${L('Minha trajetória', 'My story')}</button><button type="button" class="btn" id="aVila">${cena === vila ? '🏠 ' + L('Voltar para a sede', 'Back to the HQ') : '🌴 ' + L('Sair para a Vila Nexora', 'Go out to Nexora Village')}</button><button type="button" class="btn" id="aDex">📖 Bugdex${cupomAtivo() ? ' · 🎟️' : ''}</button></div>
+    <div class="atalhos"><button type="button" class="btn" id="aTraj">📜 ${L('Minha trajetória', 'My story')}</button><button type="button" class="btn" id="aVila">${cena === vila ? '🏠 ' + L('Voltar para a sede', 'Back to the HQ') : '🌴 ' + L('Sair para a Vila Nexora', 'Go out to Nexora Village')}</button><button type="button" class="btn" id="aDex">📖 Bugdex${cupomAtivo() ? ' · 🎟️' : ''}</button><button type="button" class="btn" id="aMonte">🧩 ${L('Monte seu sistema', 'Build your system')}</button><button type="button" class="btn" id="aDemo">🧪 ${L('Demonstrações', 'Demos')}</button><button type="button" class="btn" id="aTrof">🏆 ${L('Conquistas', 'Achievements')} ${st.conq.size}/${CONQ.length}</button></div>
     ${cartaoCupom()}
     <p class="secao">${L('ir para', 'go to')}</p><div class="irpara">${lista()}</div>
     <p class="secao">${L('prefere ler?', 'rather read?')}</p><div class="acoes"><a class="btn" href="../portfolio/">📁 ${L('Portfólio com telas', 'Portfolio with screens')}</a><a class="btn" href="../">🧊 ${L('Portfólio 3D', '3D portfolio')}</a></div>
@@ -200,6 +246,9 @@ function ligaAtalhos() {
   const t = $('aTraj'); t && t.addEventListener('click', () => { som.clique(); trajetoria(); });
   const v = $('aVila'); v && v.addEventListener('click', () => { som.clique(); fechaFicha(); if (cena === vila) irSala(); else if (sala.naPorta()) irVila(); else { sala.irPara('porta'); } });
   const d = $('aDex'); d && d.addEventListener('click', () => { som.clique(); bugdex(); });
+  const m = $('aMonte'); m && m.addEventListener('click', () => { som.clique(); fechaFicha(); extras.monte(); });
+  const dm = $('aDemo'); dm && dm.addEventListener('click', () => { som.clique(); fechaFicha(); extras.demos(); });
+  const tr = $('aTrof'); tr && tr.addEventListener('click', () => { som.clique(); trofeus(); });
 }
 function trajetoria(semFala) {
   atual = 'trajetoria'; $('caminho').textContent = '~/sede-nexora/trajetoria'; $('painel').style.setProperty('--c', '#ffd54a'); $('pin').style.setProperty('--c', '#ffd54a');
@@ -213,7 +262,7 @@ function trajetoria(semFala) {
   if (!semFala) { if (celular()) { fechaFicha(); contaHistoria(); } else { mostraPainel(); contaHistoria(); } }
 }
 async function contaHistoria() { if (dlg.aberto()) dlg.fechar(); if (cena === sala) { sala.eu.acao = 'acenar'; sala.eu.tAcao = 2; } const r = await dlg.dizer(TRAJETORIA.falas[st.lang].map((txt) => ({ quem: 'Heitor', retrato: RET, txt })), [{ rotulo: L('📋 Ver a linha do tempo', '📋 See the timeline'), valor: 'ver' }, { rotulo: L('💬 Falar com o Heitor', '💬 Talk to Heitor'), valor: 'wa' }, { rotulo: L('✖ Fechar', '✖ Close'), valor: null }]);
-  if (r !== undefined) missao('historia');
+  if (r !== undefined) { missao('historia'); conquista('historia'); }
   if (r === 'ver') { trajetoria(true); mostraPainel(); } if (r === 'wa') window.open(`https://wa.me/${WHATS}?text=${encodeURIComponent(L('Olá Heitor! Vi sua trajetória na Sede Nexora e quero conversar.', 'Hi Heitor! I saw your story at Nexora HQ and want to talk.'))}`, '_blank', 'noopener'); }
 function bugdex() {
   atual = 'bugdex'; const e = estadoBugs(), c = e.cupom; $('caminho').textContent = '~/sede-nexora/bugdex'; $('painel').style.setProperty('--c', '#ff4d6d'); $('pin').style.setProperty('--c', '#ff4d6d');
@@ -230,7 +279,7 @@ function bugdex() {
 }
 function abrirEstacao(id, silencioso) {
   const p = ITEM(id); if (!p) return; atual = id;
-  const novo = !st.visitas.has(id); st.visitas.add(id); gravar(); hud(); missao('estacao', id);
+  const novo = !st.visitas.has(id); st.visitas.add(id); gravar(); hud(); missao('estacao', id); if (st.visitas.size >= 10) conquista('turista');
   $('caminho').textContent = `~/sede-nexora/${id}`; $('painel').style.setProperty('--c', p.cor); $('pin').style.setProperty('--c', p.cor);
   const rec = p.jogo && st.jogos[p.jogo];
   let extra = '';
@@ -282,16 +331,17 @@ $('luzSeg').addEventListener('click', (e) => { e.stopPropagation(); passaGal(1);
 // ---------- minijogos ----------
 const jogos = criarJogos($('jogo'), {
   lang: () => st.lang, recorde: (id) => st.jogos[id],
-  registrar(id, r) { missao('jogo', id); if (r.est >= 2) missao('estrelas2', id); const a = st.jogos[id]; if (!a || r.pontos > a.pontos) st.jogos[id] = { pontos: r.pontos, est: Math.max(r.est, a ? a.est : 0) }; else a.est = Math.max(a.est, r.est); gravar(); },
+  registrar(id, r) { missao('jogo', id); if (r.est >= 3) conquista('estrela3'); setTimeout(() => { if (['refeitorio', 'estoque', 'radio', 'gsi', 'agenda', 'studio', 'licencas', 'padaria', 'faculdade'].every((j) => st.jogos[j] && st.jogos[j].est >= 1)) conquista('craque'); }, 50); if (r.est >= 2) missao('estrelas2', id); const a = st.jogos[id]; if (!a || r.pontos > a.pontos) st.jogos[id] = { pontos: r.pontos, est: Math.max(r.est, a ? a.est : 0) }; else a.est = Math.max(a.est, r.est); gravar(); },
 });
 const cap = criarCaptura($('jogo'), { lang: () => st.lang });
-async function jogar(jogo, id) { acorda(); if (dlg.aberto()) dlg.fechar(); fechaFicha(); await jogos.jogar(jogo); abrirEstacao(id, true); canvas.focus({ preventScroll: true }); }
+const extras = criarExtras({ lang: () => st.lang, whats: WHATS, cupom: () => cupomAtivo(), aoFechar: () => canvas.focus({ preventScroll: true }), aoConcluir: (t, n) => { if (t === 'montou') conquista('arquiteto'); if (t.startsWith('demo:') && n >= 4) conquista('testador'); } });
+async function jogar(jogo, id) { acorda(); if (dlg.aberto()) dlg.fechar(); fechaFicha(); await jogos.jogar(jogo); if (id && ITEM(id)) abrirEstacao(id, true); canvas.focus({ preventScroll: true }); }
 
 // ---------- controle (cruz + A + B) e diálogos ----------
 const dlg = criarDialogo($('dlg'));
 ligarPad($('pad')); ligarJoy($('pad').querySelector('[data-joy]'));
 const ISO = { cima: [0, -1], baixo: [0, 1], esq: [-1, 0], dir: [1, 0] };
-const livreParaAndar = () => iniciado && !trocando && !dlg.aberto() && !jogos.ativo() && !cap.ativo() && !$('luz').classList.contains('on');
+const livreParaAndar = () => iniciado && !trocando && !dlg.aberto() && !jogos.ativo() && !cap.ativo() && !extras.aberto() && !$('luz').classList.contains('on');
 // direção desejada: analógico pelo quadrante da tela (o mesmo sentido do desenho) ou teclas
 function desejo() {
   const a = joyAng();
@@ -306,6 +356,7 @@ focar({
   a: () => {
     if (!iniciado) return entrar(); acorda(); if (!livreParaAndar()) return;
     if (cena === vila) { vila.interagir(); return; }
+    if (cena === inter) { inter.interagir(); return; }
     if (sala.naPorta()) return irVila();
     const n = sala.noPonto(); if (n) { sala.usar(n.id); conversaEstacao(n.id); return; } const b = sala.bichoPerto(); if (b) sala.clicaBicho(b);
   },
@@ -319,16 +370,18 @@ async function conversaEstacao(id) {
   const p = ITEM(id), c = CONV_EST[id] && CONV_EST[id][st.lang];
   if (!c) {
     const f = FALAS[id] ? FALAS[id][st.lang === 'en' ? 1 : 0] : [p.frase];
-    const ops = id === 'farol' ? [{ rotulo: '💬 WhatsApp', valor: 'wa' }, { rotulo: L('📋 Ver contatos', '📋 See contacts'), valor: 'det' }, { rotulo: L('✖ Sair', '✖ Leave'), valor: null }]
+    const ops = id === 'farol' ? [{ rotulo: L('🧩 Monte seu sistema', '🧩 Build your system'), valor: 'monte' }, { rotulo: '💬 WhatsApp', valor: 'wa' }, { rotulo: L('📋 Ver contatos', '📋 See contacts'), valor: 'det' }, { rotulo: L('✖ Sair', '✖ Leave'), valor: null }]
       : [{ rotulo: `🎮 ${L('Jogar', 'Play')}: ${p.jogoNome}`, valor: 'jogar' }, { rotulo: L('✖ Sair', '✖ Leave'), valor: null }];
     const r = await dlg.dizer(f.map((txt) => ({ quem: 'Heitor', retrato: RET, txt })), ops);
+    if (r === 'monte') extras.monte();
     if (r === 'jogar') jogar(p.jogo, id); else if (r === 'wa') window.open(`https://wa.me/${WHATS}?text=${encodeURIComponent(L('Olá Heitor! Passei pela Sede Nexora e quero conversar sobre um projeto.', 'Hi Heitor! I visited Nexora HQ and want to talk about a project.'))}`, '_blank', 'noopener'); else if (r === 'det') mostraPainel();
     return;
   }
-  const finais = [{ rotulo: `🎮 ${L('Jogar', 'Play')}: ${p.jogoNome}`, valor: 'jogar' }, { rotulo: id === 'escritorio' ? L('🏆 Ver os cases', '🏆 See the cases') : L('📋 Ver telas reais', '📋 See real screens'), valor: 'det' }, { rotulo: L('✖ Sair', '✖ Leave'), valor: null }];
+  const temDemo = ['estoque', 'refeitorio', 'agenda', 'studio'].includes(id);
+  const finais = [{ rotulo: `🎮 ${L('Jogar', 'Play')}: ${p.jogoNome}`, valor: 'jogar' }, ...(temDemo ? [{ rotulo: L('🧪 Testar a demonstração', '🧪 Try the demo'), valor: 'demo' }] : []), { rotulo: id === 'escritorio' ? L('🏆 Ver os cases', '🏆 See the cases') : L('📋 Ver telas reais', '📋 See real screens'), valor: 'det' }, { rotulo: L('✖ Sair', '✖ Leave'), valor: null }];
   const abreE = sorteiaSemRepetir('est:' + id, [c.abre, ...((EST_ABRE_ALT[id] && EST_ABRE_ALT[id][st.lang]) || [])]);
   const r = await arvore({ quem: 'Heitor', retrato: RET, abre: abreE.map((t) => '@' + t), ops: c.ops, finais });
-  if (r === 'jogar') jogar(p.jogo, id); else if (r === 'det') mostraPainel();
+  if (r === 'jogar') jogar(p.jogo, id); else if (r === 'det') mostraPainel(); else if (r === 'demo') extras.demos(id);
 }
 const celular = () => matchMedia('(max-width:900px)').matches;
 function abreFicha() { $('painel').classList.add('aberto'); }
@@ -370,4 +423,4 @@ async function iniciar() {
   if (params.has('auto')) setTimeout(entrar, 1700);
 }
 iniciar();
-if (params.has('dev')) window.sede = { jogar: (j) => jogos.jogar(j), sala, vila, encontro, cena: () => cena, irVila, irSala, falaNpc };
+if (params.has('dev')) window.sede = { jogar: (j) => jogos.jogar(j), sala, vila, inter, irInterior, extras, trofeus, encontro, cena: () => cena, irVila, irSala, falaNpc };
