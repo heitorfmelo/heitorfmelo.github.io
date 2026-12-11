@@ -183,3 +183,13 @@ export function bug(g, x, y, tipo, { esc = 1, esp = false, alpha = 1 } = {}) {
 }
 export const bugTam = (tipo) => { const b = BUGS_MAPA[tipo]; return [Math.max(...b.m.map((l) => l.length)), b.m.length]; };
 export function caranguejo(g, x, y, q) { mapa(g, x, y, q ? ['k.k..k.k', '.krrrrk.', 'krwrrwrk', '.rrrrrr.', 'r.r..r.r'] : ['.k....k.', 'kkrrrrkk', '.rwrrwr.', '.rrrrrr.', '.r.rr.r.'], { k: '#1b1424', r: '#ff5a3d', w: '#ffffff' }); }
+// roda no lado direito de um veículo (face x constante), com aro e raios que giram
+export function roda(g, x, y, z, giro = 0) {
+  const [cx, cy] = iso(x, y, z);
+  g.save(); g.translate(cx, cy); g.transform(1, -0.5, 0, 1, 0, 0);
+  g.fillStyle = '#0e0b1c'; g.beginPath(); g.arc(0, 0, 5, 0, 7); g.fill();
+  g.fillStyle = '#2b2b3a'; g.beginPath(); g.arc(0, 0, 4, 0, 7); g.fill();
+  g.fillStyle = '#9aa3ad'; g.beginPath(); g.arc(0, 0, 2, 0, 7); g.fill();
+  g.fillStyle = '#5b6472'; for (let k = 0; k < 3; k++) { const a = giro + (k * Math.PI * 2) / 3; g.fillRect(Math.round(Math.cos(a) * 3) - 1, Math.round(Math.sin(a) * 3) - 1, 2, 2); }
+  g.restore();
+}

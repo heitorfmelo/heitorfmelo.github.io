@@ -1,6 +1,6 @@
 // Sede Nexora · a sala em pixel art isométrica: móveis, Heitor, bichos, janelas com o clima real
 // © Nexora Team · Heitor Freitas Melo
-import { O, iso, tela2tile, px, poly, linha, tom, caixa, paredeE, paredeD, piso, etiqueta, heitor, gato, cachorro, papagaio, peixe, lagartixa, passaro } from './pixel.js';
+import { O, iso, tela2tile, px, poly, linha, tom, caixa, paredeE, paredeD, piso, etiqueta, heitor, gato, cachorro, papagaio, peixe, lagartixa, passaro, roda } from './pixel.js';
 
 export const CW = 448, CH = 344;
 const W = 14, H = 12, WH = 112;
@@ -171,12 +171,19 @@ export function criarSala(canvas, op = {}) {
       // porta de garagem aberta (parede direita) e o caminhão
       paredeD(g, 11.2, 13.9, 0, 76, '#1b1d2b'); paredeD(g, 11.2, 13.9, 70, 80, '#9aa3ad');
       for (let z = 72; z < 80; z += 3) linha(g, ...iso(11.2, 0, z), ...iso(13.9, 0, z), '#7d8592');
-      const b = usando === 'gsi' ? Math.round(Math.sin(t * 30)) : 0, d = caminhaoT > 0 ? Math.sin(Math.min(1, caminhaoT) * Math.PI) * 0.3 : 0;
-      caixa(g, 11.2, 0.8 - d, 2.6, 1.7, 32, 4 + b, '#f4f1ea'); // baú
+      // motor ligado: a carroceria balança de leve (1 px), as rodas ficam no chão e giram quando anda
+      const ligado = usando === 'gsi' || caminhaoT > 0, b = ligado && Math.sin(t * 22) > 0.2 ? 1 : 0, d = caminhaoT > 0 ? Math.sin(Math.min(1, caminhaoT) * Math.PI) * 0.3 : 0, giro = -d * 40;
+      // rodas do lado esquerdo (escondido) vão antes da carroceria
+      [[1.2], [3.0]].forEach(([y]) => { const p = iso(11.25, y - d, 4); g.fillStyle = '#0e0b1c'; g.fillRect(p[0] - 3, p[1] - 2, 6, 5); });
+      caixa(g, 11.2, 0.8 - d, 2.6, 1.7, 30, 6 + b, '#f4f1ea'); // baú
       caixa(g, 11.2, 0.8 - d, 2.6, 1.7, 5, 30 + b, '#ffb020', { contorno: false });
-      caixa(g, 11.3, 2.5 - d, 2.4, 0.9, 22, 4 + b, '#ffb020'); // cabine
-      caixa(g, 11.4, 3.15 - d, 2.2, 0.25, 9, 14 + b, '#9fd8ff');
-      [[11.4, 1.1], [13.6, 1.1], [11.4, 3.0], [13.6, 3.0]].forEach(([x, y]) => { const p = iso(x, y - d, 4); g.fillStyle = '#1b1424'; g.fillRect(p[0] - 3, p[1] - 3, 6, 6); g.fillStyle = '#6a7280'; g.fillRect(p[0] - 1, p[1] - 1, 2, 2); });
+      caixa(g, 11.3, 2.5 - d, 2.4, 0.9, 20, 6 + b, '#ffb020'); // cabine
+      caixa(g, 11.4, 3.15 - d, 2.2, 0.25, 9, 15 + b, '#9fd8ff');
+      caixa(g, 11.35, 3.38 - d, 2.3, 0.08, 4, 5 + b, '#3a3f52', { contorno: false }); // para-choque
+      // rodas do lado visível, por cima da carroceria
+      roda(g, 13.82, 1.2 - d, 5, giro); roda(g, 13.82, 3.0 - d, 5, giro);
+      // fumaça do escapamento com o motor ligado
+      if (ligado) for (let k = 0; k < 3; k++) { const f = (t * 1.6 + k / 3) % 1, p = iso(13.9, 0.75 - d - f * 0.6, 8 + f * 18); g.fillStyle = `rgba(200,200,215,${0.55 * (1 - f)})`; g.fillRect(p[0] - 1 - f * 2, p[1] - 1 - f * 2, 3 + f * 4, 3 + f * 4); }
       const f1 = iso(11.7, 3.42 - d, 10 + b), f2 = iso(13.3, 3.42 - d, 10 + b); const fc = noite() > 0.3 || usando === 'gsi' ? '#fff6c8' : '#d9d2c4'; g.fillStyle = fc; g.fillRect(f1[0] - 1, f1[1] - 1, 3, 2); g.fillRect(f2[0] - 1, f2[1] - 1, 3, 2);
       const tx = iso(12.5, 0.8 - d, 26 + b); g.font = 'bold 9px "Pixelify Sans"'; g.fillStyle = '#ffb020'; g.save(); g.translate(tx[0] - 16, tx[1] - 2); g.transform(1, 0.5, 0, 1, 0, 0); g.fillText('GSI', 0, 0); g.restore();
     },
