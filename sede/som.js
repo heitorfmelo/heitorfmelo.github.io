@@ -66,6 +66,53 @@ function laco(nome, criar) {
   if (!loops[nome]) { const g = c.createGain(); g.gain.value = 0; g.connect(mestre); loops[nome] = { g, extra: criar(c, g) }; }
   return loops[nome];
 }
+// chuva de verdade: chiado macio (ruído rosa), ronco grave do aguaceiro e gotas soltas batendo, cada uma num lado
+let bufRosa = null, bufMarrom = null;
+function buffersChuva(c) {
+  if (bufRosa) return; const n = c.sampleRate * 4;
+  bufRosa = c.createBuffer(2, n, c.sampleRate); bufMarrom = c.createBuffer(2, n, c.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const r = bufRosa.getChannelData(ch), m = bufMarrom.getChannelData(ch); let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, ult = 0;
+    for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1;
+      b0 = 0.99886 * b0 + w * 0.0555179; b1 = 0.99332 * b1 + w * 0.0750759; b2 = 0.969 * b2 + w * 0.153852; b3 = 0.8665 * b3 + w * 0.3104856; b4 = 0.55 * b4 + w * 0.5329522; b5 = -0.7616 * b5 - w * 0.016898;
+      r[i] = (b0 + b1 + b2 + b3 + b4 + b5 + w * 0.5362) * 0.11; ult = (ult + 0.02 * w) / 1.02; m[i] = ult * 3.2; }
+    // emenda suave no fim do laço para não dar clique
+    for (let i = 0; i < 2000; i++) { const k = i / 2000; r[n - 2000 + i] = r[n - 2000 + i] * (1 - k) + r[i] * k; m[n - 2000 + i] = m[n - 2000 + i] * (1 - k) + m[i] * k; }
+  }
+}
+let chuvaNo = null;
+export function chuva(intensidade = 0, abafado = false) {
+  const c = garante(); if (!c) return; buffersChuva(c);
+  if (!chuvaNo) {
+    const saida = c.createGain(); saida.gain.value = 0; saida.connect(mestre);
+    const tom = c.createBiquadFilter(); tom.type = 'lowpass'; tom.frequency.value = 6000; tom.connect(saida);
+    const chiado = c.createBufferSource(); chiado.buffer = bufRosa; chiado.loop = true;
+    const fc = c.createBiquadFilter(); fc.type = 'bandpass'; fc.frequency.value = 2400; fc.Q.value = 0.45;
+    const gc = c.createGain(); gc.gain.value = 0.55; chiado.connect(fc); fc.connect(gc); gc.connect(tom); chiado.start();
+    const ronco = c.createBufferSource(); ronco.buffer = bufMarrom; ronco.loop = true; ronco.playbackRate.value = 0.9;
+    const fr = c.createBiquadFilter(); fr.type = 'lowpass'; fr.frequency.value = 420;
+    const gr = c.createGain(); gr.gain.value = 0.6; ronco.connect(fr); fr.connect(gr); gr.connect(tom); ronco.start();
+    // o aguaceiro vai e volta devagar
+    const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 0.07; lg.gain.value = 0.18; lfo.connect(lg); lg.connect(gc.gain); lfo.start();
+    chuvaNo = { saida, tom, int: 0, gotas: null };
+    chuvaNo.gotas = setInterval(() => {
+      const it = chuvaNo.int; if (!it || !ligado || c.state !== 'running') return;
+      const qtd = Math.round(it * 14 + Math.random() * it * 6), t0 = c.currentTime + 0.05;
+      for (let i = 0; i < qtd; i++) {
+        const t = t0 + Math.random() * 0.25, s = c.createBufferSource(); s.buffer = ruidoBuf(); s.playbackRate.value = 0.8 + Math.random() * 0.6;
+        const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1800 + Math.random() * 4200; f.Q.value = 2 + Math.random() * 5;
+        const g = c.createGain(), v = 0.012 + Math.random() * 0.03, d = 0.008 + Math.random() * 0.03;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+        const pn = c.createStereoPanner ? c.createStereoPanner() : null;
+        s.connect(f); f.connect(g); if (pn) { pn.pan.value = Math.random() * 1.8 - 0.9; g.connect(pn); pn.connect(chuvaNo.tom); } else g.connect(chuvaNo.tom);
+        s.start(t, Math.random() * 1.5, d + 0.02);
+      }
+    }, 250);
+  }
+  chuvaNo.int = ligado ? intensidade : 0;
+  chuvaNo.saida.gain.setTargetAtTime(ligado ? Math.min(0.5, intensidade * 0.42) : 0, c.currentTime, 0.8);
+  chuvaNo.tom.frequency.setTargetAtTime(abafado ? 1400 : 6000, c.currentTime, 0.4);
+}
 export function ambiente(nome, vol, ajuste) {
   const l = laco(nome, (c, g) => {
     if (nome === 'motor') {
