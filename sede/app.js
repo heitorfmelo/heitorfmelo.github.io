@@ -5,11 +5,11 @@ import { som, acorda, setLigado, estaLigado, ambiente } from './som.js';
 import { climaAoVivo, interpretar, horaAracaju, CENARIOS, rotulo } from './clima.js';
 import { criarSala, CW, CH, ESTACOES, PORTA_SALA } from './sala.js';
 import { criarVila, PORTA } from './vila.js';
-import { criarCaptura, estadoBugs, restam, cupomAtivo, dataBR, msgCupom } from './captura.js';
+import { criarCaptura, estadoBugs, restam, cupomAtivo, dataBR, msgCupom, totalBolas, missoesHoje, evento } from './captura.js';
 import { criarJogos } from './jogos.js';
 import { focar, ligarPad, ligarJoy, segurando, joyAng } from './controle.js';
 import { criarDialogo } from './dialogo.js';
-import { CONV_NPC, CONV_EST } from './conversas.js';
+import { CONV_NPC, CONV_EST, PIADAS, BALOES } from './conversas.js';
 import { heitor, bug } from './pixel.js';
 
 const $ = (id) => document.getElementById(id);
@@ -36,7 +36,7 @@ const sala = criarSala(canvas, {
 const vila = criarVila(canvas, {
   area: () => area(), lang: () => st.lang, nomeNpc: (id) => NPC_INFO[id].nome[st.lang === 'en' ? 1 : 0], falou: (id) => st.npcs.has(id),
   gesto: () => acorda(), trovao: () => som.trovao(), aoPorta: () => irSala(), aoNpc: (id, fim) => falaNpc(id).then(fim), aoPlaca: (id) => placa(id),
-  aoEncontro: () => encontro(), aoPasso: () => sala.aoPassoF && sala.aoPassoF(),
+  aoEncontro: () => encontro(), balao: (id) => { const l = BALOES[id] && BALOES[id][st.lang]; return l && !dlg.aberto() ? l[(Math.random() * l.length) | 0] : null; }, aoPasso: () => sala.aoPassoF && sala.aoPassoF(),
 });
 let cena = sala, trocando = false;
 function trocaCena(nova, de, msg) {
@@ -50,14 +50,21 @@ function trocaCena(nova, de, msg) {
 }
 function irVila() { trocaCena(vila, [PORTA[0], PORTA[1], 'se'], () => { if (!st.vila) { st.vila = true; gravar(); setTimeout(() => dlg.dizer([{ quem: 'Heitor', retrato: RET, txt: L('Essa é a Vila Nexora, na orla de Aracaju! Fale com o pessoal: cada um tem uma história de empresa. E cuidado com o mato alto…', 'This is Nexora Village, on the Aracaju beach! Talk to people: each one has a business story. And watch out for the tall grass…') }]), 300); } }); }
 function irSala() { trocaCena(sala, [PORTA_SALA[0], PORTA_SALA[1], 'se']); }
+// missões do Prof. Debug: avisa sem interromper o jogo
+function missao(ev, chave) {
+  const novas = evento(ev, chave, st.lang); if (!novas.length) return;
+  hud(); som.conquista();
+  novas.forEach((txt, i) => setTimeout(() => { const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = `<b>✅ ${L('Missão do Prof. Debug', 'Prof. Debug mission')}</b><span>${esc(txt)}</span><em>+1 Nexobola 🔴</em>`; document.body.appendChild(t); setTimeout(() => t.classList.add('sai'), 3600); setTimeout(() => t.remove(), 4200); }, i * 900));
+}
+function listaMissoes() { return missoesHoje(st.lang).map((m) => `<li class="${m.feita ? 'ok' : ''}"><span>${m.feita ? '✅' : '⬜'}</span>${esc(m.txt)}<small>${m.prog}/${m.meta}</small></li>`).join(''); }
 // conversa em árvore: abre, mostra perguntas, responde e volta ao menu até a pessoa sair
-async function arvore({ quem, retrato, abre, ops, finais, fim }) {
+async function arvore({ quem, retrato, abre, ops, finais, fim, aoPerguntar }) {
   const fmt = (t) => (t[0] === '@' ? { quem: 'Heitor', retrato: RET, txt: t.slice(1) } : { quem, retrato, txt: t });
   let falas = abre.map(fmt); const vistos = new Set();
   for (;;) {
     const menu = [...ops.map((o, i) => ({ rotulo: `${vistos.has(i) ? '✓' : '💬'} ${o.r}`, valor: 'q' + i })), ...finais];
     const r = await dlg.dizer(falas, menu);
-    if (typeof r === 'string' && r.startsWith('q')) { const i = +r.slice(1); vistos.add(i); som.clique(); falas = ops[i].f.map(fmt); continue; }
+    if (typeof r === 'string' && r.startsWith('q')) { const i = +r.slice(1); vistos.add(i); som.clique(); aoPerguntar && aoPerguntar(ops[i]); falas = ops[i].f.map(fmt); continue; }
     if (r === null && fim) await dlg.dizer([fmt(fim)]);
     return r;
   }
@@ -66,26 +73,32 @@ async function falaNpc(id) {
   if (jogos.ativo() || cap.ativo()) return; if (dlg.aberto()) dlg.fechar();
   const info = NPC_INFO[id], nome = info.nome[st.lang === 'en' ? 1 : 0]; st.npcs.add(id); gravar();
   if (id === 'prof') return falaProf();
-  const c = CONV_NPC[id][st.lang];
+  const c = CONV_NPC[id][st.lang]; missao('npc', id);
+  const piada = PIADAS[id] && PIADAS[id][st.lang];
   const finais = info.vai === 'trajetoria' ? [{ rotulo: L('📜 Ouvir a trajetória do Heitor', "📜 Hear Heitor's story"), valor: 'ver' }]
     : [{ rotulo: `${ITEM(info.vai).icone} ${L('Ver', 'See')}: ${ITEM(info.vai).nome}`, valor: 'ver' }];
+  if (id === 'motorista') finais.unshift({ rotulo: L('🌐 Abrir o site da GSI', '🌐 Open the GSI website'), valor: 'site' }, { rotulo: L('📱 Ver as telas do app da GSI', '📱 See the GSI app screens'), valor: 'app' });
   finais.push({ rotulo: L('✖ Tchau', '✖ Bye'), valor: null });
-  const r = await arvore({ quem: nome, retrato: retratoNpc(id), abre: c.abre, ops: c.ops, finais, fim: c.fim });
+  const r = await arvore({ quem: nome, retrato: retratoNpc(id), abre: c.abre, ops: piada ? [...c.ops, piada] : c.ops, finais, fim: c.fim, aoPerguntar: (o) => { if (o === piada) missao('piada', id); } });
+  if (r === 'site') window.open('https://gsialimentacao.com', '_blank', 'noopener');
+  if (r === 'app') { const p = ITEM('gsi'); abrirGaleria(p.telas.map((n) => IMG + n + '.jpg'), 0, p.nome); }
   if (r === 'ver') { if (info.vai === 'trajetoria') trajetoria(); else { abrirEstacao(info.vai); mostraPainel(); } }
 }
 async function falaProf() {
   const R = '🧑‍🔬', nome = 'Prof. Debug', c = cupomAtivo(), n = restam();
   const status = c ? L(`Você já tem um cupom de ${c.pct}% até ${dataBR(c.ate)}. Pode caçar Bugs pro Bugdex, mas cupom novo só depois dessa data.`, `You already have a ${c.pct}% coupon until ${dataBR(c.ate, true)}. You can still hunt Bugs for the Bugdex, but a new coupon only after that date.`)
     : n ? L(`Hoje você ainda tem ${n} Nexobola${n > 1 ? 's' : ''}. O desconto sai entre 5% e 10%, válido de 1 a 6 meses. É sorteio!`, `You still have ${n} Nexoball${n > 1 ? 's' : ''} today. The discount is 5% to 10%, valid 1 to 6 months. It is random!`)
-      : L('Suas Nexobolas de hoje acabaram. Amanhã tem mais 3!', 'Your Nexoballs for today are gone. 3 more tomorrow!');
+      : L('Suas Nexobolas de hoje acabaram. Cumpra uma missão do meu quadro e ganhe mais uma!', 'Your Nexoballs for today are gone. Complete a mission from my board and earn another one!');
+  const ms = missoesHoje(st.lang), faltam = ms.filter((m) => !m.feita);
+  const txtMis = faltam.length ? [L('No meu quadro tem as missões de hoje. Cada uma cumprida vale +1 Nexobola:', 'My board has today\'s missions. Each one completed is worth +1 Nexoball:'), ms.map((m) => `${m.feita ? '✅' : '⬜'} ${m.txt} (${m.prog}/${m.meta})`).join('\n')] : [L('Você cumpriu todas as missões de hoje! Amanhã tem missão nova no quadro.', 'You completed all of today\'s missions! New ones on the board tomorrow.')];
   const ja = st.npcs.has('prof:ok'); const falas = (ja ? [] : PROF[st.lang]).map((txt) => ({ quem: nome, retrato: R, txt }));
-  falas.push({ quem: nome, retrato: R, txt: status }); st.npcs.add('prof:ok'); gravar();
+  falas.push({ quem: nome, retrato: R, txt: status }, ...txtMis.map((txt) => ({ quem: nome, retrato: R, txt }))); st.npcs.add('prof:ok'); gravar();
   const r = await dlg.dizer(falas, [{ rotulo: L('📖 Ver meu Bugdex', '📖 Open my Bugdex'), valor: 'dex' }, { rotulo: L('📏 Regras do cupom', '📏 Coupon rules'), valor: 'regras' }, { rotulo: L('✖ Tchau', '✖ Bye'), valor: null }]);
   if (r === 'dex') { bugdex(); mostraPainel(); }
-  if (r === 'regras') await dlg.dizer([{ quem: nome, retrato: R, txt: L('São 3 Nexobolas por dia. O Bug pode escapar, e aí não tem prêmio.', 'You get 3 Nexoballs a day. The Bug may escape, and then there is no prize.') }, { quem: nome, retrato: R, txt: L('Pegou: desconto sorteado de 5% a 10% num serviço da Nexora Team, válido de 1 a 6 meses. Um cupom por vez: o próximo só depois que o atual vencer.', 'Caught one: a random 5% to 10% discount on a Nexora Team service, valid 1 to 6 months. One coupon at a time: the next one only after the current one expires.') }, { quem: nome, retrato: R, txt: L('O cupom fica guardado neste aparelho e o Heitor confirma pelo WhatsApp na hora de usar.', 'The coupon is kept on this device and Heitor confirms it on WhatsApp when you use it.') }]);
+  if (r === 'regras') await dlg.dizer([{ quem: nome, retrato: R, txt: L('São 3 Nexobolas por dia, mais 1 por missão cumprida (até 3 missões). O Bug pode escapar, e aí não tem prêmio.', 'You get 3 Nexoballs a day, plus 1 per completed mission (up to 3). The Bug may escape, and then there is no prize.') }, { quem: nome, retrato: R, txt: L('Pegou: desconto sorteado de 5% a 10% num serviço da Nexora Team, válido de 1 a 6 meses. Um cupom por vez: o próximo só depois que o atual vencer.', 'Caught one: a random 5% to 10% discount on a Nexora Team service, valid 1 to 6 months. One coupon at a time: the next one only after the current one expires.') }, { quem: nome, retrato: R, txt: L('O cupom fica guardado neste aparelho e o Heitor confirma pelo WhatsApp na hora de usar.', 'The coupon is kept on this device and Heitor confirms it on WhatsApp when you use it.') }]);
 }
 const retratoNpc = (() => { const cache = {}; return (id) => { if (cache[id]) return cache[id]; const n = (vilaNpcs[id]); const c = document.createElement('canvas'); c.width = 16; c.height = 15; const g = c.getContext('2d'); heitor(g, 8, 29, { dir: 'se', outro: true, ...n }); return (cache[id] = `<img class="pxr" src="${c.toDataURL()}" alt="">`); }; })();
-async function placa(id) { if (dlg.aberto()) return; som.clique(); await dlg.dizer([{ quem: L('Placa', 'Sign'), retrato: '🪧', txt: PLACAS[id][st.lang === 'en' ? 1 : 0] }]); }
+async function placa(id) { if (dlg.aberto()) return; som.clique(); missao('placa', id); await dlg.dizer([{ quem: L('Placa', 'Sign'), retrato: '🪧', txt: PLACAS[id][st.lang === 'en' ? 1 : 0] }]); }
 async function encontro() {
   if (cap.ativo() || jogos.ativo()) return; if (dlg.aberto()) dlg.fechar(); fechaFicha();
   const r = await cap.encontro(); canvas.focus({ preventScroll: true }); hud();
@@ -103,14 +116,14 @@ sala.aoSegredo = (id) => {
   else txt = SEGREDO_TXT[id][0][st.lang === 'en' ? 1 : 0];
   falaBicho(id, txt); descobre(id);
 };
-function descobre(id) { if (!st.segredos.has(id)) { st.segredos.add(id); gravar(); hud(); if (st.segredos.size === 6) setTimeout(() => { som.conquista(); dlg.dizer([{ quem: 'Louro', retrato: '🦜', txt: L('Curupaco! Você achou todos os segredos da sede! 🏆', 'Squawk! You found every secret in the HQ! 🏆') }]); }, 900); } }
+function descobre(id) { missao('segredo', id); if (!st.segredos.has(id)) { st.segredos.add(id); gravar(); hud(); if (st.segredos.size === 6) setTimeout(() => { som.conquista(); dlg.dizer([{ quem: 'Louro', retrato: '🦜', txt: L('Curupaco! Você achou todos os segredos da sede! 🏆', 'Squawk! You found every secret in the HQ! 🏆') }]); }, 900); } }
 // sons dos bichos (sintetizados)
 function miau() { som.aviso(); } function au() { som.buzina(); } function curupaco() { som.chip(); }
 
 // ---------- câmera ----------
 // a sala ocupa a tela toda e a câmera (dentro do canvas) acompanha o Heitor nos dois eixos
 import { NPCS } from './vila.js';
-const vilaNpcs = Object.fromEntries(NPCS.map((n) => [n.id, { pal: n.pal, cab: n.cab, oculos: n.oculos, barba: n.barba }]));
+const vilaNpcs = Object.fromEntries(NPCS.map((n) => [n.id, { pal: n.pal, cab: n.cab, oculos: n.oculos, barba: n.barba, extra: n.extra, saia: n.saia, jaleco: n.jaleco }]));
 function area() { const c = $('cena'), pad = $('pad'), padH = pad && getComputedStyle(pad).display !== 'none' ? pad.offsetHeight : 0, cel = c.clientWidth < 900;
   return { w: c.clientWidth, h: c.clientHeight - padH, topo: cel ? $('hudE').offsetHeight + 18 : 0, base: cel ? 96 : 40 }; }
 new ResizeObserver(() => cena.ajusta()).observe($('cena')); requestAnimationFrame(() => cena.ajusta());
@@ -120,7 +133,7 @@ function hud() {
   const ids = ESTACOES.map((e) => e.id);
   $('segV').innerHTML = ids.map((id) => `<em class="${st.visitas.has(id) ? 'on' : ''}" style="--c:${ITEM(id).cor}"></em>`).join(''); $('numV').textContent = `${st.visitas.size}/${ids.length}`;
   $('segS').innerHTML = sala.SEGREDOS.map((id) => `<em class="${st.segredos.has(id) ? 'on' : ''}" style="--c:#ffd54a"></em>`).join(''); $('numS').textContent = `${st.segredos.size}/6`;
-  const r = restam(); $('segB').innerHTML = [0, 1, 2].map((i) => `<em class="${i < r ? 'on' : ''}" style="--c:#ff4d6d"></em>`).join(''); $('numB').textContent = cupomAtivo() ? '🎟️' : `${r}/3`;
+  const r = restam(), tb = totalBolas(); $('segB').innerHTML = Array.from({ length: tb }, (_, i) => i).map((i) => `<em class="${i < r ? 'on' : ''}" style="--c:#ff4d6d"></em>`).join(''); $('numB').textContent = cupomAtivo() ? `${r}/${tb} 🎟️` : `${r}/${tb}`;
 }
 function textos() {
   document.documentElement.lang = st.lang === 'en' ? 'en' : 'pt-BR';
@@ -188,13 +201,15 @@ function trajetoria(semFala) {
   if (!semFala) { if (celular()) { fechaFicha(); contaHistoria(); } else { mostraPainel(); contaHistoria(); } }
 }
 async function contaHistoria() { if (dlg.aberto()) dlg.fechar(); if (cena === sala) { sala.eu.acao = 'acenar'; sala.eu.tAcao = 2; } const r = await dlg.dizer(TRAJETORIA.falas[st.lang].map((txt) => ({ quem: 'Heitor', retrato: RET, txt })), [{ rotulo: L('📋 Ver a linha do tempo', '📋 See the timeline'), valor: 'ver' }, { rotulo: L('💬 Falar com o Heitor', '💬 Talk to Heitor'), valor: 'wa' }, { rotulo: L('✖ Fechar', '✖ Close'), valor: null }]);
+  if (r !== undefined) missao('historia');
   if (r === 'ver') { trajetoria(true); mostraPainel(); } if (r === 'wa') window.open(`https://wa.me/${WHATS}?text=${encodeURIComponent(L('Olá Heitor! Vi sua trajetória na Sede Nexora e quero conversar.', 'Hi Heitor! I saw your story at Nexora HQ and want to talk.'))}`, '_blank', 'noopener'); }
 function bugdex() {
   atual = 'bugdex'; const e = estadoBugs(), c = e.cupom; $('caminho').textContent = '~/sede-nexora/bugdex'; $('painel').style.setProperty('--c', '#ff4d6d'); $('pin').style.setProperty('--c', '#ff4d6d');
   $('pin').innerHTML = `<button class="voltar" type="button" id="vInicio">← ${L('início', 'home')}</button>
     <p class="kick">${L('vila nexora', 'nexora village')}</p><h2 class="pin-h">📖 Bugdex</h2>
     <p class="txt">${L('Ande pelo mato alto da Vila Nexora até um Bug selvagem aparecer. Jogue a Nexobola quando o círculo ficar verde.', 'Walk through the tall grass in Nexora Village until a wild Bug shows up. Throw the Nexoball when the circle turns green.')}</p>
-    <ul class="itens"><li><span>🔴</span>${L(`Nexobolas hoje: ${restam()} de 3`, `Nexoballs today: ${restam()} of 3`)}</li><li><span>🎟️</span>${L('Pegou um Bug: desconto sorteado de 5% a 10%, válido de 1 a 6 meses', 'Caught a Bug: random 5% to 10% discount, valid 1 to 6 months')}</li><li><span>⏳</span>${L('Um cupom por vez: o próximo só depois que o atual vencer', 'One coupon at a time: the next one only after the current one expires')}</li></ul>
+    <ul class="itens"><li><span>🔴</span>${L(`Nexobolas hoje: ${restam()} de ${totalBolas()}`, `Nexoballs today: ${restam()} of ${totalBolas()}`)}</li><li><span>🎟️</span>${L('Pegou um Bug: desconto sorteado de 5% a 10%, válido de 1 a 6 meses', 'Caught a Bug: random 5% to 10% discount, valid 1 to 6 months')}</li><li><span>⏳</span>${L('Um cupom por vez: o próximo só depois que o atual vencer', 'One coupon at a time: the next one only after the current one expires')}</li></ul>
+    <p class="secao">${L('missões do Prof. Debug · +1 Nexobola cada', 'Prof. Debug missions · +1 Nexoball each')}</p><ul class="missoes">${listaMissoes()}</ul>
     ${cartaoCupom()}
     <div class="dex">${BUGDEX.map((b) => { const n = e.dex[b.id] || 0; return `<div class="dx ${n ? 'on' : ''}"><canvas width="16" height="12" data-bug="${b.id}"></canvas><b>${n ? esc(b[st.lang][0]) : '???'}</b><small>${'★'.repeat(b.rar)}${n ? ` · x${n}` : ''}</small>${n ? `<p>${esc(b[st.lang][1])}</p>` : ''}</div>`; }).join('')}</div>
     <div class="acoes"><button type="button" class="btn" id="aVila">${cena === vila ? '🏠 ' + L('Voltar para a sede', 'Back to the HQ') : '🌴 ' + L('Ir para a Vila Nexora', 'Go to Nexora Village')}</button></div>`;
@@ -203,7 +218,7 @@ function bugdex() {
 }
 function abrirEstacao(id, silencioso) {
   const p = ITEM(id); if (!p) return; atual = id;
-  const novo = !st.visitas.has(id); st.visitas.add(id); gravar(); hud();
+  const novo = !st.visitas.has(id); st.visitas.add(id); gravar(); hud(); missao('estacao', id);
   $('caminho').textContent = `~/sede-nexora/${id}`; $('painel').style.setProperty('--c', p.cor); $('pin').style.setProperty('--c', p.cor);
   const rec = p.jogo && st.jogos[p.jogo];
   let extra = '';
@@ -255,7 +270,7 @@ $('luzSeg').addEventListener('click', (e) => { e.stopPropagation(); passaGal(1);
 // ---------- minijogos ----------
 const jogos = criarJogos($('jogo'), {
   lang: () => st.lang, recorde: (id) => st.jogos[id],
-  registrar(id, r) { const a = st.jogos[id]; if (!a || r.pontos > a.pontos) st.jogos[id] = { pontos: r.pontos, est: Math.max(r.est, a ? a.est : 0) }; else a.est = Math.max(a.est, r.est); gravar(); },
+  registrar(id, r) { missao('jogo', id); if (r.est >= 2) missao('estrelas2', id); const a = st.jogos[id]; if (!a || r.pontos > a.pontos) st.jogos[id] = { pontos: r.pontos, est: Math.max(r.est, a ? a.est : 0) }; else a.est = Math.max(a.est, r.est); gravar(); },
 });
 const cap = criarCaptura($('jogo'), { lang: () => st.lang });
 async function jogar(jogo, id) { acorda(); if (dlg.aberto()) dlg.fechar(); fechaFicha(); await jogos.jogar(jogo); abrirEstacao(id, true); canvas.focus({ preventScroll: true }); }
