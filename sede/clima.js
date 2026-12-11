@@ -30,10 +30,19 @@ export const CENARIOS = {
   trovoada: () => interpretar(95, 100, 6, 18.6),
   noite: () => interpretar(1, 25, 0, 21.5),
   'por-do-sol': () => interpretar(2, 45, 0, 17.6),
+  neve: () => { const e = interpretar(3, 85, 0, 10); e.neve = 1; e.codigo = 71; return e; },
 };
+// época de festas: Natal de 1º/12 a 6/1 e virada de 26/12 a 6/1 (ou forçado por ?festa=natal|ano)
+export function festas(forcado) {
+  const d = new Date(Date.now() - 3 * 3600e3), m = d.getUTCMonth() + 1, dia = d.getUTCDate();
+  const natal = forcado === 'natal' || forcado === 'ano' || m === 12 || (m === 1 && dia <= 6);
+  const ano = forcado === 'ano' || (m === 12 && dia >= 26) || (m === 1 && dia <= 6);
+  const virada = forcado === 'ano' || (m === 12 && dia === 31) || (m === 1 && dia === 1);
+  return { natal: forcado === 'nao' ? false : natal, ano: forcado === 'nao' ? false : ano, virada, novoAno: m === 12 ? d.getUTCFullYear() + 1 : d.getUTCFullYear() };
+}
 
 export function rotulo(codigo) {
-  const ks = [95, 80, 65, 63, 61, 51, 45, 3, 2, 1, 0];
+  const ks = [95, 80, 71, 65, 63, 61, 51, 45, 3, 2, 1, 0];
   return ks.find((k) => codigo >= k) ?? 0;
 }
 

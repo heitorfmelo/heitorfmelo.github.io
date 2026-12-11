@@ -297,3 +297,64 @@ export const BALOES = {
   coco: { pt: ['Olha o coco! Aceito Pix, cartão e elogio.', 'Rádio no talo, coco no canudo.', 'Coco gelado e sinal pegando!'], en: ['Coconut here! Pix, card or compliments.', 'Radio loud, coconut on the straw.', 'Cold coconut and good signal!'] },
   veterana: { pt: ['Meu código compilou de primeira. Desconfiei.', 'TCC pronto, só falta começar.', 'Estudei redes. Hoje só uso a de dormir.'], en: ['My code compiled on the first try. Suspicious.', 'Thesis done, just need to start it.', 'I studied networks. Now I only use the hammock.'] },
 };
+
+// ---------- variações: a mesma conversa com outras palavras, para quase nunca repetir ----------
+export const ABRE_ALT = {
+  chefe: { pt: [['Heitor, rapidinho: sabe aquele sistema? Só falta "um detalhe".', 'Um detalhe que muda tudo, mas é rapidinho, confia.'], ['Ô Heitor! Tive uma ideia genial no banho.', 'É um botão que faz o relatório, manda e-mail e ainda faz café. Dá pra hoje?']],
+    en: [['Heitor, real quick: you know that system? It just needs "one small detail".', 'A detail that changes everything, but it is quick, trust me.'], ['Hey Heitor! I had a brilliant idea in the shower.', 'A button that builds the report, sends the email and makes coffee. Can we have it today?']] },
+  planilha: { pt: [['Heitor, a planilha travou de novo. Tô esperando ela "responder" faz 20 minutos.', 'Se eu fechar, perco a aba 32. Se não fechar, perco o dia.'], ['Bom dia! Hoje a planilha só deu #REF! três vezes. Recorde positivo.', 'Mas ainda tem a aba "NÃO MEXER", que alguém mexeu.']],
+    en: [['Heitor, the spreadsheet froze again. Waiting for it to "respond" for 20 minutes.', 'If I close it, I lose tab 32. If I do not, I lose the day.'], ['Morning! The spreadsheet only showed #REF! three times today. A positive record.', 'But there is still the "DO NOT TOUCH" tab, which someone touched.']] },
+  vale: { pt: [['Adivinha? O vale foi pra máquina de lavar junto com a calça.', 'Agora ele é um confete muito limpinho.'], ['Heitor, fiquei sem almoço porque o vale saiu voando aqui na orla.', 'Uma gaivota levou. Ela almoçou, eu não.']],
+    en: [['Guess what? My voucher went into the washing machine with my pants.', 'Now it is very clean confetti.'], ['Heitor, I missed lunch because my voucher flew away on the beach.', 'A seagull took it. She had lunch, I did not.']] },
+  motorista: { pt: [['Heitor! Fiz 8 entregas hoje e nenhuma ligação pro escritório.', 'Minha mãe até estranhou, achou que eu tinha sumido.'], ['Opa! Tava sem sinal lá na obra, mas as entregas subiram sozinhas agora.', 'Parece mágica, mas disseram que é "sincronização".']],
+    en: [['Heitor! I made 8 deliveries today and zero calls to the office.', 'My mom got worried, she thought I had vanished.'], ['Hey! No signal at the site, but the deliveries just uploaded by themselves.', 'Looks like magic, but they say it is "sync".']] },
+  estagiario: { pt: [['Heitor, apaguei uma linha de código e o sistema ficou mais rápido.', 'Era a linha que fazia o sistema funcionar.'], ['Hoje eu aprendi uma coisa: "temporário" em programação dura uns cinco anos.', 'Tem uma gambiarra minha de 2022 que ainda está no ar.']],
+    en: [['Heitor, I deleted one line of code and the system got faster.', 'It was the line that made the system work.'], ['Today I learned: "temporary" in programming lasts about five years.', 'I have a 2022 hack that is still live.']] },
+  salao: { pt: [['Heitor, hoje o salão está lotado e ninguém marcou dois na mesma cadeira!', 'Tô até estranhando a paz.'], ['Um cliente chegou dizendo "marquei pelo Instagram, pelo WhatsApp e por telefone".', 'Agora ele tem três horários e nenhum cabelo cortado.']],
+    en: [['Heitor, the salon is packed today and nobody booked two in one chair!', 'The peace feels strange.'], ['A client showed up saying "I booked on Instagram, WhatsApp and by phone".', 'Now he has three slots and zero haircuts.']] },
+  coco: { pt: [['Oi, Heitor! Hoje vendi 40 cocos e escutei o jogo inteiro sem cair.', 'O sinal caiu, mas o app voltou sozinho. Igual meu bumerangue.'], ['Fala, Heitor! Quer coco? Hoje ele vem com trilha sonora: tô ouvindo a rádio.', 'Celular no bolso, tela bloqueada, e o som firme.']],
+    en: [['Hi, Heitor! Sold 40 coconuts today and heard the whole match without dropping.', 'The signal dropped, but the app came back by itself. Like my boomerang.'], ['Hey, Heitor! Coconut? Today it comes with a soundtrack: I am on the radio.', 'Phone in my pocket, screen locked, sound steady.']] },
+  veterana: { pt: [['Oi! Vim rever a faculdade. Saudade da cantina, não das provas.', 'Sabia que o Heitor também saiu daqui? SI, turma de 2025.'], ['Ei! Tô estudando pra uma prova de banco de dados.', 'O Heitor dizia: "dado bem guardado é problema que não acontece".']],
+    en: [['Hi! Came back to visit the college. I miss the cafeteria, not the exams.', 'Did you know Heitor graduated here too? IS, class of 2025.'], ['Hey! Studying for a database exam.', 'Heitor used to say: "well-kept data is a problem that never happens".']] },
+};
+export const FIM_ALT = {
+  chefe: { pt: ['Fechado. Mas se der pra encaixar um botãozinho no meio…', 'Tá bom, primeiro a conversa. Depois o botão. Depois o café.'], en: ['Deal. But if you can sneak in one little button…', 'Fine, conversation first. Then the button. Then coffee.'] },
+  planilha: { pt: ['Vou salvar tudo antes que a planilha mude de ideia.', 'Aba 32, você foi uma guerreira.'], en: ['I will save everything before the spreadsheet changes its mind.', 'Tab 32, you were a warrior.'] },
+  vale: { pt: ['Vou ali ver se a gaivota devolve meu vale.', 'Crachá no pescoço, fome resolvida!'], en: ['I will go see if the seagull returns my voucher.', 'Badge on, hunger solved!'] },
+  motorista: { pt: ['Valeu, Heitor! A próxima obra é longe, mas o app sabe o caminho.', 'Bora! Foto tirada, assinatura colhida, cliente feliz.'], en: ['Thanks, Heitor! The next site is far, but the app knows the way.', 'Let us go! Photo taken, signature collected, happy client.'] },
+  estagiario: { pt: ['Vou rodar os testes. Se ficar tudo verde, eu choro.', 'Prometo ler o código antes de colar. A partir de amanhã.'], en: ['Running the tests. If it is all green, I will cry.', 'I promise to read the code before pasting. Starting tomorrow.'] },
+  salao: { pt: ['Bora que tem degradê marcado pra daqui a pouco!', 'Agenda cheia e organizada. Que sonho.'], en: ['Gotta go, a fade is booked in a minute!', 'Full and organized schedule. What a dream.'] },
+  coco: { pt: ['Volta depois que o coco tá sempre gelado!', 'Leva o coco e a dica: baixa o app da rádio.'], en: ['Come back, the coconut is always cold!', 'Take the coconut and a tip: get the radio app.'] },
+  veterana: { pt: ['Vai lá! E não esquece de salvar o trabalho.', 'Se encontrar o Planilhossauro, me chama. Ele caiu na minha prova.'], en: ['Go on! And do not forget to save your work.', 'If you find the Spreadsheetosaur, call me. It was on my exam.'] },
+};
+export const REVISITA = {
+  pt: ['De novo por aqui? Gostei! Bora continuar o papo.', 'Ô, voltou! Ficou alguma dúvida?', 'Olha quem apareceu de novo! Quer saber mais alguma coisa?', 'Você de novo! Já virou freguês da Vila.'],
+  en: ['Back again? Nice! Let us keep talking.', 'Oh, you are back! Any questions left?', 'Look who is here again! Want to know more?', 'You again! You are a Village regular now.'],
+};
+export const EST_ABRE_ALT = {
+  escritorio: { pt: [['Bem-vindo ao meu cantinho! É aqui que café vira sistema.', 'Esses cases no mural estão rodando todo dia em empresa de verdade.']], en: [['Welcome to my corner! This is where coffee becomes software.', 'The cases on the board run every day at real companies.']] },
+  licencas: { pt: [['Aqui fica o cofre. Nada de chave debaixo do tapete.']], en: [['Here is the vault. No keys under the doormat.']] },
+  estoque: { pt: [['Prateleira cheia, coração tranquilo. Esse é o Nexora Estoque.']], en: [['Full shelves, calm heart. This is Nexora Stock.']] },
+  gsi: { pt: [['Olha o caminhão da GSI! Esse aí roda a cidade levando refeição pra obra.']], en: [['Look at the GSI truck! It drives around town taking meals to construction sites.']] },
+  radio: { pt: [['No ar! Essa é a cabine da rádio, de onde nasceu o Nexora Rádio.']], en: [['On air! This is the radio booth, where Nexora Radio was born.']] },
+  agenda: { pt: [['Silêncio, gravando! Brincadeira. Esse é o estúdio do Nexora Agenda.']], en: [['Quiet, recording! Just kidding. This is the Nexora Agenda studio.']] },
+  studio: { pt: [['Senta que lá vem o degradê! Aqui é o Nexora Studio.']], en: [['Have a seat, here comes the fade! This is Nexora Studio.']] },
+  refeitorio: { pt: [['Hora do almoço! Aqui ninguém precisa de vale de papel.']], en: [['Lunch time! Nobody needs a paper voucher here.']] },
+};
+// balões extras para cada morador
+export const BALOES_EXTRA = {
+  prof: { pt: ['Hoje vi um Erro 404 perto do mato. Ou não vi. Ele não foi encontrado.', 'A Tela Azul é lendária. Quem viu, perdeu o trabalho.', 'Nexobola boa é a que acerta no verde.', 'Debug é ciência. E paciência.'], en: ['Saw an Error 404 near the grass. Or not. It was not found.', 'Blue Screen is legendary. Whoever saw it lost their work.', 'A good Nexoball lands on green.'] },
+  chefe: { pt: ['Esse prazo é pra ontem, mas sem pressa.', 'Tá vendo esse botão? Quero igual, mas diferente.', 'Manda por e-mail e por WhatsApp e imprime também.', 'Faz um app tipo o Uber, mas pra minha padaria.'], en: ['This deadline is for yesterday, but no rush.', 'See that button? I want the same, but different.', 'Send it by email, WhatsApp and print it too.'] },
+  planilha: { pt: ['Quem apagou a coluna B???', 'Salvei como "planilha_nova_final_v3_agora_sim".', 'Minha planilha tem mais abas que meu navegador.', 'PROCV, PROCH, PROCURA AJUDA.'], en: ['Who deleted column B???', 'Saved as "sheet_new_final_v3_for_real".', 'My spreadsheet has more tabs than my browser.'] },
+  vale: { pt: ['Crachá não amassa. Já gostei.', 'Será que o RH aceita vale com marca de café?', 'Tô de olho na gaivota.', 'Hoje é dia de feijoada? Diz que sim.'], en: ['Badges do not crumple. Love it.', 'Will HR accept a voucher with a coffee stain?', 'Keeping an eye on that seagull.'] },
+  motorista: { pt: ['Rota pronta, café no copo, bora!', 'Obra no fim do mundo? O GPS acha.', 'A assinatura do cliente parece um eletrocardiograma.', 'Entrega com foto: sem "não chegou nada aqui".'], en: ['Route ready, coffee in hand, let us go!', 'Site at the end of the world? The GPS finds it.', 'The client signature looks like an EKG.'] },
+  estagiario: { pt: ['Primeiro dia e já derrubei o servidor de teste. Ainda bem que era de teste.', 'Teste passou! Acho que quebrei o teste.', 'Ctrl+Z é meu melhor amigo.', 'Meu código tem comentário: "não sei, mas funciona".'], en: ['First day and I already crashed the test server. Good thing it was a test.', 'Test passed! I think I broke the test.', 'Ctrl+Z is my best friend.'] },
+  salao: { pt: ['Cliente pediu corte "do jogador". Qual jogador?', 'Agenda cheia, celular em paz.', 'Hoje tem tatuagem de âncora. Clássico.', 'Fila zero, café quente.'], en: ['Client asked for "the footballer cut". Which footballer?', 'Full schedule, quiet phone.', 'Anchor tattoo today. A classic.'] },
+  coco: { pt: ['Coco com canudo de papel. Sustentável e molenga.', 'O sinal foi dar um mergulho e já voltou.', 'Gol! Escutei pelo app, com o celular no bolso.', 'Calor de Aracaju: o coco agradece.'], en: ['Coconut with a paper straw. Sustainable and soggy.', 'The signal went for a swim and came back.', 'Goal! Heard it on the app, phone in my pocket.'] },
+  veterana: { pt: ['Fiz backup do backup do TCC.', 'Professor disse: "é só um projetinho". Nunca é.', 'Banco de dados sem chave primária é festa sem lista de convidados.', 'Estágio, TCC e café. Nessa ordem.'], en: ['I backed up my thesis backup.', 'Professor said "it is just a small project". It never is.', 'A database without a primary key is a party without a guest list.'] },
+};
+// época de festas
+export const BALOES_FESTA = {
+  pt: ['Natal em Aracaju: 31 graus e neve de mentirinha.', 'Amigo secreto da firma: ganhei uma planilha.', 'Meta pra o ano novo: parar de usar planilha. De novo.', 'Panetone ou chocotone? Os dois, é Natal.', 'Já pulei sete ondas. A oitava era o sinal da internet.', 'Feliz Natal! Que seu deploy de fim de ano seja tranquilo.', 'Ano novo, sistema novo, vale de papel nunca mais!', 'Papai Noel usa GPS? Diz que o trenó é da GSI.'],
+  en: ['Christmas in Aracaju: 31 °C and pretend snow.', 'Office secret Santa: I got a spreadsheet.', 'New year goal: stop using spreadsheets. Again.', 'Panettone or chocottone? Both, it is Christmas.', 'Merry Christmas! May your end-of-year deploy be calm.', 'New year, new system, no more paper vouchers!'],
+};

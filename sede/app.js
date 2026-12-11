@@ -2,14 +2,17 @@
 // © Nexora Team · Heitor Freitas Melo
 import { PREDIOS, ARCADE, TAGS, SEGREDO_TXT, CASES, IMG, WHATS, FALAS, TUTORIAL, NPC_INFO, PROF, PLACAS, BUGDEX, TRAJETORIA } from './dados.js';
 import { som, acorda, setLigado, estaLigado, ambiente } from './som.js';
-import { climaAoVivo, interpretar, horaAracaju, CENARIOS, rotulo } from './clima.js';
+import { climaAoVivo, interpretar, horaAracaju, CENARIOS, rotulo, festas } from './clima.js';
 import { criarSala, CW, CH, ESTACOES, PORTA_SALA } from './sala.js';
 import { criarVila, PORTA } from './vila.js';
 import { criarCaptura, estadoBugs, restam, cupomAtivo, dataBR, msgCupom, totalBolas, missoesHoje, evento } from './captura.js';
 import { criarJogos } from './jogos.js';
 import { focar, ligarPad, ligarJoy, segurando, joyAng } from './controle.js';
 import { criarDialogo } from './dialogo.js';
-import { CONV_NPC, CONV_EST, PIADAS, BALOES } from './conversas.js';
+import { CONV_NPC, CONV_EST, PIADAS, BALOES, ABRE_ALT, FIM_ALT, REVISITA, EST_ABRE_ALT, BALOES_EXTRA, BALOES_FESTA } from './conversas.js';
+const umDe = (l) => l[(Math.random() * l.length) | 0];
+const recentes = {};
+function sorteiaSemRepetir(chave, l) { const r = recentes[chave] || (recentes[chave] = []); const livres = l.filter((x) => !r.includes(x)); const x = umDe(livres.length ? livres : l); r.push(x); if (r.length > Math.min(5, l.length - 1)) r.shift(); return x; }
 import { heitor, bug } from './pixel.js';
 
 const $ = (id) => document.getElementById(id);
@@ -35,8 +38,8 @@ const sala = criarSala(canvas, {
 // ---------- vila ----------
 const vila = criarVila(canvas, {
   area: () => area(), lang: () => st.lang, nomeNpc: (id) => NPC_INFO[id].nome[st.lang === 'en' ? 1 : 0], falou: (id) => st.npcs.has(id),
-  gesto: () => acorda(), trovao: () => som.trovao(), aoPorta: () => irSala(), aoNpc: (id, fim) => falaNpc(id).then(fim), aoPlaca: (id) => placa(id),
-  aoEncontro: () => encontro(), balao: (id) => { const l = BALOES[id] && BALOES[id][st.lang]; return l && !dlg.aberto() ? l[(Math.random() * l.length) | 0] : null; }, aoPasso: () => sala.aoPassoF && sala.aoPassoF(),
+  gesto: () => acorda(), trovao: () => som.trovao(), fogos: () => { if (Math.random() < 0.5) som.fogos(); }, aoPorta: () => irSala(), aoNpc: (id, fim) => falaNpc(id).then(fim), aoPlaca: (id) => placa(id),
+  aoEncontro: () => encontro(), balao: (id) => { if (dlg.aberto()) return null; const l = [...((BALOES[id] && BALOES[id][st.lang]) || []), ...((BALOES_EXTRA[id] && BALOES_EXTRA[id][st.lang]) || [])]; const fe = FESTA.natal && Math.random() < 0.35 ? BALOES_FESTA[st.lang] : null; return fe ? sorteiaSemRepetir('festa', fe) : l.length ? sorteiaSemRepetir('b:' + id, l) : null; }, aoPasso: () => sala.aoPassoF && sala.aoPassoF(),
 });
 let cena = sala, trocando = false;
 function trocaCena(nova, de, msg) {
@@ -71,7 +74,7 @@ async function arvore({ quem, retrato, abre, ops, finais, fim, aoPerguntar }) {
 }
 async function falaNpc(id) {
   if (jogos.ativo() || cap.ativo()) return; if (dlg.aberto()) dlg.fechar();
-  const info = NPC_INFO[id], nome = info.nome[st.lang === 'en' ? 1 : 0]; st.npcs.add(id); gravar();
+  const info = NPC_INFO[id], nome = info.nome[st.lang === 'en' ? 1 : 0], jaFalou = st.npcs.has(id); st.npcs.add(id); gravar();
   if (id === 'prof') return falaProf();
   const c = CONV_NPC[id][st.lang]; missao('npc', id);
   const piada = PIADAS[id] && PIADAS[id][st.lang];
@@ -79,7 +82,8 @@ async function falaNpc(id) {
     : [{ rotulo: `${ITEM(info.vai).icone} ${L('Ver', 'See')}: ${ITEM(info.vai).nome}`, valor: 'ver' }];
   if (id === 'motorista') finais.unshift({ rotulo: L('🌐 Abrir o site da GSI', '🌐 Open the GSI website'), valor: 'site' }, { rotulo: L('📱 Ver as telas do app da GSI', '📱 See the GSI app screens'), valor: 'app' });
   finais.push({ rotulo: L('✖ Tchau', '✖ Bye'), valor: null });
-  const r = await arvore({ quem: nome, retrato: retratoNpc(id), abre: c.abre, ops: piada ? [...c.ops, piada] : c.ops, finais, fim: c.fim, aoPerguntar: (o) => { if (o === piada) missao('piada', id); } });
+  const alt = (ABRE_ALT[id] && ABRE_ALT[id][st.lang]) || [], abre = sorteiaSemRepetir('abre:' + id, [c.abre, ...alt]), fim = sorteiaSemRepetir('fim:' + id, [c.fim, ...((FIM_ALT[id] && FIM_ALT[id][st.lang]) || [])]);
+  const r = await arvore({ quem: nome, retrato: retratoNpc(id), abre: jaFalou ? [sorteiaSemRepetir('rev', REVISITA[st.lang]), ...abre] : abre, ops: piada ? [...c.ops, piada] : c.ops, finais, fim, aoPerguntar: (o) => { if (o === piada) missao('piada', id); } });
   if (r === 'site') window.open('https://gsialimentacao.com', '_blank', 'noopener');
   if (r === 'app') { const p = ITEM('gsi'); abrirGaleria(p.telas.map((n) => IMG + n + '.jpg'), 0, p.nome); }
   if (r === 'ver') { if (info.vai === 'trajetoria') trajetoria(); else { abrirEstacao(info.vai); mostraPainel(); } }
@@ -148,18 +152,24 @@ function textos() {
 }
 
 // ---------- clima real na janela ----------
-const icone = (e) => (e.trovoada ? '⛈️' : e.chuva > 0.5 ? '🌧️' : e.chuva > 0 ? '🌦️' : e.neblina ? '🌫️' : e.hora < 6 || e.hora >= 18.3 ? (e.nuvens > 0.6 ? '☁️' : '🌙') : e.nuvens > 0.75 ? '☁️' : e.nuvens > 0.35 ? '⛅' : '☀️');
-const DESC = { pt: { 0: 'céu limpo', 1: 'poucas nuvens', 2: 'parcialmente nublado', 3: 'nublado', 45: 'neblina', 51: 'garoa', 61: 'chuva fraca', 63: 'chuva', 65: 'chuva forte', 80: 'pancadas de chuva', 95: 'trovoada' }, en: { 0: 'clear sky', 1: 'few clouds', 2: 'partly cloudy', 3: 'overcast', 45: 'fog', 51: 'drizzle', 61: 'light rain', 63: 'rain', 65: 'heavy rain', 80: 'showers', 95: 'thunderstorm' } };
+const icone = (e) => (e.neve ? '❄️' : e.trovoada ? '⛈️' : e.chuva > 0.5 ? '🌧️' : e.chuva > 0 ? '🌦️' : e.neblina ? '🌫️' : e.hora < 6 || e.hora >= 18.3 ? (e.nuvens > 0.6 ? '☁️' : '🌙') : e.nuvens > 0.75 ? '☁️' : e.nuvens > 0.35 ? '⛅' : '☀️');
+const DESC = { pt: { 0: 'céu limpo', 1: 'poucas nuvens', 2: 'parcialmente nublado', 3: 'nublado', 45: 'neblina', 51: 'garoa', 61: 'chuva fraca', 63: 'chuva', 65: 'chuva forte', 80: 'pancadas de chuva', 95: 'trovoada', 71: 'neve de Natal' }, en: { 0: 'clear sky', 1: 'few clouds', 2: 'partly cloudy', 3: 'overcast', 45: 'fog', 51: 'drizzle', 61: 'light rain', 63: 'rain', 65: 'heavy rain', 80: 'showers', 95: 'thunderstorm', 71: 'Christmas snow' } };
 function mostraClima() {
   if (!clima) return; const d = DESC[st.lang][rotulo(clima.codigo)];
-  $('climaIc').textContent = icone(clima); $('climaTx').textContent = `${clima.temp !== undefined ? clima.temp + '° · ' : ''}${d}`;
-  $('clima').title = L(`Agora em Aracaju: ${d}. A janela da sede mostra o mesmo tempo.`, `Right now in Aracaju: ${d}. The HQ window shows the same weather.`);
+  $('climaIc').textContent = icone(clima); $('climaTx').textContent = `${cenario ? '🔁 ' : clima.temp !== undefined ? clima.temp + '° · ' : ''}${d}`;
+  $('clima').title = cenario ? L('Tempo escolhido por você. Toque para trocar ou voltar ao tempo real de Aracaju.', 'Weather picked by you. Tap to change or go back to live Aracaju weather.') : L(`Agora em Aracaju: ${d}. Toque para trocar o tempo da sede.`, `Right now in Aracaju: ${d}. Tap to change the HQ weather.`);
 }
+// tocar no chip troca o tempo: ao vivo → sol → nublado → chuva → trovoada → neve → noite → ao vivo
+const CICLO = [null, 'sol', 'nublado', 'chuva', 'trovoada', 'neve', 'noite'];
+$('clima').setAttribute('role', 'button'); $('clima').tabIndex = 0;
+const trocaClima = () => { acorda(); som.clique(); const i = CICLO.indexOf(cenario && CENARIOS[cenario] ? cenario : null); cenario = CICLO[(i + 1) % CICLO.length]; atualizaClima(); };
+$('clima').addEventListener('click', trocaClima); $('clima').addEventListener('keydown', (e) => { if (e.key === 'Enter') trocaClima(); });
 async function atualizaClima() {
   if (cenario && CENARIOS[cenario]) clima = CENARIOS[cenario](); else clima = await climaAoVivo();
   aplica();
 }
-function aplica() { if (!clima) return; if (!cenario) clima.hora = horaAracaju(); sala.setClima(clima); vila.setClima(clima); ambiente('chuva', iniciado ? clima.chuva * 0.25 : 0); mostraClima(); }
+const FESTA = festas(params.get('festa'));
+function aplica() { if (!clima) return; if (!cenario) clima.hora = horaAracaju(); clima.festa = FESTA; sala.setClima(clima); vila.setClima(clima); ambiente('chuva', iniciado ? clima.chuva * 0.25 : 0); mostraClima(); }
 setInterval(() => { if (!cenario) aplica(); }, 60e3); setInterval(() => { if (!cenario) atualizaClima(); }, 10 * 60e3);
 
 // ---------- painel ----------
@@ -314,7 +324,8 @@ async function conversaEstacao(id) {
     return;
   }
   const finais = [{ rotulo: `🎮 ${L('Jogar', 'Play')}: ${p.jogoNome}`, valor: 'jogar' }, { rotulo: id === 'escritorio' ? L('🏆 Ver os cases', '🏆 See the cases') : L('📋 Ver telas reais', '📋 See real screens'), valor: 'det' }, { rotulo: L('✖ Sair', '✖ Leave'), valor: null }];
-  const r = await arvore({ quem: 'Heitor', retrato: RET, abre: c.abre.map((t) => '@' + t), ops: c.ops, finais });
+  const abreE = sorteiaSemRepetir('est:' + id, [c.abre, ...((EST_ABRE_ALT[id] && EST_ABRE_ALT[id][st.lang]) || [])]);
+  const r = await arvore({ quem: 'Heitor', retrato: RET, abre: abreE.map((t) => '@' + t), ops: c.ops, finais });
   if (r === 'jogar') jogar(p.jogo, id); else if (r === 'det') mostraPainel();
 }
 const celular = () => matchMedia('(max-width:900px)').matches;

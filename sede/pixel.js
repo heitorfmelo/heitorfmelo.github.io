@@ -85,7 +85,7 @@ const CABELOS = {
 };
 // gente da vila: mesmo corpo do Heitor com outras cores, cabelos e acessórios
 export function pessoa(g, cx, by, op = {}) { heitor(g, cx, by, { ...op, outro: true }); }
-export function heitor(g, cx, by, { dir = 'se', quadro = 0, acao = null, t = 0, outro = false, pal = {}, cab: cabTipo = 'curto', oculos = false, barba = false, extra = null, saia = false, jaleco = false } = {}) {
+export function heitor(g, cx, by, { dir = 'se', quadro = 0, acao = null, t = 0, outro = false, pal = {}, cab: cabTipo = 'curto', oculos = false, barba = false, extra = null, saia = false, jaleco = false, gorro = false } = {}) {
   const P = outro ? { ...PAL, G: '#1b1424', ...pal } : PAL;
   const frente = dir === 'se' || dir === 'sw', esp = dir === 'sw' || dir === 'nw';
   const x0 = Math.round(cx - 8), y0 = Math.round(by - 28);
@@ -138,6 +138,8 @@ export function heitor(g, cx, by, { dir = 'se', quadro = 0, acao = null, t = 0, 
   ];
   const cabF = outro ? (frente ? CABELOS[cabTipo].f : CABELOS[cabTipo].c) : cab;
   for (let j = 0; j < cabF.length; j++) for (let i = 0; i < 12; i++) { const c = cabF[j][i]; if (!c || c === '.') continue; R(2 + i, Y(-1 + j), c); }
+  if (gorro) { const GR = ['........kk..', '.......kWWk.', '....kkkkWWk.', '...kRRRRkk..', '..kRRrRRRk..', '.kRRRRRrRRk.', 'kWWWWWWWWWWk', 'kWWWWWWWWWWk'];
+    for (let j = 0; j < GR.length; j++) for (let i = 0; i < 12; i++) { const c = GR[j][i]; if (c === '.') continue; R(2 + i, Y(-6 + j), c === 'R' ? '#d62f3a' : c === 'r' ? '#a81f2b' : c === 'W' ? '#fffef6' : 'k'); } }
   if (extra === 'gravata' && frente) { R(7, Y(13), '#c62f3a', 2, 1); R(7, Y(14), '#e2453a', 2, 4); R(7, Y(18), '#c62f3a', 2, 1); }
   if (extra === 'laptop') { R(10, Y(15), 'k', 7, 5); R(11, Y(16), '#9aa3ad', 5, 3); R(11, Y(16), '#3fc3ff', 2, 1); }
   if (extra === 'papel') { R(11, Y(15), 'k', 6, 7); R(12, Y(16), '#f4f1e8', 4, 5); R(12, Y(17), '#ff4d6d', 4, 1); }
