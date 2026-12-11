@@ -5,7 +5,7 @@ import { focar } from './controle.js';
 import { heitor, bug, bugTam } from './pixel.js';
 import { BUGDEX, WHATS } from './dados.js';
 
-const GW = 320, GH = 200, CHAVE = 'sedeNexora.bugs.v1', TENTATIVAS = 3;
+const GW = 320, GH = 200, CHAVE = 'sedeNexora.bugs.v1', BASE = 3;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const hoje = () => new Date().toLocaleDateString('sv-SE');
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -13,12 +13,33 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 // estado guardado neste aparelho: tentativas do dia, cupom e Bugdex
 export function estadoBugs() {
   let e; try { e = JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch (x) { e = {}; }
-  if (e.dia !== hoje()) { e.dia = hoje(); e.usadas = 0; }
+  if (e.dia !== hoje()) { e.dia = hoje(); e.usadas = 0; e.mis = null; }
+  if (!e.mis) e.mis = { ids: sorteiaMissoes(e.dia), prog: {}, feitas: [] };
   e.dex = e.dex || {}; if (e.cupom && e.cupom.ate < Date.now()) { e.vencidos = (e.vencidos || 0) + 1; e.cupom = null; }
   return e;
 }
 const salva = (e) => { try { localStorage.setItem(CHAVE, JSON.stringify(e)); } catch (x) {} };
-export const restam = () => Math.max(0, TENTATIVAS - estadoBugs().usadas);
+const total = (e) => BASE + e.mis.feitas.length;
+export const totalBolas = () => total(estadoBugs());
+export const restam = () => { const e = estadoBugs(); return Math.max(0, total(e) - e.usadas); };
+// ---------- missões diárias do Prof. Debug: cada uma cumprida vale +1 Nexobola ----------
+export const MISSOES = [
+  { id: 'falar3', ev: 'npc', meta: 3, pt: 'Converse com 3 moradores da Vila', en: 'Talk to 3 villagers' },
+  { id: 'estrela2', ev: 'estrelas2', meta: 1, pt: 'Faça 2 estrelas ou mais em um minijogo', en: 'Score 2 stars or more in a mini game' },
+  { id: 'estacoes4', ev: 'estacao', meta: 4, pt: 'Visite 4 estações da sede', en: 'Visit 4 HQ stations' },
+  { id: 'segredo', ev: 'segredo', meta: 1, pt: 'Descubra o segredo de um bicho da sede', en: 'Find an animal secret at the HQ' },
+  { id: 'historia', ev: 'historia', meta: 1, pt: 'Ouça a trajetória do Heitor até o fim', en: "Hear Heitor's story to the end" },
+  { id: 'placas', ev: 'placa', meta: 2, pt: 'Leia as 2 placas da Vila', en: 'Read the 2 Village signs' },
+  { id: 'piada', ev: 'piada', meta: 1, pt: 'Peça um "Mito ou verdade?" a um morador', en: 'Ask a villager for "Myth or truth?"' },
+  { id: 'jogar3', ev: 'jogo', meta: 3, pt: 'Jogue 3 minijogos diferentes', en: 'Play 3 different mini games' },
+];
+function sorteiaMissoes(dia) { let h = 0; for (const c of dia) h = (h * 31 + c.charCodeAt(0)) >>> 0; const l = MISSOES.map((m) => m.id); const r = []; while (r.length < 3) { h = (h * 1103515245 + 12345) >>> 0; const i = h % l.length; r.push(l.splice(i, 1)[0]); } return r; }
+export function missoesHoje(lang) { const e = estadoBugs(); return e.mis.ids.map((id) => { const m = MISSOES.find((x) => x.id === id), p = (e.mis.prog[id] || []).length; return { id, txt: m[lang] || m.pt, prog: Math.min(p, m.meta), meta: m.meta, feita: e.mis.feitas.includes(id) }; }); }
+export function evento(ev, chave = '1', lang = 'pt') {
+  const e = estadoBugs(), novas = [];
+  e.mis.ids.forEach((id) => { const m = MISSOES.find((x) => x.id === id); if (m.ev !== ev || e.mis.feitas.includes(id)) return; const l = e.mis.prog[id] || (e.mis.prog[id] = []); if (!l.includes(chave)) l.push(chave); if (l.length >= m.meta) { e.mis.feitas.push(id); novas.push(m[lang] || m.pt); } });
+  if (novas.length || ev) salva(e); return novas;
+}
 export const cupomAtivo = () => estadoBugs().cupom || null;
 export const dataBR = (t, en) => new Date(t).toLocaleDateString(en ? 'en-GB' : 'pt-BR');
 export function msgCupom(c, en) {
@@ -51,7 +72,7 @@ export function criarCaptura(raiz, ctx) {
       const cv = raiz.querySelector('#bc'), g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
       const s = { t: 0, fase: 'entra', anel: 1, bola: null, sac: 0, bugA: 1, bugEsc: 4, msg: '', fuga: false, flash: 0, parts: [] };
       const BX = 228, BY = 70;
-      const hud = () => { const e = estadoBugs(); raiz.querySelector('#bhud').innerHTML = `<span>🔴 ${Math.max(0, TENTATIVAS - e.usadas)}/${TENTATIVAS}</span>`; };
+      const hud = () => { const e = estadoBugs(); raiz.querySelector('#bhud').innerHTML = `<span>🔴 ${Math.max(0, total(e) - e.usadas)}/${total(e)}</span>`; };
       const txt = (t) => { raiz.querySelector('#btx').innerHTML = t; };
       let opcoes = [], sel = 0;
       function menu(ops) {
@@ -63,7 +84,7 @@ export function criarCaptura(raiz, ctx) {
       function escolhe(i) { const o = opcoes[i]; if (!o || o.off) return; som.clique(); opcoes = []; raiz.querySelector('#bmenu').innerHTML = ''; o.f(); }
       function principal() {
         s.fase = 'menu'; hud(); const r = restam();
-        txt(r ? L(`O que fazer? Você tem <b>${r}</b> Nexobola${r > 1 ? 's' : ''} hoje.`, `What now? You have <b>${r}</b> Nexoball${r > 1 ? 's' : ''} today.`) : L('Suas Nexobolas de hoje acabaram. Volte amanhã! 🌙', 'Your Nexoballs for today are gone. Come back tomorrow! 🌙'));
+        txt(r ? L(`O que fazer? Você tem <b>${r}</b> Nexobola${r > 1 ? 's' : ''} hoje.`, `What now? You have <b>${r}</b> Nexoball${r > 1 ? 's' : ''} today.`) : L('Suas Nexobolas de hoje acabaram. Cumpra as missões do Prof. Debug para ganhar mais, ou volte amanhã! 🌙', 'Your Nexoballs for today are gone. Complete Prof. Debug missions for more, or come back tomorrow! 🌙'));
         menu([{ rotulo: `🔴 ${L('Jogar Nexobola', 'Throw Nexoball')}`, off: !r, f: mira }, { rotulo: `🏃 ${L('Fugir', 'Run')}`, f: () => sair(null) }]);
       }
       function mira() {
@@ -72,7 +93,7 @@ export function criarCaptura(raiz, ctx) {
       }
       function joga() {
         if (s.fase !== 'mira') return;
-        const e = estadoBugs(); if (e.usadas >= TENTATIVAS) return principal(); e.usadas++; salva(e); hud();
+        const e = estadoBugs(); if (e.usadas >= total(e)) return principal(); e.usadas++; salva(e); hud();
         const a = s.anel, mult = a < 0.3 ? 1.35 : a < 0.6 ? 1 : 0.6; s.qual = a < 0.3 ? L('Excelente!', 'Excellent!') : a < 0.6 ? L('Boa!', 'Nice!') : L('Ok…', 'Ok…');
         s.pega = Math.random() < Math.min(0.92, Math.max(0.1, B.base * mult)); s.nSac = s.pega ? 3 : Math.floor(Math.random() * 3);
         s.fase = 'voa'; s.bola = { t: 0 }; som.whoosh(); txt(`${s.qual} ${L('Lá vai a Nexobola!', 'There goes the Nexoball!')}`);
