@@ -1,9 +1,9 @@
 // Sede Nexora · a Vila Nexora: orla de Aracaju aberta, com gente, mato alto e bugs selvagens
 // © Nexora Team · Heitor Freitas Melo
-import { ROTULOS, O, iso, tela2tile, px, poly, linha, tom, caixa, piso, etiqueta, heitor, pessoa, passaro, caranguejo, roda, gato } from './pixel.js';
+import { ROTULOS, O, iso, tela2tile, px, poly, linha, tom, caixa, piso, etiqueta, heitor, pessoa, passaro, caranguejo, roda, gato, iluminar, sombra } from './pixel.js';
 import { criarCamada } from './rotulos.js';
 
-const W = 24, H = 26;
+const W = 24, H = 31;
 const VW = (W + H) * 16 + 32, VH = (W + H) * 8 + 130;
 const OX = H * 16 + 16, OY = 104;
 const origem = () => { O.x = OX; O.y = OY; };
@@ -17,13 +17,18 @@ export const PREDIOS_V = [
   { id: 'unit', fp: [0, 16, 4, 3], h: 58, cor: '#2f5fa8', nome: ['Faculdade', 'College'] },
   { id: 'tv', fp: [8, 21, 4, 3], h: 62, cor: '#1f3a6e', nome: ['TV da Orla', 'Beach TV'] },
   { id: 'canteiro', fp: [1, 21, 5, 4], h: 14, cor: '#ff8a3d', nome: ['Canteiro de obras · GSI', 'Construction site · GSI'] },
+  { id: 'barbearia', fp: [1, 27, 4, 3], h: 50, cor: '#2a2140', nome: ['Barbearia & Tattoo', 'Barber & Tattoo'] },
+  { id: 'mercado', fp: [7, 27, 4, 3], h: 46, cor: '#2f8a5c', nome: ['Mercadinho da Orla', 'Beach Market'] },
+  { id: 'radio', fp: [16, 27, 3, 3], h: 54, cor: '#c2416b', nome: ['Rádio Maré FM', 'Maré FM Radio'] },
 ];
-const COQUEIROS = [[17, 1], [18, 5], [16, 11], [18, 14], [17, 18], [0, 7], [11, 9], [16, 22], [18, 24], [7, 23]];
+const COQUEIROS = [[17, 1], [18, 5], [16, 11], [18, 14], [17, 18], [0, 7], [11, 9], [16, 22], [18, 24], [7, 23], [6, 29], [0, 26], [19, 30]];
 const ARVORE_NATAL = [7, 6];
 // portas dos prédios que dá pra entrar: o tile de fora e o passo que entra
-export const PORTAS_V = { padaria: { fora: [9, 3], d: [0, -1] }, faculdade: { fora: [4, 17], d: [-1, 0] }, tv: { fora: [12, 22], d: [-1, 0] }, canteiro: { fora: [3, 25], d: [0, -1] } };
+export const PORTAS_V = { padaria: { fora: [9, 3], d: [0, -1] }, faculdade: { fora: [4, 17], d: [-1, 0] }, tv: { fora: [12, 22], d: [-1, 0] }, canteiro: { fora: [3, 25], d: [0, -1] }, barbearia: { fora: [5, 28], d: [-1, 0] }, mercado: { fora: [11, 28], d: [-1, 0] }, radio: { fora: [19, 28], d: [-1, 0] } };
+// píer na orla: dá pra andar sobre o mar e pescar na ponta
+export const PIER = [[20, 20], [21, 20], [22, 20]];
 export const GATO_RUA = [6, 7];
-const FIXOS = [[7, 4, 1, 1, 'totem'], [12, 14, 2, 3, 'caminhao'], [17, 8, 2, 1, 'quiosque'], [15, 4, 1, 1, 'banco'], [15, 16, 1, 1, 'banco'], [14, 10, 1, 1, 'placaOrla'], [6, 9, 1, 1, 'placaMato'], [14, 1, 1, 1, 'poste'], [14, 7, 1, 1, 'poste'], [14, 13, 1, 1, 'poste'], [14, 19, 1, 1, 'poste'], [14, 24, 1, 1, 'poste']];
+const FIXOS = [[7, 4, 1, 1, 'totem'], [12, 14, 2, 3, 'caminhao'], [17, 8, 2, 1, 'quiosque'], [15, 4, 1, 1, 'banco'], [15, 16, 1, 1, 'banco'], [14, 10, 1, 1, 'placaOrla'], [6, 9, 1, 1, 'placaMato'], [14, 1, 1, 1, 'poste'], [14, 7, 1, 1, 'poste'], [14, 13, 1, 1, 'poste'], [14, 19, 1, 1, 'poste'], [14, 24, 1, 1, 'poste'], [14, 29, 1, 1, 'poste'], [6, 26, 1, 1, 'poste']];
 export const PORTA = [6, 2]; // pisar aqui olhando para a sede (nw) entra
 
 // moradores: cada um com uma sátira do dia a dia das empresas
@@ -38,6 +43,7 @@ export const NPCS = [
   { id: 'coco', casa: [17, 10], raio: 0, pal: { C: '#22c97a', c: '#1a9a5e', S: '#a8724a', s: '#8a5a38', R: '#f4f4f8', H: '#1b1424', J: '#f4f1e8', j: '#d9d2c4' }, cab: 'bone', extra: 'coco' },
   { id: 'memorando', casa: [5, 8], raio: 1, pal: { C: '#f4f1e8', c: '#d9d2c4', S: '#d9a479', s: '#b98457', H: '#d9d2c4', h: '#b9b0a0', J: '#5b6472', j: '#434b57' }, cab: 'coque', oculos: true, extra: 'papel', saia: true },
   { id: 'chamado', casa: [11, 17], raio: 1, pal: { C: '#2f86c9', c: '#246aa0', S: '#7a4e2e', s: '#5e3a22', H: '#1b1424', h: '#2b2b3a', J: '#2a2d3e', j: '#1b1d2b' }, cab: 'curto', extra: 'laptop' },
+  { id: 'pescador', casa: [19, 21], raio: 0, pal: { C: '#2f86c9', c: '#246aa0', S: '#a8724a', s: '#8a5a38', R: '#f4f1e8', H: '#d9d2c4', h: '#b9b0a0', J: '#c9925a', j: '#a8784a' }, cab: 'bone', barba: true },
   { id: 'veterana', casa: [4, 15], raio: 1, pal: { C: '#2f5fa8', c: '#244a84', S: '#f2c9a0', H: '#a06a3c', h: '#83552f', J: '#2f3e5e', j: '#24304a' }, cab: 'longo', oculos: true },
 ];
 
@@ -52,6 +58,7 @@ const ROTINA = {
   memorando: { manha: [5, 8], tarde: [10, 7], noite: null, madrugada: null },
   chamado: { manha: [11, 17], tarde: [15, 17], noite: [15, 18], madrugada: null },
   motorista: { manha: [13, 12], tarde: [13, 12], noite: [13, 19], madrugada: null },
+  pescador: { manha: [19, 21], tarde: [19, 21], noite: [19, 21], madrugada: [19, 21] },
 };
 const periodo = (h) => (h >= 5 && h < 11.5 ? 'manha' : h >= 11.5 && h < 17.5 ? 'tarde' : h >= 17.5 && h < 23.5 ? 'noite' : 'madrugada');
 export function criarVila(canvas, op = {}) {
@@ -66,7 +73,7 @@ export function criarVila(canvas, op = {}) {
       const [cx, cy] = iso(n.px + 0.5, n.py + 0.5); el.style.transform = `translate(${Math.round((cx - Math.round(cam.x)) * k)}px,${Math.round((cy - 38 - Math.round(cam.y)) * k)}px) translate(-50%,-100%)`; el.classList.toggle('some', n.bolha.t < 0.35); });
     elBal.forEach((el, id) => { if (!vivos.has(id)) { el.remove(); elBal.delete(id); } });
   }
-  const cam = { x: 0, y: 0, vw: 448, vh: 344, topo: 0, base: 0, pronta: false };
+  const cam = { x: 0, y: 0, vw: 448, vh: 344, topo: 0, base: 0, pronta: false, ox: 0, oy: 0 };
   function ajusta() {
     const a = op.area(); if (!a.w || !a.h) return;
     const s = a.w < 720 ? Math.max(1.6, Math.min(3, a.w / 200)) : Math.max(1.6, Math.min(2.6, a.h / 300));
@@ -78,8 +85,9 @@ export function criarVila(canvas, op = {}) {
     const util = cam.vh - cam.topo - cam.base;
     let ax = hx - cam.vw / 2, ay = hy - cam.topo - util * 0.5;
     const fx = (min, max, v, vis) => (max - min <= vis ? (min + max - vis) / 2 : Math.max(min, Math.min(max - vis, v)));
-    ax = fx(0, VW, ax, cam.vw); ay = fx(-cam.topo, VH + cam.base, ay, cam.vh);
-    if (!cam.pronta) { cam.x = ax; cam.y = ay; cam.pronta = true; } else { const k = Math.min(1, dt * 5); cam.x += (ax - cam.x) * k; cam.y += (ay - cam.y) * k; }
+    if (eu.rota.length) { const [dx, dy] = DELTA[eu.dir] || [0, 0]; cam.ox += ((dx - dy) * 14 - cam.ox) * Math.min(1, dt * 2); cam.oy += ((dx + dy) * 7 - cam.oy) * Math.min(1, dt * 2); } else { cam.ox *= 1 - Math.min(1, dt * 1.5); cam.oy *= 1 - Math.min(1, dt * 1.5); }
+    ax = fx(0, VW, ax + cam.ox, cam.vw); ay = fx(-cam.topo, VH + cam.base, ay + cam.oy, cam.vh);
+    if (!cam.pronta) { cam.x = ax; cam.y = ay; cam.pronta = true; } else { const k = 1 - Math.exp(-dt * 4.2); cam.x += (ax - cam.x) * k; cam.y += (ay - cam.y) * k; }
   }
 
   // ---------- ocupação ----------
@@ -87,6 +95,7 @@ export function criarVila(canvas, op = {}) {
   const marca = (x, y, w, d) => { for (let i = x; i < x + w; i++) for (let j = y; j < y + d; j++) if (i >= 0 && j >= 0 && i < W && j < H) bloq[i][j] = true; };
   PREDIOS_V.forEach((p) => marca(...p.fp)); COQUEIROS.forEach(([x, y]) => marca(x, y, 1, 1)); FIXOS.forEach(([x, y, w, d]) => marca(x, y, w, d));
   for (let x = 20; x < W; x++) marca(x, 0, 1, H);
+  PIER.forEach(([x, y]) => { bloq[x][y] = false; });
   marca(ARVORE_NATAL[0], ARVORE_NATAL[1], 1, 1);
   const gatoRua = { x: GATO_RUA[0], y: GATO_RUA[1], ativo: !(op.adotado && op.adotado()) }; if (gatoRua.ativo) marca(gatoRua.x, gatoRua.y, 1, 1);
   let perAtual = null; const ladra = { t: 30 + Math.random() * 20, fase: null, x: 0, y: 0, volta: 0 };
@@ -108,7 +117,7 @@ export function criarVila(canvas, op = {}) {
   const gaivotas = Array.from({ length: 4 }, (_, i) => ({ x: Math.random() * VW, y: 30 + Math.random() * 140, v: 14 + Math.random() * 10, f: i }));
   const caranguejos = [{ x: 17.5, y: 3, v: 0.4, enterra: 0 }, { x: 18.2, y: 16, v: -0.3, enterra: 0 }, { x: 17.2, y: 23, v: 0.35, enterra: 0 }];
   const chuva = Array.from({ length: 140 }, () => ({ x: Math.random(), y: Math.random(), v: 0.9 + Math.random() * 0.6 }));
-  let jangada = 0;
+  let jangada = 0; const pegadas = [];
   const flocos = Array.from({ length: 160 }, () => ({ x: Math.random(), y: Math.random(), v: 0.25 + Math.random() * 0.35, f: Math.random() * 6 }));
   const fogos = []; let tFogo = 1;
   const festa = () => clima.festa || {};
@@ -124,6 +133,12 @@ export function criarVila(canvas, op = {}) {
     for (let x = 20; x < W + 8; x++) for (let y = -6; y < H + 6; y++) piso(g, x, y, (x + y) % 2 ? marC[0] : marC[1]);
     for (let i = 0; i < 26; i++) { const x = 20.5 + ((i * 7.3) % 10), y = -4 + ((i * 5.1 + t * 0.4) % (H + 8)); const p = iso(x, y); g.fillStyle = 'rgba(255,255,255,.28)'; g.fillRect(p[0], p[1], 4 + (i % 3), 1); }
     for (let x = 0; x < 20; x++) for (let y = 0; y < H; y++) { const tp = tipo(x, y), c = COR[tp]; piso(g, x, y, (x + y) % 2 ? c[0] : c[1]); }
+    // brilho do sol (ou da lua) no mar
+    { const lua = n > 0.5; for (let i = 0; i < 46; i++) { const x = 20.6 + ((i * 3.7) % 7.5), y = -5 + ((i * 7.9) % (H + 10)); const a = Math.sin(t * (1.5 + (i % 5) * 0.4) + i * 2.1); if (a < 0.35) continue; const p = iso(x, y); g.fillStyle = lua ? `rgba(220,230,255,${(a - 0.35) * 0.7})` : `rgba(255,250,210,${(a - 0.35) * 0.9})`; g.fillRect(p[0], p[1], 2 + (i % 3), 1); } }
+    // píer de madeira
+    PIER.forEach(([x, y]) => { piso(g, x, y + 0.08, '#8a5a38', 1, 0.84, 3); for (let k = 0; k < 4; k++) { const a = iso(x + k * 0.25 + 0.02, y + 0.1, 3), b = iso(x + k * 0.25 + 0.02, y + 0.9, 3); linha(g, ...a, ...b, '#6a4428'); } [[0.1, 0.12], [0.1, 0.88], [0.9, 0.12], [0.9, 0.88]].forEach(([u, v]) => { const q = iso(x + u, y + v, 3); g.fillStyle = '#4a2e1a'; g.fillRect(q[0] - 1, q[1], 2, 7); }); });
+    // pegadas na areia que o mar e o vento apagam
+    pegadas.forEach((pg) => { const a = 1 - (tempo - pg.t) / 9; if (a <= 0) return; const [dx, dy] = DELTA[pg.dir] || [0, 0]; const p = iso(pg.x + 0.5 - dy * 0.12, pg.y + 0.5 + dx * 0.12), q = iso(pg.x + 0.5 + dy * 0.12, pg.y + 0.5 - dx * 0.12); g.fillStyle = `rgba(150,110,60,${a * 0.45})`; g.fillRect(p[0] - 1, p[1], 3, 1); g.fillRect(q[0] - 1, q[1] + 1, 3, 1); });
     // espuma da beira-mar
     for (let y = 0; y < H; y += 0.5) { const o = Math.sin(t * 1.6 + y * 1.3) * 0.18; const a = iso(19.8 + o, y), b = iso(19.8 + o, y + 0.5); linha(g, ...a, ...b, '#ffffff'); }
     // faixas da rua e desenho do calçadão
@@ -156,11 +171,21 @@ export function criarVila(canvas, op = {}) {
       const l = iso(x + w, y + 0.6, p.h - 6); g.save(); g.translate(l[0], l[1]); g.transform(1, -0.5, 0, 1, 0, 0); g.font = 'bold 10px "Pixelify Sans"'; g.textBaseline = 'top'; g.fillStyle = n > 0.3 ? '#5fd3ff' : '#cfe6ff'; g.shadowColor = '#5fd3ff'; g.shadowBlur = n > 0.3 ? 6 : 0; g.fillText(festa().natal && Math.floor(t / 4) % 2 ? (festa().ano ? `FELIZ ${festa().novoAno}` : 'FELIZ NATAL') : 'NEXORA', 2, -12); g.restore();
     }
     if (p.id === 'tv') { const a = iso(x + 2, y + 1.5, p.h); linha(g, a[0], a[1], a[0], a[1] - 26, '#9aa3ad'); linha(g, a[0] - 6, a[1] - 18, a[0] + 6, a[1] - 18, '#9aa3ad'); g.fillStyle = Math.floor(tempo * 2) % 2 ? '#ff4d6d' : '#7a1f2b'; g.fillRect(a[0] - 1, a[1] - 29, 3, 3);
-      const l = iso(x + w, y + 0.4, p.h - 12); g.save(); g.translate(l[0], l[1]); g.transform(1, -0.5, 0, 1, 0, 0); g.fillStyle = '#ff4d6d'; g.fillRect(0, -1, 30, 10); g.fillStyle = '#ffffff'; g.font = 'bold 7px "Pixelify Sans"'; g.fillText('● NO AR', 2, 7); g.restore();
+      const l = iso(x + w, y + d - 0.3, p.h - 12); g.save(); g.translate(l[0], l[1]); g.transform(1, -0.5, 0, 1, 0, 0); g.fillStyle = '#ff4d6d'; g.fillRect(0, -1, 30, 10); g.fillStyle = '#ffffff'; g.font = 'bold 7px "Pixelify Sans"'; g.fillText('● NO AR', 2, 7); g.restore();
       poly(g, [iso(x + w, 22.15, 30), iso(x + w, 22.85, 30), iso(x + w, 22.85, 0), iso(x + w, 22.15, 0)], '#1b1424'); poly(g, [iso(x + w, 22.22, 27), iso(x + w, 22.78, 27), iso(x + w, 22.78, 0), iso(x + w, 22.22, 0)], '#9fd8ff'); }
     if (p.id === 'padaria') { poly(g, [iso(9.15, y + d, 30), iso(9.95, y + d, 30), iso(9.95, y + d, 0), iso(9.15, y + d, 0)], '#1b1424'); poly(g, [iso(9.22, y + d, 27), iso(9.88, y + d, 27), iso(9.88, y + d, 0), iso(9.22, y + d, 0)], '#ffd88a'); }
     if (p.id === 'faculdade' || p.id === 'unit') { poly(g, [iso(x + w, 17.1, 34), iso(x + w, 17.9, 34), iso(x + w, 17.9, 0), iso(x + w, 17.1, 0)], '#1b1424'); poly(g, [iso(x + w, 17.17, 31), iso(x + w, 17.83, 31), iso(x + w, 17.83, 0), iso(x + w, 17.17, 0)], '#9fd8ff'); }
     if (p.id === 'padaria') { for (let i = 0; i < 6; i++) poly(g, [iso(x + w, y + i * 0.5, 34), iso(x + w, y + i * 0.5 + 0.5, 34), iso(x + w + 0.5, y + i * 0.5 + 0.5, 26), iso(x + w + 0.5, y + i * 0.5, 26)], i % 2 ? '#ffffff' : '#e2453a'); }
+    const portaX = (fy) => { poly(g, [iso(x + w, fy + 0.1, 32), iso(x + w, fy + 0.9, 32), iso(x + w, fy + 0.9, 0), iso(x + w, fy + 0.1, 0)], '#1b1424'); poly(g, [iso(x + w, fy + 0.17, 29), iso(x + w, fy + 0.83, 29), iso(x + w, fy + 0.83, 0), iso(x + w, fy + 0.17, 0)], n > 0.4 ? '#ffd88a' : '#9fd8ff'); };
+    const placaX = (txt, fy, z, fundo, cor) => { const l = iso(x + w, fy, z); g.save(); g.translate(l[0], l[1]); g.transform(1, -0.5, 0, 1, 0, 0); g.font = 'bold 7px "Pixelify Sans"'; const tw = Math.ceil(g.measureText(txt).width) + 6; g.fillStyle = fundo; g.fillRect(0, -1, tw, 10); g.fillStyle = cor; g.fillText(txt, 3, 7); g.restore(); };
+    if (p.id === 'barbearia') { portaX(28); placaX('BARBER & TATTOO', y + d - 0.1, p.h - 14, '#1b1424', '#ff6bd6');
+      const pl = iso(x + w + 0.12, y + 2.1, 0); g.fillStyle = '#e9e2d3'; g.fillRect(pl[0] - 2, pl[1] - 30, 5, 26); for (let k = 0; k < 7; k++) { const o = Math.floor(t * 8 + k) % 7; g.fillStyle = k % 3 === 0 ? '#e2453a' : k % 3 === 1 ? '#ffffff' : '#2f5fa8'; g.fillRect(pl[0] - 2, pl[1] - 29 + ((o * 4) % 26), 5, 2); } g.fillStyle = '#9aa3ad'; g.fillRect(pl[0] - 3, pl[1] - 32, 7, 2); g.fillRect(pl[0] - 3, pl[1] - 4, 7, 2); }
+    if (p.id === 'mercado') { portaX(28); for (let i = 0; i < 6; i++) poly(g, [iso(x + w, y + i * 0.5, 30), iso(x + w, y + i * 0.5 + 0.5, 30), iso(x + w + 0.5, y + i * 0.5 + 0.5, 23), iso(x + w + 0.5, y + i * 0.5, 23)], i % 2 ? '#ffffff' : '#22a05e'); placaX(festa().black ? 'BLACK FRIDAY' : 'MERCADINHO', y + d - 0.1, p.h - 8, festa().black ? '#0b0820' : '#ffd54a', festa().black ? '#ffd54a' : '#1b1424');
+      for (let k = 0; k < 3; k++) { const c = iso(x + w + 0.3, y + 1.3 + k * 0.5, 0); g.fillStyle = '#9a6a3c'; g.fillRect(c[0] - 4, c[1] - 6, 8, 6); g.fillStyle = ['#ff4d6d', '#ffb020', '#22c97a'][k]; g.fillRect(c[0] - 3, c[1] - 8, 6, 3); } }
+    if (p.id === 'radio') { portaX(28); placaX('MARÉ FM 98,7', y + d - 0.1, p.h - 12, '#fffef6', '#c2416b'); const a = iso(x + 1.5, y + 1.5, p.h); linha(g, a[0], a[1], a[0], a[1] - 34, '#9aa3ad'); for (let k = 0; k < 4; k++) linha(g, a[0] - 5 + k, a[1] - 8 - k * 7, a[0] + 5 - k, a[1] - 8 - k * 7, '#9aa3ad'); g.fillStyle = Math.floor(tempo * 2) % 2 ? '#ff4d6d' : '#7a1f2b'; g.fillRect(a[0] - 1, a[1] - 37, 3, 3);
+      if (!window.SEDE_CALMO) for (let k = 1; k <= 3; k++) { const r = ((tempo * 12 + k * 8) % 24); g.strokeStyle = `rgba(255,107,214,${1 - r / 24})`; g.beginPath(); g.arc(a[0], a[1] - 36, r, -2.6, -0.5); g.stroke(); } }
+    if (festa().black && (p.id === 'padaria')) placaX('BLACK FRIDAY', y + d - 0.1, p.h - 4, '#0b0820', '#ffd54a');
+    if (festa().carnaval && p.id !== 'canteiro') { const cs = ['#ff4d6d', '#ffd54a', '#22e58a', '#5fd3ff', '#ff6bd6']; for (let k = 0; k <= (w + d) * 4; k++) { const u = k / 4, q = u < d ? iso(x + w + 0.05, y + u, p.h - 4 + Math.sin(k * 1.3) * 3) : iso(x + w - (u - d), y + d + 0.05, p.h - 4 + Math.sin(k * 1.3) * 3); g.fillStyle = cs[k % 5]; g.fillRect(q[0], q[1], 2, 1); } }
     if (p.id === 'unit') { const l = iso(x + 0.5, y + d, p.h - 8); g.save(); g.translate(l[0], l[1]); g.transform(1, 0.5, 0, 1, 0, 0); g.font = 'bold 9px "Pixelify Sans"'; g.textBaseline = 'top'; g.fillStyle = '#ffffff'; g.fillText('FACULDADE', 0, -10); g.restore(); }
   }
   function coqueiro(x, y, t) {
@@ -190,6 +215,30 @@ export function criarVila(canvas, op = {}) {
     for (let k = 0; k < 20; k++) { const yy = b[1] - 10 - k * 3.2, ww = 24 - k * 1.1, xx = b[0] + Math.sin(k * 2.1) * ww * 0.8; g.fillStyle = Math.floor(t * 3 + k) % 4 ? cores[k % 5] : '#1b1424'; g.fillRect(Math.round(xx), Math.round(yy), 2, 2); }
     const st = [b[0], b[1] - 72]; g.fillStyle = '#ffd54a'; [[0, -4], [-4, 0], [4, 0], [0, 4], [0, 0], [-1, -1], [1, 1], [1, -1], [-1, 1], [0, -2], [0, 2], [-2, 0], [2, 0]].forEach(([dx, dy]) => g.fillRect(st[0] + dx, st[1] + dy, 1, 1));
     [[-18, 4, '#ff4d6d'], [12, 6, '#5fd3ff'], [-4, 10, '#ffd54a']].forEach(([dx, dy, c]) => { g.fillStyle = '#1b1424'; g.fillRect(b[0] + dx - 1, b[1] + dy - 9, 10, 8); g.fillStyle = c; g.fillRect(b[0] + dx, b[1] + dy - 8, 8, 6); g.fillStyle = '#fffef6'; g.fillRect(b[0] + dx + 3, b[1] + dy - 8, 2, 6); });
+  }
+  function fogueira(t) {
+    const [x, y] = ARVORE_NATAL, b = iso(x + 0.5, y + 0.5);
+    for (let k = 0; k < 6; k++) { const an = k * 1.05; g.fillStyle = k % 2 ? '#6a4428' : '#4a2e1a'; g.fillRect(Math.round(b[0] + Math.cos(an) * 10) - 8, Math.round(b[1] + Math.sin(an) * 4) - 2, 16, 4); }
+    const ch = window.SEDE_CALMO ? 0 : 1; [['#ff4d1f', 22, 30], ['#ffb020', 15, 21], ['#fff3b0', 7, 11]].forEach(([c, w, h], i) => { for (let k = -w / 2; k < w / 2; k += 2) { const hh = h * (1 - Math.abs(k) / w) + Math.sin(t * 9 + k + i) * 3 * ch; g.fillStyle = c; g.fillRect(Math.round(b[0] + k), Math.round(b[1] - 3 - hh), 2, Math.max(1, Math.round(hh))); } });
+    if (ch) for (let k = 0; k < 4; k++) { const z = ((t * 20 + k * 11) % 40); g.fillStyle = `rgba(255,190,90,${1 - z / 40})`; g.fillRect(Math.round(b[0] + Math.sin(t + k * 3) * 6), Math.round(b[1] - 20 - z), 1, 1); }
+  }
+  function luzes(t) {
+    const L = [], tr = (t * 7) % 1;
+    FIXOS.forEach(([x, y, w, d, tp]) => { if (tp === 'poste') { const [cx, cy] = iso(x + 0.7, y + 0.5, 12); L.push({ x: cx + 6, y: cy, r: 62, cor: '255,214,140' }); } if (tp === 'quiosque') { const [cx, cy] = iso(x + 1, y + 0.5, 14); L.push({ x: cx, y: cy, r: 44, cor: '255,190,110', forca: 0.8 }); } if (tp === 'totem') { const [cx, cy] = iso(x + 0.5, y + 0.5, 30); L.push({ x: cx, y: cy, r: 30, cor: '95,211,255', forca: 0.7 }); } });
+    PREDIOS_V.forEach((p) => { if (p.id === 'canteiro') return; const [x, y, w, d] = p.fp; for (let j = y + 0.8; j < y + d; j += 1.4) { const [cx, cy] = iso(x + w + 0.4, j, 10); L.push({ x: cx, y: cy, r: 30, cor: '255,210,130', forca: 0.55 }); } for (let i = x + 0.8; i < x + w; i += 1.6) { const [cx, cy] = iso(i, y + d + 0.4, 10); L.push({ x: cx, y: cy, r: 28, cor: '255,210,130', forca: 0.45 }); } });
+    { const [cx, cy] = iso(PORTA[0] - 0.2, PORTA[1] + 0.5, 12); L.push({ x: cx, y: cy, r: 46, cor: '95,211,255', forca: 0.9 }); }
+    if (festa().saoJoao) { const [cx, cy] = iso(ARVORE_NATAL[0] + 0.5, ARVORE_NATAL[1] + 0.5, 10); L.push({ x: cx, y: cy, r: 120 + Math.sin(t * 9) * 5, cor: '255,150,60', forca: 1 }); }
+    if (festa().natal) { const [cx, cy] = iso(ARVORE_NATAL[0] + 0.5, ARVORE_NATAL[1] + 0.5, 30); L.push({ x: cx, y: cy, r: 50, cor: '255,230,150', forca: 0.7 }); }
+    { const [cx, cy] = iso(eu.px + 0.5, eu.py + 0.5, 14); L.push({ x: cx, y: cy, r: 34, cor: '200,220,255', forca: 0.55 }); }
+    { const p = iso(22.5, -4 + jangada * (H + 8), 6); L.push({ x: p[0], y: p[1], r: 22, cor: '255,200,120', forca: 0.6 }); }
+    { const [cx, cy] = iso(22.5, 20.5, 14); L.push({ x: cx, y: cy, r: 30, cor: '255,200,120', forca: 0.6 }); }
+    return L;
+  }
+  function bandeirinhas(t) {
+    const cs = ['#ff4d6d', '#ffd54a', '#22e58a', '#5fd3ff', '#ff8a3d', '#a46cff'];
+    const fio = (a, b, z) => { const n = 18; for (let k = 0; k < n; k++) { const u = k / n, x = a[0] + (b[0] - a[0]) * u, y = a[1] + (b[1] - a[1]) * u, zz = z - Math.sin(u * Math.PI) * 10, p = iso(x, y, zz), sw = Math.round(Math.sin(t * 3 + k) * 1); g.fillStyle = '#2b2b3a'; g.fillRect(p[0], p[1], 3, 1); g.fillStyle = cs[k % 6]; g.fillRect(p[0], p[1] + 1, 3, 2); g.fillRect(p[0] + 1 + sw, p[1] + 3, 1, 1); } };
+    [[1, 4], [7, 13], [13, 19], [19, 24], [24, 29]].forEach(([a, b]) => fio([14.6, a + 0.5], [14.6, b + 0.5], 48));
+    fio([6, 2.5], [11, 2.5], 40); fio([6, 5.5], [11, 9.5], 40);
   }
   function tufo(x, y, t) {
     const perto = Math.abs(eu.px - x) < 0.8 && Math.abs(eu.py - y) < 0.8 && eu.rota.length, b = iso(x + 0.5, y + 0.75);
@@ -222,6 +271,8 @@ export function criarVila(canvas, op = {}) {
   let semEncontro = 3;
   function chegouTile() {
     op.aoPasso && op.aoPasso();
+    if (tipo(eu.x, eu.y) === 'areia') { pegadas.push({ x: eu.x, y: eu.y, t: tempo, dir: eu.dir }); if (pegadas.length > 40) pegadas.shift(); }
+    const rr = op.raro && op.raro(); if (rr && rr.x === eu.x && rr.y === eu.y) { eu.rota.length = 0; eu.alvo = null; op.aoRaro && op.aoRaro(); }
     if (tipo(eu.x, eu.y) === 'mato') { balanco = { x: eu.x, y: eu.y }; setTimeout(() => { balanco = null; }, 350); semEncontro--; if (semEncontro <= 0 && Math.random() < 0.16) { semEncontro = 4; eu.rota.length = 0; eu.alvo = null; op.aoEncontro && op.aoEncontro(); } }
   }
   function atualiza(dt) {
@@ -241,7 +292,7 @@ export function criarVila(canvas, op = {}) {
       const d = Math.hypot(eu.px - c.x, eu.py - c.y);
       if (d < 2.2) { const s = Math.sign(c.y - eu.py) || 1; c.y += s * 3.2 * dt; c.fuga = (c.fuga || 0) + dt; if (c.fuga > 0.8) { c.enterra = 3.5; c.fuga = 0; } }
       else { c.fuga = 0; c.y += c.v * dt; if (Math.random() < dt * 0.2) c.v *= -1; }
-      if (c.y < 1) { c.y = 1; c.v = Math.abs(c.v); } if (c.y > H - 1) { c.y = H - 1; c.v = -Math.abs(c.v); }
+      if (c.y < 1) { c.y = 1; c.v = Math.abs(c.v); } if (c.y > 25.5) { c.y = 25.5; c.v = -Math.abs(c.v); }
     });
     // rotina: no começo de cada período os moradores mudam de lugar
     const per = periodo(clima.hora); if (per !== perAtual) { const primeira = perAtual === null; perAtual = per; npcs.forEach((n) => { const r = ROTINA[n.id]; if (!r) return; const alvo = r[per]; if (!alvo) { n.oculto = true; n.rota.length = 0; return; } const vinha = n.oculto; n.oculto = false; n.casa = alvo; if (primeira || vinha || Math.hypot(n.x - eu.x, n.y - eu.y) > 6) { n.x = n.px = alvo[0]; n.y = n.py = alvo[1]; n.rota.length = 0; } else { const c = caminho([n.x, n.y], alvo); if (c) n.rota = c; } }); }
@@ -270,28 +321,31 @@ export function criarVila(canvas, op = {}) {
     { const p = iso(22.5, -4 + jangada * (H + 8)); g.fillStyle = '#9a6a3c'; g.fillRect(p[0] - 7, p[1], 14, 3); g.fillStyle = '#f4f1ea'; poly(g, [[p[0], p[1] - 20], [p[0], p[1] - 1], [p[0] + 10, p[1] - 3]], '#f4f1ea'); linha(g, p[0], p[1] - 20, p[0], p[1], '#5a3a2a'); }
     caranguejos.forEach((c) => { const p = iso(c.x, c.y); if (c.enterra > 0) { g.fillStyle = '#d9b56a'; g.fillRect(p[0] - 4, p[1], 8, 2); if (Math.sin(t * 3) > -0.6) { g.fillStyle = '#1b1424'; g.fillRect(p[0] - 2, p[1] - 2, 1, 2); g.fillRect(p[0] + 1, p[1] - 2, 1, 2); } } else caranguejo(g, p[0] - 4, p[1] - 4, Math.floor(t * (c.fuga ? 14 : 6)) % 2); });
     const ents = [];
-    PREDIOS_V.forEach((p) => { const [x, y, w, d] = p.fp; ents.push({ p: x + w + y + d - 1, f: () => predio(p, t) }); });
+    PREDIOS_V.forEach((p) => { const [x, y, w, d] = p.fp; ents.push({ p: x + y + Math.min(w, d) - 0.5, f: () => predio(p, t) }); });
     COQUEIROS.forEach(([x, y]) => ents.push({ p: x + y + 1, f: () => coqueiro(x, y, t) }));
     FIXOS.forEach(([x, y, w, d, tp]) => ents.push({ p: x + w + y + d - 1, f: () => fixo(tp, x, y, w, d, t) }));
     for (let x = 0; x < 12; x++) for (let y = 0; y < H; y++) if (MATO(x, y)) ents.push({ p: x + y + 1.1, f: () => tufo(x, y, t) });
     if (festa().natal) ents.push({ p: ARVORE_NATAL[0] + ARVORE_NATAL[1] + 1, f: () => arvoreNatal(t) });
+    else if (festa().saoJoao) ents.push({ p: ARVORE_NATAL[0] + ARVORE_NATAL[1] + 1, f: () => fogueira(t) });
+    { const rr = op.raro && op.raro(); if (rr) ents.push({ p: rr.x + rr.y + 1.02, f: () => { const [cx, cy] = iso(rr.x + 0.5, rr.y + 0.5); const b = Math.round(Math.sin(t * 3) * 2); sombra(g, cx, cy, 5, 2, 0.25); for (let k = 0; k < 5; k++) { const an = t * 2 + k * 1.26, r = 9 + Math.sin(t * 4 + k) * 2; g.fillStyle = k % 2 ? '#fff3b0' : '#ffd54a'; g.fillRect(Math.round(cx + Math.cos(an) * r), Math.round(cy - 10 + Math.sin(an) * r * 0.5 + b), 2, 2); } g.fillStyle = '#1b1424'; g.fillRect(cx - 4, cy - 12 + b, 9, 8); g.fillStyle = '#ffd54a'; g.fillRect(cx - 3, cy - 11 + b, 7, 6); g.fillStyle = '#1b1424'; g.fillRect(cx - 2, cy - 10 + b, 1, 1); g.fillRect(cx + 2, cy - 10 + b, 1, 1); } }); }
     if (gatoRua.ativo) ents.push({ p: gatoRua.x + gatoRua.y + 1, f: () => { const [cx, cy] = iso(gatoRua.x + 0.5, gatoRua.y + 0.5); gato(g, cx, cy + 1, { dorme: Math.floor(t / 6) % 3 === 0, quadro: 0, t, cores: { o: '#6b6f80', O: '#4a4f63', w: '#d9dde6', e: '#ffd54a' } }); } });
     ents.push({ p: eu.px + eu.py + 1.05, f: () => { const [cx, cy] = iso(eu.px + 0.5, eu.py + 0.5); heitor(g, cx, cy + 2, { dir: eu.dir, quadro: eu.quadro, t, gorro: !!festa().natal }); } });
+    ents.push({ p: 22 + 20 + 1, f: () => { const [cx, cy] = iso(22.85, 20.5, 3); g.fillStyle = '#4a2e1a'; g.fillRect(cx - 1, cy - 22, 2, 22); g.fillStyle = '#1b1424'; g.fillRect(cx - 3, cy - 28, 6, 7); g.fillStyle = noite() > 0.3 ? '#ffd88a' : '#d9d2c4'; g.fillRect(cx - 2, cy - 27, 4, 5); } });
     const marcaEu = () => { const [cx, cy] = iso(eu.px + 0.5, eu.py + 0.5); const b = Math.round(Math.sin(t * 5) * 1.5); g.fillStyle = '#0b0820'; g.fillRect(cx - 4, cy - 41 + b, 9, 2); g.fillRect(cx - 3, cy - 39 + b, 7, 2); g.fillRect(cx - 2, cy - 37 + b, 5, 2); g.fillRect(cx - 1, cy - 35 + b, 3, 2); g.fillStyle = '#5fd3ff'; g.fillRect(cx - 3, cy - 41 + b, 7, 1); g.fillRect(cx - 2, cy - 39 + b, 5, 1); g.fillRect(cx - 1, cy - 37 + b, 3, 1); };
     npcs.filter((nn) => !nn.oculto).forEach((nn) => ents.push({ p: nn.px + nn.py + 1.04, f: () => { const [cx, cy] = iso(nn.px + 0.5, nn.py + 0.5); pessoa(g, cx, cy + 2, { dir: nn.dir, quadro: nn.quadro, t, gorro: !!festa().natal && ['chefe', 'vale', 'estagiario', 'coco', 'veterana'].includes(nn.id), pal: nn.pal, cab: nn.cab, oculos: nn.oculos, barba: nn.barba, extra: nn.extra, saia: nn.saia, jaleco: nn.jaleco }); } }));
     ents.sort((a, b) => a.p - b.p).forEach((e) => e.f());
     gaivotas.forEach((b) => passaro(g, b.x, b.y, Math.sin(t * 8 + b.f) > 0));
     if (ladra.fase) { passaro(g, Math.round(ladra.x), Math.round(ladra.y), Math.sin(t * 14) > 0); if (ladra.fase === 'vai') { g.fillStyle = '#1b1424'; g.fillRect(Math.round(ladra.x) + 1, Math.round(ladra.y) + 3, 6, 5); g.fillStyle = '#f4f1e8'; g.fillRect(Math.round(ladra.x) + 2, Math.round(ladra.y) + 4, 4, 3); } }
     marcaEu();
+    if (festa().saoJoao) bandeirinhas(t);
+    if (festa().carnaval && !window.SEDE_CALMO) { const cs = ['#ff4d6d', '#ffd54a', '#22e58a', '#5fd3ff', '#ff6bd6']; flocos.forEach((f, i) => { const x = cam.x + ((f.x * cam.vw + Math.sin(t * 2 + f.f) * 8) % cam.vw + cam.vw) % cam.vw, y = cam.y + ((f.y + t * 0.05 * f.v) % 1) * cam.vh; g.fillStyle = cs[i % 5]; g.fillRect(Math.round(x), Math.round(y), 2, Math.sin(t * 6 + i) > 0 ? 2 : 1); }); }
     // chuva e noite
     const cinza = Math.min(0.5, clima.chuva * 0.5 + Math.max(0, clima.nuvens - 0.7) * 0.4);
     if (clima.neve) { g.fillStyle = '#ffffff'; flocos.forEach((f) => { const x = cam.x + ((f.x * cam.vw + Math.sin(t * 1.3 + f.f) * 6) % cam.vw + cam.vw) % cam.vw, y = cam.y + f.y * cam.vh; const s = f.v > 0.45 ? 2 : 1; g.fillRect(Math.round(x), Math.round(y), s, s); }); }
     fogos.forEach((fw) => { fw.p.forEach((q) => { g.fillStyle = fw.c; g.globalAlpha = Math.max(0, fw.v); g.fillRect(Math.round(q.x), Math.round(q.y), 2, 2); }); g.globalAlpha = 1; if (fw.sobe > 0) { g.fillStyle = '#fff3b0'; g.fillRect(Math.round(fw.x), Math.round(fw.y + fw.sobe * 60), 1, 4); } });
     if (clima.chuva > 0) { g.fillStyle = 'rgba(200,220,255,.55)'; chuva.slice(0, Math.round(40 + clima.chuva * 100)).forEach((c) => g.fillRect(Math.round(cam.x + c.x * cam.vw), Math.round(cam.y + c.y * cam.vh), 1, 4)); }
-    if (n > 0 || cinza > 0) {
-      g.fillStyle = `rgba(14,16,52,${n * 0.55 + cinza * 0.35})`; g.fillRect(Math.round(cam.x), Math.round(cam.y), cam.vw, cam.vh);
-      if (n > 0) { g.globalCompositeOperation = 'lighter'; FIXOS.filter((f) => f[4] === 'poste').forEach(([x, y]) => { const [cx, cy] = iso(x + 0.7, y + 0.5, 30); const gr = g.createRadialGradient(cx, cy, 2, cx, cy, 50); gr.addColorStop(0, `rgba(255,220,140,${0.45 * n})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(cx - 50, cy - 50, 100, 100); }); g.globalCompositeOperation = 'source-over'; }
-    }
+    if (cinza > 0) { g.fillStyle = `rgba(14,16,52,${cinza * 0.35})`; g.fillRect(Math.round(cam.x), Math.round(cam.y), cam.vw, cam.vh); }
+    if (n > 0) iluminar(g, cam, n * 0.62, luzes(t));
     if (flash > 0) { g.fillStyle = `rgba(255,255,255,${flash * 0.6})`; g.fillRect(Math.round(cam.x), Math.round(cam.y), cam.vw, cam.vh); }
     // etiquetas (viram HTML nítido)
     hits.length = 0; ROTULOS.lista = [];
@@ -302,6 +356,7 @@ export function criarVila(canvas, op = {}) {
     { const [mx, my] = iso(6.5, 9.5); etiqueta(g, '! BUG', mx, my - 31, { cor: '#1b1424', fundo: '#ffd54a' }); const [ox, oy] = iso(14.5, 10.5); etiqueta(g, 'ORLA', ox, oy - 31, { cor: '#ffffff', fundo: '#2f86c9' }); }
     Object.entries(PORTAS_V).forEach(([nome, pt]) => { const [fx, fy] = pt.fora, [cx, cy] = iso(fx + 0.5 + pt.d[0] * 0.5, fy + 0.5 + pt.d[1] * 0.5, 36); const perto = Math.hypot(eu.px - fx, eu.py - fy) < 3.5; const r = perto ? etiqueta(g, op.lang() === 'en' ? '🚪 Enter' : '🚪 Entrar', cx, cy - 8, { cor: '#1b1424', fundo: '#ffd54a' }) : { x0: cx - 14, x1: cx + 14, y0: cy - 8, y1: cy + 4 }; hits.push({ id: 'entrar:' + nome, ...r }); hits.push({ id: 'entrar:' + nome, x0: cx - 10, x1: cx + 10, y0: cy, y1: cy + 36 }); });
     { const [cx, cy] = iso(7.5, 4.5, 50); const perto = Math.hypot(eu.px - 7, eu.py - 4) < 4; const r = perto ? etiqueta(g, op.lang() === 'en' ? '🧪 Demos' : '🧪 Demonstrações', cx, cy - 12, { cor: '#0b0820', fundo: '#5fd3ff' }) : { x0: cx - 8, x1: cx + 8, y0: cy - 4, y1: cy + 4 }; hits.push({ id: 'totem', ...r }); hits.push({ id: 'totem', x0: cx - 8, x1: cx + 8, y0: cy, y1: cy + 46 }); }
+    { const [cx, cy] = iso(22.5, 20.5, 34); const perto = Math.hypot(eu.px - 22, eu.py - 20) < 4.5; const r = perto ? etiqueta(g, op.lang() === 'en' ? '🎣 Fish' : '🎣 Pescar', cx, cy - 6, { cor: '#1b1424', fundo: '#5fd3ff' }) : { x0: cx - 10, x1: cx + 10, y0: cy - 6, y1: cy + 6 }; hits.push({ id: 'pesca', ...r }); hits.push({ id: 'pesca', x0: cx - 12, x1: cx + 12, y0: cy, y1: cy + 36 }); }
     if (gatoRua.ativo) { const [cx, cy] = iso(gatoRua.x + 0.5, gatoRua.y + 0.5); if (Math.hypot(eu.px - gatoRua.x, eu.py - gatoRua.y) < 2.5) etiqueta(g, op.lang() === 'en' ? '🐈 Stray cat' : '🐈 Gatinho de rua', cx, cy - 26, { fundo: 'rgba(255,254,246,.95)', cor: '#1b1424' }); hits.push({ id: 'gato', x0: cx - 10, x1: cx + 10, y0: cy - 16, y1: cy + 2 }); }
     rotular(ROTULOS.lista); ROTULOS.lista = null;
   }
@@ -317,6 +372,7 @@ export function criarVila(canvas, op = {}) {
     if (alvo.startsWith('entrar:')) { op.aoEntrar && op.aoEntrar(alvo.slice(7)); }
     if (alvo === 'totem') { op.aoTotem && op.aoTotem(); }
     if (alvo === 'gato' && gatoRua.ativo) { op.aoGato && op.aoGato(); }
+    if (alvo === 'pesca') { eu.dir = 'se'; op.aoPesca && op.aoPesca(); }
   }
   function conversa(n) { eu.dir = dirDe(n.x - eu.x, n.y - eu.y); n.dir = dirDe(eu.x - n.x, eu.y - n.y); n.fala = 9999; n.rota.length = 0; op.aoNpc && op.aoNpc(n.id, () => { n.fala = 1.5; }); }
   function vizinhoLivre(x, y) { const l = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [x + a, y + b]).filter(([a, b]) => livre(a, b)).sort((p, q) => Math.hypot(p[0] - eu.x, p[1] - eu.y) - Math.hypot(q[0] - eu.x, q[1] - eu.y)); return l[0]; }
@@ -327,6 +383,7 @@ export function criarVila(canvas, op = {}) {
     else if (id.startsWith('entrar:')) destino = PORTAS_V[id.slice(7)].fora;
     else if (id === 'totem') destino = [8, 4];
     else if (id === 'gato') destino = [gatoRua.x + 1, gatoRua.y];
+    else if (id === 'pesca') destino = [22, 20];
     else if (id === 'placa:mato') destino = [6, 10]; else if (id === 'placa:orla') destino = [15, 10];
     if (!destino) return;
     if (destino[0] === eu.x && destino[1] === eu.y && !eu.rota.length) return executa(id);
@@ -348,6 +405,7 @@ export function criarVila(canvas, op = {}) {
     for (const [nome, pt] of Object.entries(PORTAS_V)) if (eu.x === pt.fora[0] && eu.y === pt.fora[1]) return 'entrar:' + nome;
     if (Math.abs(eu.x - 7) + Math.abs(eu.y - 4) === 1) return 'totem';
     if (gatoRua.ativo && Math.abs(eu.x - gatoRua.x) + Math.abs(eu.y - gatoRua.y) === 1) return 'gato';
+    if (eu.x === 22 && eu.y === 20) return 'pesca';
     if (Math.abs(eu.x - 6) + Math.abs(eu.y - 9) === 1) return 'placa:mato';
     if (Math.abs(eu.x - 14) + Math.abs(eu.y - 10) === 1) return 'placa:orla';
     return null;
@@ -363,7 +421,8 @@ export function criarVila(canvas, op = {}) {
   });
 
   return {
-    ajusta, eu, noite, mover: passo,
+    ajusta, eu, noite, mover: passo, W, H,
+    podeTer: (x, y) => x >= 0 && y >= 0 && x < W && y < H && !bloq[x][y] && ['grama', 'areia', 'mato', 'trilha'].includes(tipo(x, y)) && !Object.values(PORTAS_V).some((pt) => pt.fora[0] === x && pt.fora[1] === y) && !(x === PORTA[0] && y === PORTA[1]),
     ativar(b, de) { ativa = b; if (b) { origem(); if (de) { eu.x = eu.px = de[0]; eu.y = eu.py = de[1]; eu.dir = de[2] || 'se'; eu.rota.length = 0; eu.alvo = null; } cam.pronta = false; ajusta(); } },
     get ativa() { return ativa; },
     quaseParado: () => !eu.rota.length || (eu.rota.length === 1 && Math.hypot(eu.rota[0][0] - eu.px, eu.rota[0][1] - eu.py) < 0.35),

@@ -150,3 +150,51 @@ export function radio(tocar, estacao = 0, vol = 0.5) {
   };
   tq(); musica = { id: setInterval(tq, 180), g, est: estacao };
 }
+
+// ---------- trilha 8-bit: músicas originais geradas na hora, uma para cada lugar e hora do dia ----------
+const NT = (n) => 440 * Math.pow(2, (n - 69) / 12); // número MIDI → Hz
+const TRILHAS = {
+  // [bpm, acordes (raiz MIDI + intervalos), padrão do arpejo, onda da melodia, percussão, escala da melodia]
+  sede: { bpm: 84, ac: [[53, [0, 4, 7, 11]], [52, [0, 3, 7, 10]], [50, [0, 3, 7, 10]], [48, [0, 4, 7, 11]]], arp: [0, 1, 2, 3, 2, 1, 2, 3], onda: 'triangle', perc: 'lofi', esc: [0, 2, 4, 7, 9], mel: 0.5 },
+  vila: { bpm: 100, ac: [[48, [0, 4, 7, 9]], [45, [0, 4, 7, 10]], [50, [0, 3, 7, 10]], [43, [0, 4, 7, 10]]], arp: [0, 2, 1, 3, 2, 0, 3, 1], onda: 'square', perc: 'bossa', esc: [0, 2, 4, 7, 9], mel: 0.7 },
+  noite: { bpm: 70, ac: [[45, [0, 3, 7, 10]], [41, [0, 4, 7, 11]], [48, [0, 4, 7, 9]], [43, [0, 4, 7, 10]]], arp: [0, 2, 3, 2], onda: 'sine', perc: null, esc: [0, 3, 5, 7, 10], mel: 0.35 },
+  natal: { bpm: 96, ac: [[43, [0, 4, 7, 11]], [48, [0, 4, 7, 9]], [45, [0, 3, 7, 10]], [50, [0, 4, 7, 10]]], arp: [0, 1, 2, 3, 2, 1, 0, 2], onda: 'triangle', perc: 'sino', esc: [0, 2, 4, 7, 9, 12], mel: 0.8 },
+  saojoao: { bpm: 112, ac: [[50, [0, 4, 7, 10]], [48, [0, 4, 7, 10]], [50, [0, 4, 7, 10]], [45, [0, 4, 7, 10]]], arp: [0, 2, 1, 2], onda: 'square', perc: 'forro', esc: [0, 2, 4, 5, 7, 9, 10], mel: 0.85 },
+  carnaval: { bpm: 124, ac: [[48, [0, 4, 7, 10]], [53, [0, 4, 7, 9]], [50, [0, 3, 7, 10]], [43, [0, 4, 7, 10]]], arp: [0, 1, 2, 1], onda: 'square', perc: 'samba', esc: [0, 2, 4, 7, 9], mel: 0.9 },
+  loja: { bpm: 92, ac: [[48, [0, 4, 7, 11]], [45, [0, 3, 7, 10]], [41, [0, 4, 7, 11]], [43, [0, 4, 7, 10]]], arp: [0, 2, 1, 3], onda: 'triangle', perc: 'lofi', esc: [0, 2, 4, 7, 9], mel: 0.55 },
+};
+let trilhaAt = null, trilhaVol = 0.22, trilhaOn = true;
+export function setTrilha(v) { trilhaOn = v; if (trilhaAt && ctx) trilhaAt.g.gain.setTargetAtTime(v ? trilhaVol : 0, ctx.currentTime, 0.4); }
+export const trilhaLigada = () => trilhaOn;
+export function trilha(nome) {
+  const c = garante(); if (!c) return;
+  if (trilhaAt && trilhaAt.nome === nome) return;
+  if (trilhaAt) { const v = trilhaAt; clearInterval(v.id); v.g.gain.setTargetAtTime(0, c.currentTime, 0.5); setTimeout(() => { try { v.g.disconnect(); } catch (e) {} }, 2500); trilhaAt = null; }
+  const T = TRILHAS[nome]; if (!T) return;
+  const g = c.createGain(); g.gain.value = 0; g.connect(mestre); g.gain.setTargetAtTime(trilhaOn ? trilhaVol : 0, c.currentTime, 1.2);
+  const passo = 60 / T.bpm / 2; let prox = c.currentTime + 0.1, k = 0, semente = 7;
+  const rnd = () => { semente = (semente * 9301 + 49297) % 233280; return semente / 233280; };
+  const toque = (f, t, dur, tipo, vol) => { const o = c.createOscillator(), a = c.createGain(); o.type = tipo; o.frequency.setValueAtTime(f, t); a.gain.setValueAtTime(0.0001, t); a.gain.exponentialRampToValueAtTime(vol, t + 0.012); a.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(a); a.connect(g); o.start(t); o.stop(t + dur + 0.05); };
+  const batida = (t, freq, dur, vol, q = 1) => { const s = c.createBufferSource(); s.buffer = ruidoBuf(); const f = c.createBiquadFilter(); f.type = freq > 2000 ? 'highpass' : 'lowpass'; f.frequency.value = freq; f.Q.value = q; const a = c.createGain(); a.gain.setValueAtTime(vol, t); a.gain.exponentialRampToValueAtTime(0.0001, t + dur); s.connect(f); f.connect(a); a.connect(g); s.start(t); s.stop(t + dur + 0.02); };
+  const bumbo = (t, vol = 0.5) => { const o = c.createOscillator(), a = c.createGain(); o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.12); a.gain.setValueAtTime(vol, t); a.gain.exponentialRampToValueAtTime(0.0001, t + 0.18); o.connect(a); a.connect(g); o.start(t); o.stop(t + 0.2); };
+  let frase = [];
+  const agenda = () => {
+    while (prox < c.currentTime + 0.25) {
+      const compasso = Math.floor(k / 8), [raiz, iv] = T.ac[compasso % T.ac.length], s = k % 8;
+      // arpejo (fundo) e baixo
+      toque(NT(raiz + 12 + iv[T.arp[s % T.arp.length] % iv.length]), prox, passo * 1.6, 'triangle', 0.05);
+      if (s === 0 || (T.perc === 'bossa' && s === 3) || (T.perc === 'forro' && (s === 3 || s === 4)) || s === 4) toque(NT(raiz - 12 + (s === 4 && T.perc !== 'forro' ? 7 : 0)), prox, passo * 1.8, 'sine', 0.13);
+      // melodia: frase de 2 compassos, repetida com variação
+      if (s === 0 && compasso % 2 === 0) { frase = Array.from({ length: 16 }, (_, i) => (rnd() < T.mel * (i % 2 ? 0.55 : 1) ? T.esc[Math.floor(rnd() * T.esc.length)] : null)); }
+      const n = frase[(compasso % 2) * 8 + s]; if (n !== null && n !== undefined) toque(NT(raiz + 24 + n + (compasso % 4 === 3 && s > 5 ? 2 : 0)), prox, passo * 0.9, T.onda, T.onda === 'square' ? 0.028 : 0.05);
+      // percussão
+      if (T.perc === 'lofi') { if (s === 0 || s === 5) bumbo(prox, 0.32); if (s === 2 || s === 6) batida(prox, 1800, 0.09, 0.05); if (s % 2) batida(prox, 7000, 0.03, 0.025); }
+      if (T.perc === 'bossa') { if (s === 0 || s === 3 || s === 4 || s === 7) batida(prox, 5000, 0.04, 0.03, 2); if (s === 0 || s === 4) bumbo(prox, 0.25); }
+      if (T.perc === 'forro') { if (s === 0 || s === 3) bumbo(prox, 0.5); if (s === 4) batida(prox, 900, 0.12, 0.09); batida(prox, 8000, s % 2 ? 0.03 : 0.07, s % 2 ? 0.02 : 0.045, 3); }
+      if (T.perc === 'samba') { if (s === 0 || s === 4) bumbo(prox, 0.55); if (s === 3 || s === 7) bumbo(prox, 0.3); if ([1, 2, 5, 6].includes(s)) batida(prox, 6500, 0.04, 0.05, 2); }
+      if (T.perc === 'sino' && s === 0) { toque(NT(raiz + 36), prox, 1.2, 'sine', 0.035); toque(NT(raiz + 43), prox + 0.01, 1.2, 'sine', 0.02); }
+      prox += passo; k++;
+    }
+  };
+  agenda(); trilhaAt = { nome, g, id: setInterval(agenda, 90) };
+}

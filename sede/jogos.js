@@ -584,7 +584,62 @@ export function criarJogos(raiz, ctx) {
       else { c.erro = 0.4; api.soma(-5, x + 48, y); api.msg(c.intruso ? L('Esse passo é intruso: não faz parte do processo!', 'That step is an intruder: not part of the process!') : L('Fora de ordem! O que vem antes?', 'Out of order! What comes first?')); }
     }
   };
-  const JOGOS = { refeitorio, estoque, radio, gsi, agenda, studio, licencas, cobrinha, padaria, faculdade };
+  // ---------- Pesca na orla: fisga os problemas do dia a dia ----------
+  const pesca = () => {
+    const PROB = [
+      ['#22b8e6', L('Planilha de estoque', 'Stock spreadsheet'), 'Nexora Estoque'],
+      ['#22c97a', L('Lista de papel do refeitório', 'Paper canteen list'), L('Nexora Refeitório', 'Nexora Canteen')],
+      ['#a78bfa', L('Escala no grupo de mensagem', 'Crew schedule in a chat group'), 'Nexora Agenda'],
+      ['#ff2bd6', L('Agenda no caderno', 'Bookings in a notebook'), 'Nexora Studio'],
+      ['#ff8a3d', L('App de rádio que trava', 'Radio app that freezes'), L('Nexora Rádio', 'Nexora Radio')],
+      ['#ffb020', L('Entrega sem comprovante', 'Delivery with no proof'), L('sistema da GSI', 'the GSI system')],
+      ['#f4f1e8', L('Memorando perdido', 'Lost memo'), L('fluxo de memorandos', 'memo workflow')],
+    ];
+    const peixe = (g, x, y, cor, esq, q) => { const d = esq ? -1 : 1, R = (a, b, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x + (d > 0 ? a : -a - w)), Math.round(y + b), w, h); };
+      R(-9, -5, 16, 10, '#1b1424'); R(-8, -4, 14, 8, cor); R(-12, -4 + (q ? 1 : 0), 4, 8 - (q ? 2 : 0), '#1b1424'); R(-11, -3 + (q ? 1 : 0), 2, 6 - (q ? 2 : 0), cor); R(2, -2, 2, 2, '#1b1424'); R(-4, -1, 6, 1, 'rgba(0,0,0,.25)');
+      R(-6, -10, 8, 6, '#1b1424'); R(-5, -9, 6, 4, '#fffef6'); R(-4, -8, 4, 1, '#5b6472'); R(-4, -6, 3, 1, '#5b6472'); };
+    const agua = (g, x, y, t) => { g.fillStyle = 'rgba(255,107,214,.85)'; g.beginPath(); g.arc(x, y, 7, Math.PI, 0); g.fill(); g.fillStyle = 'rgba(255,107,214,.6)'; for (let k = -2; k <= 2; k++) g.fillRect(Math.round(x + k * 3), y, 1, 6 + Math.round(Math.sin(t * 6 + k) * 2)); };
+    return {
+      id: 'pesca', titulo: L('Pesca na orla', 'Beach fishing'), dur: 39, metas: [120, 230, 340],
+      missao: { r: '🎣', quem: L('Seu Anzol, pescador', 'Mr. Hook, fisherman'), txt: L('Aqui na orla não se pesca peixe: se pesca problema de empresa. Fisgue cada problema que nadar por perto e descubra qual sistema resolve. Cuidado com as águas-vivas!', 'Here on the beach you do not catch fish: you catch business problems. Hook every problem swimming by and find out which system solves it. Watch out for jellyfish!') },
+      legenda: [[(g) => peixe(g, 14, 18, '#22b8e6', false, 0), L('<b>Problema</b>: fisgue e veja o sistema que resolve · +10 a +20', '<b>Problem</b>: hook it and see which system solves it · +10 to +20')], [(g, s) => agua(g, 14, 14, 0), L('<b>Água-viva</b>: queima a linha · −10', '<b>Jellyfish</b>: burns the line · −10')], [IC.relogio, L('<b>Fundo</b>: problema escondido vale mais', '<b>Deep</b>: hidden problems are worth more')]],
+      fases: [{ nome: L('Maré mansa', 'Calm tide'), dica: L('Mova o barquinho e solte o anzol em cima de um problema.', 'Move the boat and drop the hook above a problem.'), obj: L('Fisgue problemas', 'Hook problems') },
+        { nome: L('Águas-vivas', 'Jellyfish'), dica: L('Agora tem água-viva no caminho. Desvie na descida!', 'Now there are jellyfish in the way. Avoid them on the way down!'), obj: L('Fisgue e desvie das águas-vivas', 'Hook and avoid jellyfish') },
+        { nome: L('Cardume', 'School of fish'), dica: L('Os problemas nadam rápido e em bando, como numa segunda-feira.', 'Problems swim fast and in groups, like on a Monday.'), obj: L('Fisgue o máximo, rápido', 'Hook as many as you can') }],
+      regra: [L('Fisgue os problemas', 'Hook the problems')],
+      licao: L('Todo problema que se repete na rotina pode virar processo: registrar, resolver e acompanhar num lugar só. Cada sistema da Nexora nasceu de um problema assim.', 'Every recurring problem can become a process: record, solve and track it in one place. Every Nexora system was born from a problem like that.'),
+      ctl: L('◀ ▶ mover · Ⓐ soltar o anzol · ou toque no mar', '◀ ▶ move · Ⓐ drop the hook · or tap the sea'),
+      init(s) { s.bx = 160; s.anzol = null; s.peixes = []; s.aguas = []; s.tP = 0.3; s.tA = 3; s.ondas = 0; },
+      update(s, dt, api) {
+        const v = [1, 1.2, 1.6][s.nivel];
+        if (!s.anzol) { if (s.teclas.esq) s.bx -= 120 * dt; if (s.teclas.dir) s.bx += 120 * dt; s.bx = Math.max(16, Math.min(GW - 16, s.bx)); }
+        s.tP -= dt; if (s.tP <= 0 && s.peixes.length < [4, 5, 8][s.nivel]) { s.tP = [1.4, 1.2, 0.6][s.nivel]; const esq = Math.random() < 0.5, p = sorteia(PROB), y = rnd(96, 186); s.peixes.push({ x: esq ? GW + 14 : -14, y, v: (esq ? -1 : 1) * rnd(22, 40) * v, cor: p[0], nome: p[1], sis: p[2], pts: y > 150 ? 20 : 10 }); }
+        if (s.nivel >= 1) { s.tA -= dt; if (s.tA <= 0 && s.aguas.length < 3) { s.tA = 2.5; s.aguas.push({ x: rnd(30, GW - 30), y: GH + 10, v: rnd(10, 18) }); } }
+        s.peixes.forEach((f) => { if (!f.preso) f.x += f.v * dt; }); s.peixes = s.peixes.filter((f) => f.x > -30 && f.x < GW + 30 && !f.fora);
+        s.aguas.forEach((a) => { a.y -= a.v * dt; a.x += Math.sin(s.t * 2 + a.v) * 10 * dt; }); s.aguas = s.aguas.filter((a) => a.y > 84);
+        const z = s.anzol; if (z) {
+          if (z.fase === 'desce') { z.y += 110 * dt; const hx = s.bx + 8, f = s.peixes.find((q) => !q.preso && Math.abs(q.x - hx) < 12 && Math.abs(q.y - z.y) < 8); if (f) { f.preso = true; z.peixe = f; z.fase = 'sobe'; som.ok(); } const a = s.aguas.find((q) => Math.abs(q.x - hx) < 9 && Math.abs(q.y - z.y) < 8); if (a) { z.fase = 'sobe'; a.y = 0; api.soma(-10, s.bx, z.y); api.msg(L('Água-viva! A linha queimou.', 'Jellyfish! The line got burnt.')); } if (z.y > GH - 6) z.fase = 'sobe'; }
+          else { z.y -= 150 * dt; if (z.peixe) { z.peixe.x = s.bx + 8; z.peixe.y = z.y + 6; } if (z.y <= 74) { if (z.peixe) { api.soma(z.peixe.pts, s.bx, 70); api.msg(`${z.peixe.nome} → ${z.peixe.sis}`); z.peixe.fora = true; } s.anzol = null; } }
+        }
+      },
+      tecla(s, k) { if (k === 'acao' && !s.anzol) { s.anzol = { y: 74, fase: 'desce' }; som.tique(); } },
+      clique(s, x, y) { if (s.anzol) return; s.bx = Math.max(16, Math.min(GW - 16, x - 8)); s.anzol = { y: 74, fase: 'desce' }; som.tique(); },
+      draw(g, s) {
+        const gr = g.createLinearGradient(0, 0, 0, 70); gr.addColorStop(0, '#5fb8ff'); gr.addColorStop(1, '#bfe6ff'); g.fillStyle = gr; g.fillRect(0, 0, GW, 72);
+        g.fillStyle = '#fff3b0'; g.beginPath(); g.arc(270, 22, 10, 0, 7); g.fill();
+        const ag = g.createLinearGradient(0, 72, 0, GH); ag.addColorStop(0, '#2b8fd1'); ag.addColorStop(1, '#0f335c'); g.fillStyle = ag; g.fillRect(0, 72, GW, GH - 72);
+        for (let k = 0; k < 12; k++) { const x = ((k * 37 + s.t * 18) % (GW + 30)) - 15; g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(Math.round(x), 74 + (k % 3) * 2, 8, 1); }
+        g.fillStyle = '#e9d39a'; g.fillRect(0, GH - 6, GW, 6); for (let k = 0; k < 8; k++) { g.fillStyle = '#2f9a3e'; g.fillRect(20 + k * 40, GH - 16 + (k % 2) * 4, 2, 12 - (k % 2) * 4); }
+        s.aguas.forEach((a) => agua(g, a.x, a.y, s.t));
+        s.peixes.forEach((f) => peixe(g, f.x, f.y, f.cor, f.v < 0, Math.floor(s.t * 6) % 2));
+        // barquinho
+        const by = 66 + Math.round(Math.sin(s.t * 2) * 1.5); g.fillStyle = '#1b1424'; g.fillRect(s.bx - 15, by, 30, 8); g.fillStyle = '#c9925a'; g.fillRect(s.bx - 14, by + 1, 28, 5); g.fillStyle = '#f4f1ea'; g.fillRect(s.bx - 2, by - 18, 2, 18); g.beginPath(); g.moveTo(s.bx, by - 18); g.lineTo(s.bx + 11, by - 4); g.lineTo(s.bx, by - 4); g.fill();
+        const zy = s.anzol ? s.anzol.y : 78; g.fillStyle = '#1b1424'; g.fillRect(Math.round(s.bx) + 8, by, 1, Math.max(1, zy - by)); g.fillStyle = '#c0c4d0'; g.fillRect(Math.round(s.bx) + 6, zy, 4, 2); g.fillRect(Math.round(s.bx) + 9, zy - 3, 1, 4);
+      },
+      cursor: (s) => (s.anzol ? null : [s.bx + 8, 44]),
+    };
+  };
+  const JOGOS = { refeitorio, estoque, radio, gsi, agenda, studio, licencas, cobrinha, padaria, faculdade, pesca };
   return {
     async jogar(id) {
       let r;
