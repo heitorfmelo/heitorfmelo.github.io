@@ -103,7 +103,7 @@ export function criarCaptura(raiz, ctx) {
           som.conquista(); s.fase = 'pegou'; for (let k = 0; k < 30; k++) s.parts.push({ x: BX, y: BY + 30, vx: rnd(-90, 90), vy: rnd(-140, -30), v: 1.2, c: ['#ffd54a', '#5fd3ff', '#22e58a', '#ff6bd6'][k % 4] });
           const e = estadoBugs(); e.dex[B.id] = (e.dex[B.id] || 0) + 1;
           let premio = null; if (!e.cupom) { premio = sorteiaCupom(); e.cupom = premio; } salva(e);
-          txt(L(`Pegou! <b>${esc(nome)}</b> foi para o seu Bugdex. ✨`, `Gotcha! <b>${esc(nome)}</b> went into your Bugdex. ✨`));
+          txt(L(`Pegou! <b>${esc(nome)}</b> foi para o seu Bugdex. ✨`, `Gotcha! <b>${esc(nome)}</b> went into your Bugdex. ✨`) + `<br><small>💡 ${esc(B.dica[ctx.lang() === 'en' ? 1 : 0])}</small>`);
           menu([{ rotulo: premio ? `🎟️ ${L('Ver meu prêmio', 'See my prize')}` : `👉 ${L('Continuar', 'Continue')}`, f: () => (premio ? mostraCupom(premio, true) : jaTem(e.cupom)) }]);
         } else {
           som.erro(); s.fase = 'escapou'; s.bugA = 1; s.bugEsc = 4; s.flash = 0.5; s.fuga = Math.random() < 0.35;

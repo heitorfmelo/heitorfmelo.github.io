@@ -143,5 +143,65 @@ export function criarExtras(ctx) {
     };
     desenha();
   }
-  return { monte, demos, aberto: () => raiz.classList.contains('on'), fecha };
+  // ---------- calculadora de economia ----------
+  const brl = (v) => v.toLocaleString(ctx.lang() === 'en' ? 'en-US' : 'pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+  function calculadora() {
+    const v = { pessoas: 5, horas: 4, valor: 25 };
+    abre(`<header class="jtop"><b>🧮 ${L('Quanto custa o trabalho manual?', 'What does manual work cost?')}</b><span></span><button class="jx" type="button">✕</button></header>
+      <div class="xcorpo"><p class="xk">${L('Pense no tempo gasto com planilha, papel, conferência e ligação pra saber das coisas.', 'Think about time spent on spreadsheets, paper, double-checking and calls to find things out.')}</p>
+      <label class="xslider">👥 ${L('Pessoas que fazem isso', 'People doing it')} <b id="cpv">5</b><input type="range" min="1" max="60" value="5" id="cp"></label>
+      <label class="xslider">⏱️ ${L('Horas por semana, cada uma', 'Hours per week, each')} <b id="chv">4</b><input type="range" min="1" max="20" value="4" id="ch"></label>
+      <label class="xslider">💰 ${L('Custo de 1 hora de trabalho (salário + encargos)', 'Cost of 1 work hour (salary + charges)')} <b id="cvv">${brl(25)}</b><input type="range" min="10" max="120" step="5" value="25" id="cv"></label>
+      <div class="xconta"><div><small>${L('por mês', 'per month')}</small><b id="cm"></b></div><div><small>${L('por ano', 'per year')}</small><b id="ca"></b></div><div><small>${L('horas por ano', 'hours per year')}</small><b id="chr"></b></div></div>
+      <p class="xnota2" id="cfrase"></p>
+      <p class="xaviso">ℹ️ ${L('É uma estimativa simples: horas × pessoas × custo da hora, com 4,3 semanas por mês. Não é promessa de economia; serve pra enxergar o tamanho do problema.', 'A simple estimate: hours × people × hourly cost, with 4.3 weeks a month. Not a promise of savings; it shows the size of the problem.')}</p>
+      <div class="acoes"><button type="button" class="btn pri" id="cres">🧩 ${L('Quero resolver isso', 'I want to fix this')}</button></div></div>`);
+    const conta = () => {
+      v.pessoas = +raiz.querySelector('#cp').value; v.horas = +raiz.querySelector('#ch').value; v.valor = +raiz.querySelector('#cv').value;
+      const hm = v.pessoas * v.horas * 4.3, m = hm * v.valor;
+      raiz.querySelector('#cpv').textContent = v.pessoas; raiz.querySelector('#chv').textContent = v.horas; raiz.querySelector('#cvv').textContent = brl(v.valor);
+      raiz.querySelector('#cm').textContent = brl(m); raiz.querySelector('#ca').textContent = brl(m * 12); raiz.querySelector('#chr').textContent = Math.round(hm * 12).toLocaleString('pt-BR') + 'h';
+      const dias = Math.round((hm * 12) / 8);
+      raiz.querySelector('#cfrase').textContent = L(`São cerca de ${dias} dias de trabalho por ano gastos com tarefa repetida.`, `That is about ${dias} work days a year spent on repetitive tasks.`);
+    };
+    raiz.querySelectorAll('input[type=range]').forEach((i) => i.addEventListener('input', () => { conta(); }));
+    conta(); ctx.aoConcluir && ctx.aoConcluir('calc');
+    raiz.querySelector('#cres').addEventListener('click', () => { som.clique(); monte(); });
+  }
+  // ---------- agendar conversa ----------
+  function agendar() {
+    const dias = []; const d = new Date(); while (dias.length < 6) { d.setDate(d.getDate() + 1); if (d.getDay() !== 0 && d.getDay() !== 6) dias.push(new Date(d)); }
+    const horas = ['09:00', '10:30', '14:00', '15:30', '17:00', '19:00'];
+    const st = { dia: null, hora: null, forma: 'video' };
+    const fmtDia = (x) => x.toLocaleDateString(ctx.lang() === 'en' ? 'en-GB' : 'pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' });
+    const desenha = () => {
+      abre(`<header class="jtop"><b>📅 ${L('Agendar uma conversa', 'Book a call')}</b><span></span><button class="jx" type="button">✕</button></header>
+        <div class="xcorpo"><p class="xk">${L('Escolha uma sugestão de dia e horário. O Heitor confirma pelo WhatsApp.', 'Pick a suggested day and time. Heitor confirms on WhatsApp.')}</p>
+        <p class="xk">1. ${L('Dia', 'Day')}</p><div class="xchips">${dias.map((x, i) => `<button type="button" class="xchip ${st.dia === i ? 'on' : ''}" data-di="${i}">${fmtDia(x)}</button>`).join('')}</div>
+        <p class="xk">2. ${L('Horário', 'Time')}</p><div class="xhoras">${horas.map((h) => `<button type="button" class="${st.hora === h ? 'on' : ''}" data-hr="${h}">${h}</button>`).join('')}</div>
+        <p class="xk">3. ${L('Como prefere?', 'How do you prefer?')}</p><div class="xchips">${[['video', '💻', L('Chamada de vídeo', 'Video call')], ['lig', '📞', L('Ligação', 'Phone call')], ['zap', '💬', L('Pelo WhatsApp', 'On WhatsApp')]].map(([id, ic, n]) => `<button type="button" class="xchip ${st.forma === id ? 'on' : ''}" data-fo="${id}">${ic} ${n}</button>`).join('')}</div>
+        <label class="xcampo">📝 ${L('Assunto (opcional)', 'Topic (optional)')}<input type="text" maxlength="120" id="xas"></label>
+        <div class="acoes"><button type="button" class="btn pri" id="xag" ${st.dia === null || !st.hora ? 'disabled' : ''}>💬 ${L('Pedir esse horário', 'Request this time')}</button></div></div>`);
+      raiz.querySelectorAll('[data-di]').forEach((b) => b.addEventListener('click', () => { st.dia = +b.dataset.di; som.tique(); desenha(); }));
+      raiz.querySelectorAll('[data-hr]').forEach((b) => b.addEventListener('click', () => { st.hora = b.dataset.hr; som.tique(); desenha(); }));
+      raiz.querySelectorAll('[data-fo]').forEach((b) => b.addEventListener('click', () => { st.forma = b.dataset.fo; som.tique(); desenha(); }));
+      raiz.querySelector('#xag').addEventListener('click', () => {
+        const forma = { video: L('chamada de vídeo', 'video call'), lig: L('ligação', 'phone call'), zap: 'WhatsApp' }[st.forma], as = raiz.querySelector('#xas').value.trim(), c = ctx.cupom();
+        const msg = L(`Olá Heitor! Vim pela Sede Nexora e quero agendar uma conversa:
+📅 ${fmtDia(dias[st.dia])} às ${st.hora}
+📞 Por ${forma}${as ? `
+📝 Assunto: ${as}` : ''}${c ? `
+🎟️ Tenho o cupom ${c.codigo}` : ''}
+Esse horário funciona pra você?`, `Hi Heitor! I came from Nexora HQ and would like to book a call:
+📅 ${fmtDia(dias[st.dia])} at ${st.hora}
+📞 By ${forma}${as ? `
+📝 Topic: ${as}` : ''}${c ? `
+🎟️ I have coupon ${c.codigo}` : ''}
+Does this time work for you?`);
+        window.open(`https://wa.me/${ctx.whats}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener'); ctx.aoConcluir && ctx.aoConcluir('agendou'); fecha();
+      });
+    };
+    desenha();
+  }
+  return { monte, demos, calculadora, agendar, aberto: () => raiz.classList.contains('on'), fecha };
 }

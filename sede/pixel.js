@@ -79,6 +79,8 @@ const PAL = {
   C: '#5b6472', c: '#434b57', b: '#e9e9ef', J: '#2f3e5e', j: '#24304a', T: '#f4f4f8', t: '#b9bccb', n: '#3fc3ff',
 };
 // partes desenhadas com retângulos para permitir animação
+// visual escolhido no guarda-roupa (só para o Heitor)
+export const VISUAL = { camisa: null, chapeu: null };
 const CABELOS = {
   curto: { f: ['..kkkkkkkk..', '.kHHhHHhHHk.', 'kHHhHHHhHHHk', 'kHk......kHk'], c: ['..kkkkkkkk..', '.kHHhHHhHHk.', 'kHHhHHHhHHHk', 'kHHHhHHHhHHk', 'kHhHHHhHHHHk', 'kHHHHhHHHHHk', '.kHHHHHHHHk.', '..kkkkkkkk..'] },
   longo: { f: ['..kkkkkkkk..', '.kHHhHHhHHk.', 'kHHhHHHhHHHk', 'kHk......kHk', 'kHk......kHk', 'kHk......kHk', 'kHk......kHk', 'kHk......kHk', 'kHk......kHk', '.k........k.'], c: ['..kkkkkkkk..', '.kHHhHHhHHk.', 'kHHhHHHhHHHk', 'kHHHhHHHhHHk', 'kHhHHHhHHHHk', 'kHHHHhHHHHHk', 'kHHhHHHhHHHk', 'kHHHHHHHHHHk', 'kHHhHHHhHHHk', 'kHHHHHHHHHHk', '.kHHHHHHHHk.', '..kkkkkkkk..'] },
@@ -89,7 +91,8 @@ const CABELOS = {
 // gente da vila: mesmo corpo do Heitor com outras cores, cabelos e acessórios
 export function pessoa(g, cx, by, op = {}) { heitor(g, cx, by, { ...op, outro: true }); }
 export function heitor(g, cx, by, { dir = 'se', quadro = 0, acao = null, t = 0, outro = false, pal = {}, cab: cabTipo = 'curto', oculos = false, barba = false, extra = null, saia = false, jaleco = false, gorro = false } = {}) {
-  const P = outro ? { ...PAL, G: '#1b1424', ...pal } : PAL;
+  const P = outro ? { ...PAL, G: '#1b1424', ...pal } : VISUAL.camisa ? { ...PAL, C: VISUAL.camisa[0], c: VISUAL.camisa[1] } : PAL;
+  const chap = !outro && VISUAL.chapeu ? (VISUAL.chapeu === 'nenhum' ? null : VISUAL.chapeu) : gorro ? 'gorro' : null; gorro = chap === 'gorro';
   const frente = dir === 'se' || dir === 'sw', esp = dir === 'sw' || dir === 'nw';
   const x0 = Math.round(cx - 8), y0 = Math.round(by - 28);
   const R = (x, y, c, w = 1, h = 1) => { g.fillStyle = P[c] || c; g.fillRect(x0 + (esp ? 16 - x - w : x), y0 + y, w, h); };
@@ -141,6 +144,9 @@ export function heitor(g, cx, by, { dir = 'se', quadro = 0, acao = null, t = 0, 
   ];
   const cabF = outro ? (frente ? CABELOS[cabTipo].f : CABELOS[cabTipo].c) : cab;
   for (let j = 0; j < cabF.length; j++) for (let i = 0; i < 12; i++) { const c = cabF[j][i]; if (!c || c === '.') continue; R(2 + i, Y(-1 + j), c); }
+  if (chap === 'bone') { const BN = ['..kkkkkkkk..', '.kBBBBBBBBk.', 'kBBBBwBBBBBk', 'kBBBBBBBBBBk', 'kkkkkkkkkkkkkkk']; for (let j = 0; j < BN.length; j++) for (let i = 0; i < 15; i++) { const c = BN[j][i]; if (!c || c === '.') continue; R((frente ? 2 : 1) + i - (frente ? 0 : 0), Y(-3 + j), c === 'B' ? '#2f86c9' : c === 'w' ? '#5fd3ff' : 'k'); } }
+  if (chap === 'praia') { const PR = ['....kkkkkk....', '...kYYYYYYk...', '...kYyYYyYk...', '..krrrrrrrrk..', 'kkYYYYYYYYYYkk', 'kYYYYYYYYYYYYk', '.kkkkkkkkkkkk.']; for (let j = 0; j < PR.length; j++) for (let i = 0; i < 14; i++) { const c = PR[j][i]; if (!c || c === '.') continue; R(1 + i, Y(-5 + j), c === 'Y' ? '#f0d18a' : c === 'y' ? '#d9b56a' : c === 'r' ? '#c2416b' : 'k'); } }
+  if (chap === 'coroa') { const CR = ['.k..k..k..k.', 'kYk.kYk.kYk.', 'kYYkYYYkYYk.', 'kYrYYbYYrYk.', 'kkkkkkkkkkk.']; for (let j = 0; j < CR.length; j++) for (let i = 0; i < 12; i++) { const c = CR[j][i]; if (!c || c === '.') continue; R(2 + i, Y(-5 + j), c === 'Y' ? '#ffd54a' : c === 'r' ? '#ff4d6d' : c === 'b' ? '#5fd3ff' : 'k'); } }
   if (gorro) { const GR = ['........kk..', '.......kWWk.', '....kkkkWWk.', '...kRRRRkk..', '..kRRrRRRk..', '.kRRRRRrRRk.', 'kWWWWWWWWWWk', 'kWWWWWWWWWWk'];
     for (let j = 0; j < GR.length; j++) for (let i = 0; i < 12; i++) { const c = GR[j][i]; if (c === '.') continue; R(2 + i, Y(-6 + j), c === 'R' ? '#d62f3a' : c === 'r' ? '#a81f2b' : c === 'W' ? '#fffef6' : 'k'); } }
   if (extra === 'gravata' && frente) { R(7, Y(13), '#c62f3a', 2, 1); R(7, Y(14), '#e2453a', 2, 4); R(7, Y(18), '#c62f3a', 2, 1); }
@@ -151,8 +157,8 @@ export function heitor(g, cx, by, { dir = 'se', quadro = 0, acao = null, t = 0, 
 }
 
 // ---------- animais ----------
-export function gato(g, cx, by, { esp = false, quadro = 0, dorme = false, t = 0 } = {}) {
-  const pal = { k: '#2a1a12', o: '#e8913a', O: '#c56f22', w: '#fff3e0', e: '#2d8a3c', p: '#f59fb0' };
+export function gato(g, cx, by, { esp = false, quadro = 0, dorme = false, t = 0, cores = null } = {}) {
+  const pal = { k: '#2a1a12', o: '#e8913a', O: '#c56f22', w: '#fff3e0', e: '#2d8a3c', p: '#f59fb0', ...(cores || {}) };
   const corpo = dorme ? ['....kkkk......', '..kkoOoOkk.kk.', '.kOoOoOoOokok.', 'kOoOoOoOoOoOk.', 'kwwoOoOoOwwk..', '.kkkkkkkkkk...'] :
     quadro ? ['k.k..........', 'kok........k.', 'kooo......kok', 'kweo.kkkkkok.', 'koOoOoOoOok..', '.kOoOoOoOk...', '.k.k...k.k...'] :
              ['k.k..........', 'kok.........k', 'kooo.......ko', 'kweo.kkkkkkok', 'koOoOoOoOok..', '.kOoOoOoOk...', '.kk.k..k.kk..'];

@@ -1,9 +1,9 @@
 // Sede Nexora · a Vila Nexora: orla de Aracaju aberta, com gente, mato alto e bugs selvagens
 // © Nexora Team · Heitor Freitas Melo
-import { ROTULOS, O, iso, tela2tile, px, poly, linha, tom, caixa, piso, etiqueta, heitor, pessoa, passaro, caranguejo, roda } from './pixel.js';
+import { ROTULOS, O, iso, tela2tile, px, poly, linha, tom, caixa, piso, etiqueta, heitor, pessoa, passaro, caranguejo, roda, gato } from './pixel.js';
 import { criarCamada } from './rotulos.js';
 
-const W = 24, H = 20;
+const W = 24, H = 26;
 const VW = (W + H) * 16 + 32, VH = (W + H) * 8 + 130;
 const OX = H * 16 + 16, OY = 104;
 const origem = () => { O.x = OX; O.y = OY; };
@@ -15,12 +15,15 @@ export const PREDIOS_V = [
   { id: 'sede', fp: [1, 0, 5, 5], h: 78, cor: '#463f78', nome: ['Sede Nexora', 'Nexora HQ'] },
   { id: 'padaria', fp: [8, 0, 3, 3], h: 48, cor: '#c56f3a', nome: ['Padaria Pão de Bit', 'Pão de Bit Bakery'] },
   { id: 'unit', fp: [0, 16, 4, 3], h: 58, cor: '#2f5fa8', nome: ['Faculdade', 'College'] },
+  { id: 'tv', fp: [8, 21, 4, 3], h: 62, cor: '#1f3a6e', nome: ['TV da Orla', 'Beach TV'] },
+  { id: 'canteiro', fp: [1, 21, 5, 4], h: 14, cor: '#ff8a3d', nome: ['Canteiro de obras · GSI', 'Construction site · GSI'] },
 ];
-const COQUEIROS = [[17, 1], [18, 5], [16, 11], [18, 14], [17, 18], [0, 7], [11, 9]];
+const COQUEIROS = [[17, 1], [18, 5], [16, 11], [18, 14], [17, 18], [0, 7], [11, 9], [16, 22], [18, 24], [7, 23]];
 const ARVORE_NATAL = [7, 6];
 // portas dos prédios que dá pra entrar: o tile de fora e o passo que entra
-export const PORTAS_V = { padaria: { fora: [9, 3], d: [0, -1] }, faculdade: { fora: [4, 17], d: [-1, 0] } };
-const FIXOS = [[7, 4, 1, 1, 'totem'], [12, 14, 2, 3, 'caminhao'], [17, 8, 2, 1, 'quiosque'], [15, 4, 1, 1, 'banco'], [15, 16, 1, 1, 'banco'], [14, 10, 1, 1, 'placaOrla'], [6, 9, 1, 1, 'placaMato'], [14, 1, 1, 1, 'poste'], [14, 7, 1, 1, 'poste'], [14, 13, 1, 1, 'poste'], [14, 19, 1, 1, 'poste']];
+export const PORTAS_V = { padaria: { fora: [9, 3], d: [0, -1] }, faculdade: { fora: [4, 17], d: [-1, 0] }, tv: { fora: [12, 22], d: [-1, 0] }, canteiro: { fora: [3, 25], d: [0, -1] } };
+export const GATO_RUA = [6, 7];
+const FIXOS = [[7, 4, 1, 1, 'totem'], [12, 14, 2, 3, 'caminhao'], [17, 8, 2, 1, 'quiosque'], [15, 4, 1, 1, 'banco'], [15, 16, 1, 1, 'banco'], [14, 10, 1, 1, 'placaOrla'], [6, 9, 1, 1, 'placaMato'], [14, 1, 1, 1, 'poste'], [14, 7, 1, 1, 'poste'], [14, 13, 1, 1, 'poste'], [14, 19, 1, 1, 'poste'], [14, 24, 1, 1, 'poste']];
 export const PORTA = [6, 2]; // pisar aqui olhando para a sede (nw) entra
 
 // moradores: cada um com uma sátira do dia a dia das empresas
@@ -38,6 +41,19 @@ export const NPCS = [
   { id: 'veterana', casa: [4, 15], raio: 1, pal: { C: '#2f5fa8', c: '#244a84', S: '#f2c9a0', H: '#a06a3c', h: '#83552f', J: '#2f3e5e', j: '#24304a' }, cab: 'longo', oculos: true },
 ];
 
+// rotina do dia: onde cada morador fica de manhã, à tarde e à noite (null = foi pra casa)
+const ROTINA = {
+  chefe: { manha: [10, 5], tarde: [15, 6], noite: [16, 9], madrugada: null },
+  planilha: { manha: [3, 7], tarde: [10, 3], noite: null, madrugada: null },
+  vale: { manha: [9, 12], tarde: [15, 12], noite: [16, 13], madrugada: null },
+  estagiario: { manha: [8, 3], tarde: [15, 13], noite: [15, 7], madrugada: [15, 7] },
+  salao: { manha: [11, 1], tarde: [11, 1], noite: [16, 8], madrugada: null },
+  veterana: { manha: [4, 15], tarde: [4, 15], noite: [15, 15], madrugada: null },
+  memorando: { manha: [5, 8], tarde: [10, 7], noite: null, madrugada: null },
+  chamado: { manha: [11, 17], tarde: [15, 17], noite: [15, 18], madrugada: null },
+  motorista: { manha: [13, 12], tarde: [13, 12], noite: [13, 19], madrugada: null },
+};
+const periodo = (h) => (h >= 5 && h < 11.5 ? 'manha' : h >= 11.5 && h < 17.5 ? 'tarde' : h >= 17.5 && h < 23.5 ? 'noite' : 'madrugada');
 export function criarVila(canvas, op = {}) {
   const g = canvas.getContext('2d');
   let ativa = false;
@@ -72,8 +88,10 @@ export function criarVila(canvas, op = {}) {
   PREDIOS_V.forEach((p) => marca(...p.fp)); COQUEIROS.forEach(([x, y]) => marca(x, y, 1, 1)); FIXOS.forEach(([x, y, w, d]) => marca(x, y, w, d));
   for (let x = 20; x < W; x++) marca(x, 0, 1, H);
   marca(ARVORE_NATAL[0], ARVORE_NATAL[1], 1, 1);
+  const gatoRua = { x: GATO_RUA[0], y: GATO_RUA[1], ativo: !(op.adotado && op.adotado()) }; if (gatoRua.ativo) marca(gatoRua.x, gatoRua.y, 1, 1);
+  let perAtual = null; const ladra = { t: 30 + Math.random() * 20, fase: null, x: 0, y: 0, volta: 0 };
   const npcs = NPCS.map((n) => ({ ...n, x: n.casa[0], y: n.casa[1], px: n.casa[0], py: n.casa[1], rota: [], dir: 'se', quadro: 0, tq: 0, t: 2 + Math.random() * 4, fala: 0, tb: 1 + Math.random() * 4, bolha: null }));
-  const ocupado = (x, y, exceto) => npcs.some((n) => n !== exceto && ((n.x === x && n.y === y) || (n.rota[0] && n.rota[0][0] === x && n.rota[0][1] === y)));
+  const ocupado = (x, y, exceto) => npcs.some((n) => !n.oculto && n !== exceto && ((n.x === x && n.y === y) || (n.rota[0] && n.rota[0][0] === x && n.rota[0][1] === y)));
   const livre = (x, y, quem) => x >= 0 && y >= 0 && x < W && y < H && !bloq[x][y] && !ocupado(x, y, quem) && !(quem && quem !== eu && ((eu.x === x && eu.y === y) || (eu.rota[0] && eu.rota[0][0] === x && eu.rota[0][1] === y)));
   function caminho(de, ate) {
     const k = (x, y) => x * 100 + y, ant = new Map([[k(...de), null]]), fila = [de];
@@ -88,7 +106,7 @@ export function criarVila(canvas, op = {}) {
   const eu = { x: PORTA[0], y: PORTA[1], px: PORTA[0], py: PORTA[1], dir: 'se', rota: [], quadro: 0, tq: 0, alvo: null, parado: 0 };
   let clima = { nuvens: 0.2, chuva: 0, trovoada: false, hora: 12 }, tempo = 0, flash = 0, tRaio = 8, balanco = null, hover = null;
   const gaivotas = Array.from({ length: 4 }, (_, i) => ({ x: Math.random() * VW, y: 30 + Math.random() * 140, v: 14 + Math.random() * 10, f: i }));
-  const caranguejos = [{ x: 17, y: 3, v: 0.4 }, { x: 18, y: 16, v: -0.3 }];
+  const caranguejos = [{ x: 17.5, y: 3, v: 0.4, enterra: 0 }, { x: 18.2, y: 16, v: -0.3, enterra: 0 }, { x: 17.2, y: 23, v: 0.35, enterra: 0 }];
   const chuva = Array.from({ length: 140 }, () => ({ x: Math.random(), y: Math.random(), v: 0.9 + Math.random() * 0.6 }));
   let jangada = 0;
   const flocos = Array.from({ length: 160 }, () => ({ x: Math.random(), y: Math.random(), v: 0.25 + Math.random() * 0.35, f: Math.random() * 6 }));
@@ -117,13 +135,17 @@ export function criarVila(canvas, op = {}) {
   // ---------- objetos ----------
   function predio(p, t) {
     const [x, y, w, d] = p.fp, n = noite();
+    if (p.id === 'canteiro') { piso(g, x, y, '#a07850', w, d); for (let k = 0; k < 6; k++) { const q = iso(x + 0.5 + (k * 1.7) % w, y + 0.6 + (k * 1.3) % d); g.fillStyle = '#8a6440'; g.fillRect(q[0] - 3, q[1] - 1, 6, 2); } for (let i = 0; i <= w * 2; i++) { const q = iso(x + i / 2, y + d, 0); g.fillStyle = i % 2 ? '#ffffff' : '#ff8a3d'; g.fillRect(q[0] - 1, q[1] - 16, 3, 16); }
+      const gr = iso(x + 1, y + 1, 0); g.fillStyle = '#ffd54a'; g.fillRect(gr[0] - 1, gr[1] - 70, 3, 70); g.fillRect(gr[0] - 1, gr[1] - 70, 44, 3); linha(g, gr[0] + 34, gr[1] - 67, gr[0] + 34, gr[1] - 40, '#1b1424'); g.fillStyle = '#9aa3ad'; g.fillRect(gr[0] + 30, gr[1] - 40, 8, 5);
+      caixa(g, x + 3, y + 0.3, 1.8, 1, 26, 0, '#4b6aa8'); const s2 = iso(x + 4.8, y + 0.6, 20); g.save(); g.translate(s2[0], s2[1]); g.transform(1, -0.5, 0, 1, 0, 0); g.fillStyle = '#ffb020'; g.font = 'bold 7px "Pixelify Sans"'; g.fillText('GSI', 1, 0); g.restore();
+      poly(g, [iso(2.6, y + d, 22), iso(3.4, y + d, 22), iso(3.4, y + d, 0), iso(2.6, y + d, 0)], '#3a3f52'); return; }
     caixa(g, x, y, w, d, p.h, 0, p.cor);
-    caixa(g, x - 0.1, y - 0.1, w + 0.2, d + 0.2, 6, p.h, tom(p.cor, -0.35));
+    if (p.id !== 'canteiro') caixa(g, x - 0.1, y - 0.1, w + 0.2, d + 0.2, 6, p.h, tom(p.cor, -0.35));
     // janelas (frente x+ e lateral y+)
     const luz = n > 0.4 ? '#ffd88a' : '#9fd8ff';
     for (let j = y + 0.5; j < y + d - 0.4; j += 1.2) for (let z = 18; z < p.h - 14; z += 22) { const a = iso(x + w, j, z + 12), b = iso(x + w, j + 0.7, z + 12), c = iso(x + w, j + 0.7, z), e = iso(x + w, j, z); poly(g, [a, b, c, e], luz); }
     for (let i = x + 0.4; i < x + w - 0.4; i += 1.2) for (let z = 18; z < p.h - 14; z += 22) { const a = iso(i, y + d, z + 12), b = iso(i + 0.7, y + d, z + 12), c = iso(i + 0.7, y + d, z), e = iso(i, y + d, z); poly(g, [a, b, c, e], tom(luz, -0.15)); }
-    if (clima.neve) { caixa(g, x - 0.1, y - 0.1, w + 0.2, d + 0.2, 3, p.h + 6, '#f4f8ff', { contorno: false }); }
+    if (clima.neve && p.id !== 'canteiro') { caixa(g, x - 0.1, y - 0.1, w + 0.2, d + 0.2, 3, p.h + 6, '#f4f8ff', { contorno: false }); }
     if (festa().natal) { const cores = ['#ff4d6d', '#ffd54a', '#22e58a', '#5fd3ff']; for (let k = 0; k <= (w + d) * 3; k++) { const u = k / 3, q = u < d ? iso(x + w + 0.05, y + u, p.h - 2) : iso(x + w - (u - d), y + d + 0.05, p.h - 2); g.fillStyle = Math.floor(tempo * 2 + k) % 3 ? cores[k % 4] : '#3a3566'; g.fillRect(q[0], q[1] + (k % 2), 2, 2); } }
     if (p.id === 'sede') {
       // porta de vidro com a marca
@@ -133,6 +155,9 @@ export function criarVila(canvas, op = {}) {
       // letreiro neon no topo
       const l = iso(x + w, y + 0.6, p.h - 6); g.save(); g.translate(l[0], l[1]); g.transform(1, -0.5, 0, 1, 0, 0); g.font = 'bold 10px "Pixelify Sans"'; g.textBaseline = 'top'; g.fillStyle = n > 0.3 ? '#5fd3ff' : '#cfe6ff'; g.shadowColor = '#5fd3ff'; g.shadowBlur = n > 0.3 ? 6 : 0; g.fillText(festa().natal && Math.floor(t / 4) % 2 ? (festa().ano ? `FELIZ ${festa().novoAno}` : 'FELIZ NATAL') : 'NEXORA', 2, -12); g.restore();
     }
+    if (p.id === 'tv') { const a = iso(x + 2, y + 1.5, p.h); linha(g, a[0], a[1], a[0], a[1] - 26, '#9aa3ad'); linha(g, a[0] - 6, a[1] - 18, a[0] + 6, a[1] - 18, '#9aa3ad'); g.fillStyle = Math.floor(tempo * 2) % 2 ? '#ff4d6d' : '#7a1f2b'; g.fillRect(a[0] - 1, a[1] - 29, 3, 3);
+      const l = iso(x + w, y + 0.4, p.h - 12); g.save(); g.translate(l[0], l[1]); g.transform(1, -0.5, 0, 1, 0, 0); g.fillStyle = '#ff4d6d'; g.fillRect(0, -1, 30, 10); g.fillStyle = '#ffffff'; g.font = 'bold 7px "Pixelify Sans"'; g.fillText('● NO AR', 2, 7); g.restore();
+      poly(g, [iso(x + w, 22.15, 30), iso(x + w, 22.85, 30), iso(x + w, 22.85, 0), iso(x + w, 22.15, 0)], '#1b1424'); poly(g, [iso(x + w, 22.22, 27), iso(x + w, 22.78, 27), iso(x + w, 22.78, 0), iso(x + w, 22.22, 0)], '#9fd8ff'); }
     if (p.id === 'padaria') { poly(g, [iso(9.15, y + d, 30), iso(9.95, y + d, 30), iso(9.95, y + d, 0), iso(9.15, y + d, 0)], '#1b1424'); poly(g, [iso(9.22, y + d, 27), iso(9.88, y + d, 27), iso(9.88, y + d, 0), iso(9.22, y + d, 0)], '#ffd88a'); }
     if (p.id === 'faculdade' || p.id === 'unit') { poly(g, [iso(x + w, 17.1, 34), iso(x + w, 17.9, 34), iso(x + w, 17.9, 0), iso(x + w, 17.1, 0)], '#1b1424'); poly(g, [iso(x + w, 17.17, 31), iso(x + w, 17.83, 31), iso(x + w, 17.83, 0), iso(x + w, 17.17, 0)], '#9fd8ff'); }
     if (p.id === 'padaria') { for (let i = 0; i < 6; i++) poly(g, [iso(x + w, y + i * 0.5, 34), iso(x + w, y + i * 0.5 + 0.5, 34), iso(x + w + 0.5, y + i * 0.5 + 0.5, 26), iso(x + w + 0.5, y + i * 0.5, 26)], i % 2 ? '#ffffff' : '#e2453a'); }
@@ -204,20 +229,37 @@ export function criarVila(canvas, op = {}) {
     const movendo = anda(eu, dt, 4.4);
     if (!movendo) { eu.quadro = 0; eu.parado += dt; if (eu.alvo) { const a = eu.alvo; eu.alvo = null; executa(a); } } else eu.parado = 0;
     npcs.forEach((n) => {
+      if (n.oculto) return;
       if (n.bolha) { n.bolha.t -= dt; if (n.bolha.t <= 0) n.bolha = null; }
       n.tb -= dt; if (n.tb <= 0 && n.fala <= 0 && op.balao && Math.hypot(n.px - eu.px, n.py - eu.py) < 2.8) { n.tb = 11 + Math.random() * 9; const txt = op.balao(n.id); if (txt) { n.bolha = { txt, t: 3.6 }; op.aoBalao && op.aoBalao(); } }
       if (n.fala > 0) { n.fala -= dt; n.quadro = 0; return; }
       if (!anda(n, dt, 1.8)) { n.quadro = 0; n.t -= dt; if (n.t < 0 && n.raio) { n.t = 2 + Math.random() * 4; const opc = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [n.x + a, n.y + b]).filter(([a, b]) => Math.abs(a - n.casa[0]) <= n.raio && Math.abs(b - n.casa[1]) <= n.raio && livre(a, b, n)); if (opc.length) n.rota.push(opc[(Math.random() * opc.length) | 0]); } }
     });
     gaivotas.forEach((b) => { b.x += b.v * dt; if (b.x > VW + 20) { b.x = -20; b.y = 30 + Math.random() * 140; } });
-    caranguejos.forEach((c) => { c.y += c.v * dt; if (c.y < 1 || c.y > H - 1 || Math.random() < dt * 0.2) c.v *= -1; });
+    caranguejos.forEach((c) => {
+      if (c.enterra > 0) { c.enterra -= dt; return; }
+      const d = Math.hypot(eu.px - c.x, eu.py - c.y);
+      if (d < 2.2) { const s = Math.sign(c.y - eu.py) || 1; c.y += s * 3.2 * dt; c.fuga = (c.fuga || 0) + dt; if (c.fuga > 0.8) { c.enterra = 3.5; c.fuga = 0; } }
+      else { c.fuga = 0; c.y += c.v * dt; if (Math.random() < dt * 0.2) c.v *= -1; }
+      if (c.y < 1) { c.y = 1; c.v = Math.abs(c.v); } if (c.y > H - 1) { c.y = H - 1; c.v = -Math.abs(c.v); }
+    });
+    // rotina: no começo de cada período os moradores mudam de lugar
+    const per = periodo(clima.hora); if (per !== perAtual) { const primeira = perAtual === null; perAtual = per; npcs.forEach((n) => { const r = ROTINA[n.id]; if (!r) return; const alvo = r[per]; if (!alvo) { n.oculto = true; n.rota.length = 0; return; } const vinha = n.oculto; n.oculto = false; n.casa = alvo; if (primeira || vinha || Math.hypot(n.x - eu.x, n.y - eu.y) > 6) { n.x = n.px = alvo[0]; n.y = n.py = alvo[1]; n.rota.length = 0; } else { const c = caminho([n.x, n.y], alvo); if (c) n.rota = c; } }); }
+    // a gaivota que rouba o vale da Dona Vale
+    const dv = npcs.find((n) => n.id === 'vale');
+    if (dv && !dv.oculto) {
+      if (!ladra.fase) { ladra.t -= dt; if (ladra.t < 0 && dv.extra === 'papel') { ladra.fase = 'vem'; const [cx, cy] = iso(dv.px + 0.5, dv.py + 0.5); ladra.x = cx + 200; ladra.y = cy - 120; } }
+      else { const [cx, cy] = iso(dv.px + 0.5, dv.py + 0.5);
+        if (ladra.fase === 'vem') { const dx = cx + 6 - ladra.x, dy = cy - 26 - ladra.y, d = Math.hypot(dx, dy); if (d < 4) { ladra.fase = 'vai'; dv.extra = null; dv.bolha = { txt: op.lang() === 'en' ? 'Hey! My voucher!! Come back here!' : 'Ei! Meu vale!! Volta aqui!', t: 3.4 }; ladra.volta = 25; } else { ladra.x += (dx / d) * 120 * dt; ladra.y += (dy / d) * 120 * dt; } }
+        else if (ladra.fase === 'vai') { ladra.x -= 110 * dt; ladra.y -= 60 * dt; ladra.volta -= dt; if (ladra.volta < 0) { dv.extra = 'papel'; ladra.fase = null; ladra.t = 50 + Math.random() * 30; } } }
+    }
     chuva.forEach((c) => { c.y += c.v * dt * 1.3; c.x -= dt * 0.06; if (c.y > 1) { c.y = 0; c.x = Math.random(); } });
     jangada = (jangada + dt * 0.03) % 1;
     if (clima.neve) flocos.forEach((f) => { f.y += f.v * dt * 0.35; f.x += Math.sin(tempo + f.f) * dt * 0.01; if (f.y > 1) { f.y = 0; f.x = Math.random(); } });
-    if (festa().ano && (noite() > 0.5 || festa().virada)) { tFogo -= dt; if (tFogo < 0) { tFogo = 0.9 + Math.random() * 1.4; const sx = cam.x + cam.vw * (0.15 + Math.random() * 0.7), sy = cam.y + cam.topo + 20 + Math.random() * cam.vh * 0.3, c = ['#ffd54a', '#ff6bd6', '#5fd3ff', '#22e58a', '#ff8a3d'][(Math.random() * 5) | 0]; fogos.push({ x: sx, y: sy, c, v: 1.4, sobe: 0.6, p: [] }); } }
+    if (festa().ano && !window.SEDE_CALMO && (noite() > 0.5 || festa().virada)) { tFogo -= dt; if (tFogo < 0) { tFogo = 0.9 + Math.random() * 1.4; const sx = cam.x + cam.vw * (0.15 + Math.random() * 0.7), sy = cam.y + cam.topo + 20 + Math.random() * cam.vh * 0.3, c = ['#ffd54a', '#ff6bd6', '#5fd3ff', '#22e58a', '#ff8a3d'][(Math.random() * 5) | 0]; fogos.push({ x: sx, y: sy, c, v: 1.4, sobe: 0.6, p: [] }); } }
     fogos.forEach((fw) => { if (fw.sobe > 0) { fw.sobe -= dt; if (fw.sobe <= 0) { for (let a = 0; a < 26; a++) { const an = (a / 26) * Math.PI * 2, sp = 34 + Math.random() * 18; fw.p.push({ x: fw.x, y: fw.y, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp }); } op.fogos && op.fogos(); } } else { fw.v -= dt * 0.8; fw.p.forEach((q) => { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 22 * dt; }); } });
     for (let i = fogos.length - 1; i >= 0; i--) if (fogos[i].v <= 0) fogos.splice(i, 1);
-    if (clima.trovoada) { tRaio -= dt; if (tRaio < 0) { tRaio = 6 + Math.random() * 10; flash = 1; op.trovao && op.trovao(); } } if (flash > 0) flash = Math.max(0, flash - dt * 2.5);
+    if (clima.trovoada) { tRaio -= dt; if (tRaio < 0) { tRaio = 6 + Math.random() * 10; flash = window.SEDE_CALMO ? 0 : 1; op.trovao && op.trovao(); } } if (flash > 0) flash = Math.max(0, flash - dt * 2.5);
   }
   function desenha() {
     const t = tempo; g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
@@ -226,18 +268,20 @@ export function criarVila(canvas, op = {}) {
     chao(t);
     // jangada no mar
     { const p = iso(22.5, -4 + jangada * (H + 8)); g.fillStyle = '#9a6a3c'; g.fillRect(p[0] - 7, p[1], 14, 3); g.fillStyle = '#f4f1ea'; poly(g, [[p[0], p[1] - 20], [p[0], p[1] - 1], [p[0] + 10, p[1] - 3]], '#f4f1ea'); linha(g, p[0], p[1] - 20, p[0], p[1], '#5a3a2a'); }
-    caranguejos.forEach((c) => { const p = iso(17.5, c.y); caranguejo(g, p[0] - 4, p[1] - 4, Math.floor(t * 6) % 2); });
+    caranguejos.forEach((c) => { const p = iso(c.x, c.y); if (c.enterra > 0) { g.fillStyle = '#d9b56a'; g.fillRect(p[0] - 4, p[1], 8, 2); if (Math.sin(t * 3) > -0.6) { g.fillStyle = '#1b1424'; g.fillRect(p[0] - 2, p[1] - 2, 1, 2); g.fillRect(p[0] + 1, p[1] - 2, 1, 2); } } else caranguejo(g, p[0] - 4, p[1] - 4, Math.floor(t * (c.fuga ? 14 : 6)) % 2); });
     const ents = [];
     PREDIOS_V.forEach((p) => { const [x, y, w, d] = p.fp; ents.push({ p: x + w + y + d - 1, f: () => predio(p, t) }); });
     COQUEIROS.forEach(([x, y]) => ents.push({ p: x + y + 1, f: () => coqueiro(x, y, t) }));
     FIXOS.forEach(([x, y, w, d, tp]) => ents.push({ p: x + w + y + d - 1, f: () => fixo(tp, x, y, w, d, t) }));
     for (let x = 0; x < 12; x++) for (let y = 0; y < H; y++) if (MATO(x, y)) ents.push({ p: x + y + 1.1, f: () => tufo(x, y, t) });
     if (festa().natal) ents.push({ p: ARVORE_NATAL[0] + ARVORE_NATAL[1] + 1, f: () => arvoreNatal(t) });
+    if (gatoRua.ativo) ents.push({ p: gatoRua.x + gatoRua.y + 1, f: () => { const [cx, cy] = iso(gatoRua.x + 0.5, gatoRua.y + 0.5); gato(g, cx, cy + 1, { dorme: Math.floor(t / 6) % 3 === 0, quadro: 0, t, cores: { o: '#6b6f80', O: '#4a4f63', w: '#d9dde6', e: '#ffd54a' } }); } });
     ents.push({ p: eu.px + eu.py + 1.05, f: () => { const [cx, cy] = iso(eu.px + 0.5, eu.py + 0.5); heitor(g, cx, cy + 2, { dir: eu.dir, quadro: eu.quadro, t, gorro: !!festa().natal }); } });
     const marcaEu = () => { const [cx, cy] = iso(eu.px + 0.5, eu.py + 0.5); const b = Math.round(Math.sin(t * 5) * 1.5); g.fillStyle = '#0b0820'; g.fillRect(cx - 4, cy - 41 + b, 9, 2); g.fillRect(cx - 3, cy - 39 + b, 7, 2); g.fillRect(cx - 2, cy - 37 + b, 5, 2); g.fillRect(cx - 1, cy - 35 + b, 3, 2); g.fillStyle = '#5fd3ff'; g.fillRect(cx - 3, cy - 41 + b, 7, 1); g.fillRect(cx - 2, cy - 39 + b, 5, 1); g.fillRect(cx - 1, cy - 37 + b, 3, 1); };
-    npcs.forEach((nn) => ents.push({ p: nn.px + nn.py + 1.04, f: () => { const [cx, cy] = iso(nn.px + 0.5, nn.py + 0.5); pessoa(g, cx, cy + 2, { dir: nn.dir, quadro: nn.quadro, t, gorro: !!festa().natal && ['chefe', 'vale', 'estagiario', 'coco', 'veterana'].includes(nn.id), pal: nn.pal, cab: nn.cab, oculos: nn.oculos, barba: nn.barba, extra: nn.extra, saia: nn.saia, jaleco: nn.jaleco }); } }));
+    npcs.filter((nn) => !nn.oculto).forEach((nn) => ents.push({ p: nn.px + nn.py + 1.04, f: () => { const [cx, cy] = iso(nn.px + 0.5, nn.py + 0.5); pessoa(g, cx, cy + 2, { dir: nn.dir, quadro: nn.quadro, t, gorro: !!festa().natal && ['chefe', 'vale', 'estagiario', 'coco', 'veterana'].includes(nn.id), pal: nn.pal, cab: nn.cab, oculos: nn.oculos, barba: nn.barba, extra: nn.extra, saia: nn.saia, jaleco: nn.jaleco }); } }));
     ents.sort((a, b) => a.p - b.p).forEach((e) => e.f());
     gaivotas.forEach((b) => passaro(g, b.x, b.y, Math.sin(t * 8 + b.f) > 0));
+    if (ladra.fase) { passaro(g, Math.round(ladra.x), Math.round(ladra.y), Math.sin(t * 14) > 0); if (ladra.fase === 'vai') { g.fillStyle = '#1b1424'; g.fillRect(Math.round(ladra.x) + 1, Math.round(ladra.y) + 3, 6, 5); g.fillStyle = '#f4f1e8'; g.fillRect(Math.round(ladra.x) + 2, Math.round(ladra.y) + 4, 4, 3); } }
     marcaEu();
     // chuva e noite
     const cinza = Math.min(0.5, clima.chuva * 0.5 + Math.max(0, clima.nuvens - 0.7) * 0.4);
@@ -252,12 +296,13 @@ export function criarVila(canvas, op = {}) {
     // etiquetas (viram HTML nítido)
     hits.length = 0; ROTULOS.lista = [];
     PREDIOS_V.forEach((p) => { const [x, y, w, d] = p.fp; const [cx, cy] = iso(x + w / 2, y + d / 2, p.h + 10); const r = etiqueta(g, op.lang() === 'en' ? p.nome[1] : p.nome[0], cx, cy - 16, { borda: p.id === 'sede' ? '#5fd3ff' : '#ffd54a' }); if (p.id === 'sede') hits.push({ id: 'porta', ...r }); });
-    npcs.forEach((nn) => { const [cx, cy] = iso(nn.px + 0.5, nn.py + 0.5); etiquetaPessoa(nn, cx, cy); hits.push({ id: 'npc:' + nn.id, x0: cx - 9, x1: cx + 9, y0: cy - 32, y1: cy + 2 }); });
+    npcs.filter((nn) => !nn.oculto).forEach((nn) => { const [cx, cy] = iso(nn.px + 0.5, nn.py + 0.5); etiquetaPessoa(nn, cx, cy); hits.push({ id: 'npc:' + nn.id, x0: cx - 9, x1: cx + 9, y0: cy - 32, y1: cy + 2 }); });
     { const [cx, cy] = iso(6.5, 9.5); hits.push({ id: 'placa:mato', x0: cx - 12, x1: cx + 12, y0: cy - 32, y1: cy }); const [ox, oy] = iso(14.5, 10.5); hits.push({ id: 'placa:orla', x0: ox - 12, x1: ox + 12, y0: oy - 32, y1: oy }); }
     { const [cx, cy] = iso(PORTA[0] - 0.5, PORTA[1] + 0.5, 0); hits.push({ id: 'porta', x0: cx - 10, x1: cx + 10, y0: cy - 40, y1: cy }); }
     { const [mx, my] = iso(6.5, 9.5); etiqueta(g, '! BUG', mx, my - 31, { cor: '#1b1424', fundo: '#ffd54a' }); const [ox, oy] = iso(14.5, 10.5); etiqueta(g, 'ORLA', ox, oy - 31, { cor: '#ffffff', fundo: '#2f86c9' }); }
     Object.entries(PORTAS_V).forEach(([nome, pt]) => { const [fx, fy] = pt.fora, [cx, cy] = iso(fx + 0.5 + pt.d[0] * 0.5, fy + 0.5 + pt.d[1] * 0.5, 36); const perto = Math.hypot(eu.px - fx, eu.py - fy) < 3.5; const r = perto ? etiqueta(g, op.lang() === 'en' ? '🚪 Enter' : '🚪 Entrar', cx, cy - 8, { cor: '#1b1424', fundo: '#ffd54a' }) : { x0: cx - 14, x1: cx + 14, y0: cy - 8, y1: cy + 4 }; hits.push({ id: 'entrar:' + nome, ...r }); hits.push({ id: 'entrar:' + nome, x0: cx - 10, x1: cx + 10, y0: cy, y1: cy + 36 }); });
     { const [cx, cy] = iso(7.5, 4.5, 50); const perto = Math.hypot(eu.px - 7, eu.py - 4) < 4; const r = perto ? etiqueta(g, op.lang() === 'en' ? '🧪 Demos' : '🧪 Demonstrações', cx, cy - 12, { cor: '#0b0820', fundo: '#5fd3ff' }) : { x0: cx - 8, x1: cx + 8, y0: cy - 4, y1: cy + 4 }; hits.push({ id: 'totem', ...r }); hits.push({ id: 'totem', x0: cx - 8, x1: cx + 8, y0: cy, y1: cy + 46 }); }
+    if (gatoRua.ativo) { const [cx, cy] = iso(gatoRua.x + 0.5, gatoRua.y + 0.5); if (Math.hypot(eu.px - gatoRua.x, eu.py - gatoRua.y) < 2.5) etiqueta(g, op.lang() === 'en' ? '🐈 Stray cat' : '🐈 Gatinho de rua', cx, cy - 26, { fundo: 'rgba(255,254,246,.95)', cor: '#1b1424' }); hits.push({ id: 'gato', x0: cx - 10, x1: cx + 10, y0: cy - 16, y1: cy + 2 }); }
     rotular(ROTULOS.lista); ROTULOS.lista = null;
   }
   let ult = performance.now();
@@ -271,6 +316,7 @@ export function criarVila(canvas, op = {}) {
     if (alvo.startsWith('placa:')) { op.aoPlaca && op.aoPlaca(alvo.slice(6)); }
     if (alvo.startsWith('entrar:')) { op.aoEntrar && op.aoEntrar(alvo.slice(7)); }
     if (alvo === 'totem') { op.aoTotem && op.aoTotem(); }
+    if (alvo === 'gato' && gatoRua.ativo) { op.aoGato && op.aoGato(); }
   }
   function conversa(n) { eu.dir = dirDe(n.x - eu.x, n.y - eu.y); n.dir = dirDe(eu.x - n.x, eu.y - n.y); n.fala = 9999; n.rota.length = 0; op.aoNpc && op.aoNpc(n.id, () => { n.fala = 1.5; }); }
   function vizinhoLivre(x, y) { const l = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [x + a, y + b]).filter(([a, b]) => livre(a, b)).sort((p, q) => Math.hypot(p[0] - eu.x, p[1] - eu.y) - Math.hypot(q[0] - eu.x, q[1] - eu.y)); return l[0]; }
@@ -280,6 +326,7 @@ export function criarVila(canvas, op = {}) {
     else if (id.startsWith('npc:')) { const n = npcs.find((x) => 'npc:' + x.id === id); if (!n) return; if (Math.abs(n.x - eu.x) + Math.abs(n.y - eu.y) === 1 && !eu.rota.length) return conversa(n); destino = vizinhoLivre(n.x, n.y); }
     else if (id.startsWith('entrar:')) destino = PORTAS_V[id.slice(7)].fora;
     else if (id === 'totem') destino = [8, 4];
+    else if (id === 'gato') destino = [gatoRua.x + 1, gatoRua.y];
     else if (id === 'placa:mato') destino = [6, 10]; else if (id === 'placa:orla') destino = [15, 10];
     if (!destino) return;
     if (destino[0] === eu.x && destino[1] === eu.y && !eu.rota.length) return executa(id);
@@ -295,11 +342,12 @@ export function criarVila(canvas, op = {}) {
   }
   function aFrente() {
     const [dx, dy] = DELTA[eu.dir], fx = eu.x + dx, fy = eu.y + dy;
-    const n = npcs.find((x) => x.x === fx && x.y === fy) || npcs.find((x) => Math.abs(x.x - eu.x) + Math.abs(x.y - eu.y) === 1);
+    const n = npcs.find((x) => !x.oculto && x.x === fx && x.y === fy) || npcs.find((x) => !x.oculto && Math.abs(x.x - eu.x) + Math.abs(x.y - eu.y) === 1);
     if (n) return 'npc:' + n.id;
     if (eu.x === PORTA[0] && eu.y === PORTA[1]) return 'porta';
     for (const [nome, pt] of Object.entries(PORTAS_V)) if (eu.x === pt.fora[0] && eu.y === pt.fora[1]) return 'entrar:' + nome;
     if (Math.abs(eu.x - 7) + Math.abs(eu.y - 4) === 1) return 'totem';
+    if (gatoRua.ativo && Math.abs(eu.x - gatoRua.x) + Math.abs(eu.y - gatoRua.y) === 1) return 'gato';
     if (Math.abs(eu.x - 6) + Math.abs(eu.y - 9) === 1) return 'placa:mato';
     if (Math.abs(eu.x - 14) + Math.abs(eu.y - 10) === 1) return 'placa:orla';
     return null;
@@ -324,5 +372,6 @@ export function criarVila(canvas, op = {}) {
     setClima(c) { clima = { ...clima, ...c }; },
     posEu: () => { origem(); return iso(eu.px + 0.5, eu.py + 0.5, 14); },
     noMato: () => tipo(eu.x, eu.y) === 'mato',
+    adotar() { gatoRua.ativo = false; bloq[gatoRua.x][gatoRua.y] = false; },
   };
 }
