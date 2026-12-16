@@ -25,6 +25,26 @@ export const INTERIORES = {
       { id: 'calouro', casa: [7, 4], raio: 0, pal: { C: '#ff8a3d', c: '#d96a26', S: '#f2c9a0', H: '#d9a46a', h: '#a06a3c', J: '#4b6aa8', j: '#3a548a' }, cab: 'curto', extra: 'laptop' },
     ],
   },
+  tv: {
+    W: 8, H: 6, WH: 74, chao: ['#2a2d3e', '#262939'], paredeE: '#1f3a6e', paredeD: '#24457f', faixa: '#ff4d6d',
+    placa: ['TV DA ORLA', 'BEACH TV'], sub: ['● no ar', '● on air'],
+    porta: [4, 5], estacao: { id: 'jogo:agenda', u: [5, 3], dir: 'ne', nome: ['🎬 Escala · jogar', '🎬 Crew · play'] },
+    moveis: [{ fp: [2, 1, 4, 1], h: 16, cor: '#c9925a', tipo: 'bancada' }, { fp: [3, 4, 1, 1], h: 22, cor: '#2b2b3a', tipo: 'camera' }, { fp: [7, 0, 1, 2], h: 40, cor: '#3a3f52', tipo: 'rack' }],
+    npcs: [
+      { id: 'apresentadora', casa: [4, 0], raio: 0, pal: { C: '#c2416b', c: '#9a2f53', S: '#d9a479', s: '#b98457', H: '#1b1424', h: '#2b2b3a', J: '#2a2140', j: '#1b1424' }, cab: 'longo' },
+      { id: 'cinegrafista', casa: [1, 4], raio: 1, pal: { C: '#2a2d3e', c: '#1b1d2b', S: '#a8724a', s: '#8a5a38', R: '#2a2d3e', H: '#1b1424', J: '#4b6aa8', j: '#3a548a' }, cab: 'bone', barba: true },
+    ],
+  },
+  canteiro: {
+    W: 9, H: 7, WH: 46, chao: ['#a07850', '#966f48'], paredeE: '#ff8a3d', paredeD: '#ffffff', faixa: '#ff8a3d',
+    placa: ['CANTEIRO DE OBRAS', 'CONSTRUCTION SITE'], sub: ['refeição GSI chega às 11h', 'GSI meals arrive at 11 am'],
+    porta: [4, 6], estacao: { id: 'jogo:gsi', u: [3, 2], dir: 'ne', nome: ['🚚 Entregas · jogar', '🚚 Deliveries · play'] },
+    moveis: [{ fp: [2, 1, 3, 1], h: 14, cor: '#9a6a3c', tipo: 'marmitas' }, { fp: [6, 0, 3, 2], h: 30, cor: '#4b6aa8', tipo: 'container' }, { fp: [0, 4, 1, 2], h: 12, cor: '#cfc8b8', tipo: 'cimento' }],
+    npcs: [
+      { id: 'mestre', casa: [6, 3], raio: 1, pal: { C: '#ffb020', c: '#d98e10', S: '#a8724a', s: '#8a5a38', R: '#ffd54a', H: '#1b1424', J: '#2f3e5e', j: '#24304a' }, cab: 'bone', barba: true, extra: 'prancheta' },
+      { id: 'pedreiro', casa: [2, 4], raio: 1, pal: { C: '#5b6472', c: '#434b57', S: '#7a4e2e', s: '#5e3a22', R: '#ffd54a', H: '#1b1424', J: '#4b6aa8', j: '#3a548a' }, cab: 'bone' },
+    ],
+  },
 };
 
 export function criarInterior(canvas, op = {}) {
@@ -78,6 +98,10 @@ export function criarInterior(canvas, op = {}) {
     caixa(g, x, y, w, d, m.h, z, m.cor);
     if (m.tipo === 'balcao') { caixa(g, x + 0.1, y + 0.05, w - 0.2, d - 0.3, 10, m.h, 'rgba(190,230,255,.55)', { contorno: false }); for (let i = 0; i < 8; i++) { const p = iso(x + 0.5 + i * 0.6, y + 0.35, m.h + 4); g.fillStyle = i % 3 ? '#e0a25a' : '#f7d6e0'; g.fillRect(p[0] - 3, p[1] - 2, 6, 3); } }
     if (m.tipo === 'prateleira') for (let j = 0; j < 3; j++) for (let k = 0; k < 3; k++) { const p = iso(x + 1, y + 0.4 + k * 0.9, 10 + j * 12); g.fillStyle = '#e0a25a'; g.fillRect(p[0] - 4, p[1] - 3, 8, 3); }
+    if (m.tipo === 'bancada') { const p = iso(x + w / 2, y + 1, m.h - 6); g.fillStyle = '#1f3a6e'; g.fillRect(p[0] - 14, p[1] - 3, 28, 6); g.fillStyle = '#ffffff'; g.font = '5px "Pixelify Sans"'; g.fillText('JORNAL', p[0] - 10, p[1] + 2); }
+    if (m.tipo === 'camera') { const p = iso(x + 0.5, y + 0.5, m.h); g.fillStyle = '#1b1424'; g.fillRect(p[0] - 7, p[1] - 6, 12, 8); g.fillStyle = '#5fd3ff'; g.fillRect(p[0] - 9, p[1] - 4, 3, 4); g.fillStyle = Math.floor(tempo * 2) % 2 ? '#ff4d6d' : '#5a1f2b'; g.fillRect(p[0] + 3, p[1] - 6, 2, 2); }
+    if (m.tipo === 'marmitas') for (let k = 0; k < 6; k++) { const p = iso(x + 0.4 + k * 0.45, y + 0.5, m.h + 2); g.fillStyle = '#d9dde6'; g.fillRect(p[0] - 3, p[1] - 2, 7, 3); g.fillStyle = '#ffb020'; g.fillRect(p[0] - 3, p[1] - 3, 7, 1); }
+    if (m.tipo === 'container') { const p = iso(x + w, y + 0.5, m.h - 10); g.save(); g.translate(p[0], p[1]); g.transform(1, -0.5, 0, 1, 0, 0); g.fillStyle = '#ffb020'; g.font = 'bold 7px "Pixelify Sans"'; g.fillText('GSI', 2, 0); g.restore(); }
     if (m.tipo === 'mesa') { const p = iso(x + 0.5, y + 0.5, m.h + 2); g.fillStyle = '#f4f1ea'; g.fillRect(p[0] - 3, p[1] - 4, 6, 5); }
   }
   function desenha() {
@@ -91,6 +115,7 @@ export function criarInterior(canvas, op = {}) {
     paredeE(g, 1.3, 2.9, 30, 58, '#1b1424'); paredeE(g, 1.4, 2.8, 32, 56, op.noite && op.noite() > 0.5 ? '#1b2a5c' : '#9fd8ff');
     // letreiro
     { const l = iso(0.4, 0, WH - 22); g.save(); g.translate(l[0], l[1]); g.transform(1, 0.5, 0, 1, 0, 0); g.font = 'bold 10px "Pixelify Sans"'; g.letterSpacing = '0.2px'; g.fillStyle = cfg.faixa; g.fillText(cfg.placa[op.lang() === 'en' ? 1 : 0], 0, 0); g.font = '7px "Pixelify Sans"'; g.fillStyle = tom(cfg.faixa, -0.2); g.fillText(cfg.sub[op.lang() === 'en' ? 1 : 0], 0, 11); g.restore(); }
+    if (id === 'tv') { const p = iso(5.6, 0, WH - 30); g.fillStyle = Math.floor(t * 2) % 2 ? '#ff4d6d' : '#7a1f2b'; g.fillRect(p[0], p[1] - 5, 26, 9); g.fillStyle = '#ffffff'; g.font = 'bold 6px "Pixelify Sans"'; g.fillText('NO AR', p[0] + 4, p[1] + 2); }
     if (cfg.mural) { const [mx, my] = cfg.mural; paredeE(g, my, my + 1.6, 26, 54, '#c9925a'); for (let k = 0; k < 6; k++) { const p = iso(0, my + 0.2 + (k % 3) * 0.45, 46 - Math.floor(k / 3) * 12); g.fillStyle = ['#fffef6', '#9fd8ff', '#ffd54a'][k % 3]; g.fillRect(p[0] - 3, p[1] - 4, 6, 7); } }
     // chão
     for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) piso(g, x, y, (x + y) % 2 ? cfg.chao[0] : cfg.chao[1]);

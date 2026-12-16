@@ -356,3 +356,37 @@ canvas{font-variant-ligatures:none}
 .tf.on{opacity:1;border-color:#ffd54a;background:#221a3e}
 .tf span{display:block;font-size:1.6rem}.tf b{display:block;font:600 .82rem var(--px);margin:4px 0 2px}.tf small{font:400 .98rem/1.05 var(--vt);color:#a9a6cf}
 .toast.trofeu b{color:#c28a00}
+
+.xslider{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font:400 1.1rem var(--vt);color:#cfc8ff}
+.xslider b{color:#ffd54a;font:600 .95rem var(--px)}.xslider input{grid-column:1/-1;accent-color:#ffd54a;width:100%}
+.xconta{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.xconta div{background:#fffef6;color:#1b1424;border:3px solid #1b1424;border-radius:8px;padding:8px;text-align:center}
+.xconta small{display:block;font:400 .95rem var(--vt);color:#5a5480}.xconta b{font:700 1.05rem var(--px);color:#e2453a}
+.xnota2{margin:0;font:400 1.15rem var(--vt);color:#ffd54a;text-align:center}
+.xhoras button.on{background:#ffd54a;color:#1b1424;border-color:#1b1424}
+.btn[disabled]{opacity:.45;pointer-events:none}
+
+.dx p.dica{color:#ffd54a}
+.prova{display:flex;gap:12px;align-items:center}.prova canvas{width:120px;height:120px;image-rendering:pixelated;background:#140f33;border:2px solid #2a2360;border-radius:8px}
+.roupas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-bottom:10px}
+.roupa{text-align:left;padding:8px 10px;background:#140f33;border:2px solid #2a2360;border-radius:8px;color:#f4f2ff}
+.roupa b{display:block;font:600 .85rem var(--px)}.roupa small{font:400 .95rem var(--vt);color:#a9a6cf}
+.roupa.on{border-color:#22e58a;background:#152a2a}.roupa[disabled]{opacity:.6}
+.a11y{display:grid;gap:8px;margin:10px 0}
+.a11y-op{display:flex;gap:10px;align-items:flex-start;padding:10px;background:#140f33;border:2px solid #2a2360;border-radius:8px;cursor:pointer}
+.a11y-op:has(input:checked){border-color:#5fd3ff}.a11y-op input{width:20px;height:20px;accent-color:#5fd3ff;margin-top:2px;flex:none}
+.a11y-op .xic{font-size:1.4rem}.a11y-op b{display:block;font:600 .9rem var(--px)}.a11y-op small{font:400 1.05rem var(--vt);color:#a9a6cf}
+/* texto maior */
+.a11y-grande .dlg-txt{font-size:1.5rem!important}.a11y-grande .dlg-menu button{font-size:1.05rem!important;padding:10px 12px!important}
+.a11y-grande .vbalao{font-size:16px!important;max-width:240px}.a11y-grande .rot{font-size:15px!important}
+.a11y-grande #pin .txt,.a11y-grande #pin p,.a11y-grande #pin li{font-size:1.3rem}
+.a11y-grande .jctl,.a11y-grande .ji-cli p,.a11y-grande .ji-leg li{font-size:1.3rem}
+/* alto contraste */
+.a11y-contraste .rot{background:#000!important;color:#fff!important;box-shadow:0 0 0 2px #fff!important}
+.a11y-contraste .vbalao,.a11y-contraste .dlg-box{background:#000!important;color:#fff!important;border-color:#fff!important}
+.a11y-contraste .dlg-box *{color:#fff!important}.a11y-contraste .dlg-menu button.sel{background:#ffd54a!important;color:#000!important}
+.a11y-contraste .vbalao::after{border-top-color:#fff}.a11y-contraste .vbalao::before{border-top-color:#000}
+.a11y-contraste #painel{background:#000}.a11y-contraste .btn{border-width:3px}
+/* menos movimento */
+.a11y-calmo *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}
+.xslider b{font:400 1.35rem var(--vt)}.xconta b{font:400 1.6rem var(--vt);letter-spacing:.02em}

@@ -451,3 +451,84 @@ Object.assign(BALOES_EXTRA, {
   memorando: { pt: ['Meu carimbo tem nome: Carimbildo.', 'Arquivo morto? Mortinho de saudade.', 'Fluxo no Drive e eu aqui com a almofada de tinta.'], en: ['My stamp has a name: Stampy.', 'Dead archive? Dead of nostalgia.'] },
   chamado: { pt: ['Abri chamado pra pedir pra abrir chamado.', 'O e-mail novo do GLPI tem botão! Cliquei três vezes.', 'Prioridade alta: o mouse tá lento.'], en: ['Opened a ticket to ask how to open tickets.', 'The new GLPI email has a button! I clicked it three times.'] },
 });
+
+// ---------- "explica pra minha mãe": cada sistema em 3 frases, sem termo técnico ----------
+export const EXPLICA = {
+  escritorio: { pt: ['Sabe quando a empresa faz tudo no papel, na planilha e no "me manda no zap"?', 'O Heitor transforma isso num programa feito sob medida, que todo mundo usa no computador ou no celular.', 'Aí ninguém perde informação e o trabalho anda mais rápido.'], en: ['You know when a business runs on paper, spreadsheets and "text me"?', 'Heitor turns that into a custom program everyone uses on a computer or phone.', 'So nobody loses information and work moves faster.'] },
+  licencas: { pt: ['É como a chave da casa, só que de um programa.', 'Quem pagou recebe uma chave que só funciona com ele. Chave falsa não abre.', 'E o Heitor consegue pausar ou liberar o acesso de longe, num clique.'], en: ['It is like a house key, but for a program.', 'Whoever pays gets a key that only works for them. A fake key does not open it.', 'And Heitor can pause or release access remotely, in one click.'] },
+  estoque: { pt: ['É um caderno de estoque que faz as contas sozinho.', 'Quando algo está acabando, ele avisa antes de faltar e diz quanto comprar.', 'E quando chega mercadoria, ele lê a nota e anota tudo, sem ninguém digitar.'], en: ['It is a stock notebook that does the math by itself.', 'When something is running low, it warns before it runs out and says how much to buy.', 'When goods arrive, it reads the invoice and writes everything down, no typing.'] },
+  gsi: { pt: ['A GSI leva comida para quem trabalha em obra.', 'O programa diz ao motorista o caminho, e na entrega ele tira foto e o cliente assina no celular.', 'Assim o escritório sabe na hora o que foi entregue, mesmo se a obra não tiver internet.'], en: ['GSI brings meals to construction workers.', 'The program shows the driver the way, and at delivery he takes a photo and the client signs on the phone.', 'So the office knows right away what was delivered, even if the site has no internet.'] },
+  radio: { pt: ['É o rádio dentro do celular, com a cara da sua emissora.', 'Pode bloquear a tela e guardar no bolso que continua tocando.', 'Se a internet cair um pouquinho, ele volta sozinho.'], en: ['It is the radio inside your phone, with your station look.', 'Lock the screen and pocket it, it keeps playing.', 'If the internet drops for a moment, it comes back by itself.'] },
+  agenda: { pt: ['É a agenda da equipe da TV, num lugar só.', 'O programa não deixa marcar a mesma pessoa em dois lugares na mesma hora.', 'E mostra numa TV do corredor quem está gravando agora.'], en: ['It is the TV crew calendar, all in one place.', 'The program will not book the same person in two places at once.', 'And it shows on a hallway TV who is recording right now.'] },
+  studio: { pt: ['É o caderno de horários do salão, só que na internet.', 'O cliente escolhe o horário sozinho, pelo celular, e só aparece horário vago.', 'A dona do salão vê a agenda de todo mundo e as contas do mês.'], en: ['It is the salon appointment book, but online.', 'Clients pick their time on the phone, and only free times show up.', 'The owner sees everyone\'s schedule and the month\'s numbers.'] },
+  refeitorio: { pt: ['Em vez de vale de papel, o funcionário passa o crachá.', 'A máquina confere se ele já almoçou e imprime o ticket.', 'No fim do mês, a conta de quanto cada setor comeu já está pronta.'], en: ['Instead of a paper voucher, the employee taps a badge.', 'The machine checks if they already ate and prints the ticket.', 'At month end, the count of what each department ate is ready.'] },
+};
+// "antes e depois" de cada estação
+export const ANTES = {
+  estoque: { pt: ['Antes: planilha de 47 abas, contagem no olho e item faltando sem ninguém perceber.', 'Depois: o sistema avisa no estoque mínimo e a nota entra pelo XML.'], en: ['Before: a 47-tab spreadsheet, eyeball counts and items running out unnoticed.', 'After: the system warns at minimum stock and invoices come in via XML.'] },
+  refeitorio: { pt: ['Antes: vale de papel, fila parada e o RH contando papelzinho no fim do mês.', 'Depois: crachá no terminal, ticket na hora e fechamento pronto por setor.'], en: ['Before: paper vouchers, a stuck line and HR counting slips at month end.', 'After: badge at the kiosk, instant ticket and closing ready by department.'] },
+  agenda: { pt: ['Antes: escala em planilha e mensagem, gente escalada em dois lugares.', 'Depois: uma agenda só, que não deixa escalar quem está ocupado.'], en: ['Before: schedules in spreadsheets and chats, people booked twice.', 'After: one calendar that will not book someone who is busy.'] },
+  studio: { pt: ['Antes: caderno, WhatsApp às onze da noite e dois clientes na mesma cadeira.', 'Depois: o cliente agenda sozinho e só vê horário vago.'], en: ['Before: a notebook, WhatsApp at 11 pm and two clients in one chair.', 'After: clients book by themselves and only see free slots.'] },
+  gsi: { pt: ['Antes: ligação pro escritório a cada entrega e entrega perdida sem sinal.', 'Depois: rota no GPS, foto e assinatura, e tudo sobe sozinho quando volta o sinal.'], en: ['Before: a call to the office for every delivery, lost deliveries without signal.', 'After: GPS route, photo and signature, and it all uploads when the signal is back.'] },
+  radio: { pt: ['Antes: ouvinte que bloqueava a tela perdia o som, e a rádio caía com o sinal.', 'Depois: toca com a tela bloqueada e reconecta sozinho.'], en: ['Before: locking the screen killed the sound, and the radio dropped with the signal.', 'After: it plays with the screen locked and reconnects by itself.'] },
+  licencas: { pt: ['Antes: sistema copiado de cliente pra cliente, sem controle de quem usa.', 'Depois: cada cliente tem uma chave assinada, que dá pra pausar num clique.'], en: ['Before: systems copied client to client, no control over who uses them.', 'After: each client has a signed key that can be paused in one click.'] },
+  escritorio: { pt: ['Antes: tudo no papel, na planilha e no "me manda no zap".', 'Depois: sistemas sob medida, testados e no ar todo dia.'], en: ['Before: everything on paper, spreadsheets and "text me".', 'After: custom systems, tested and live every day.'] },
+};
+
+// ---------- TV da Orla e canteiro de obras ----------
+Object.assign(CONV_NPC, {
+  apresentadora: {
+    pt: { abre: ['Boa noite! Faltam 3 minutos pro jornal e o cinegrafista sumiu.', 'Ah, não: ele estava escalado em duas gravações ao mesmo tempo. De novo.'],
+      ops: [
+        { r: 'Por que isso acontece?', f: ['A escala era numa planilha e em grupo de mensagem. Cada um marcava de um jeito.', '@E ninguém via que a mesma pessoa estava em dois lugares na mesma hora.'] },
+        { r: 'Como o Heitor resolveu?', f: ['@Com o Nexora Agenda: uma escala só, e o sistema não deixa escalar quem já está ocupado.', '@E o quadro do dia fica numa TV do corredor, com a luz de "no ar" acesa durante a gravação.'] },
+      ], fim: 'Entrando ao vivo em 3, 2…' },
+    en: { abre: ['Good evening! Three minutes to the news and the cameraman is missing.', 'Oh no: he was booked on two shoots at the same time. Again.'],
+      ops: [
+        { r: 'Why does that happen?', f: ['The schedule lived in a spreadsheet and a chat group. Everyone marked it differently.', '@And nobody saw the same person was in two places at once.'] },
+        { r: 'How did Heitor fix it?', f: ['@With Nexora Agenda: one schedule, and the system will not book someone who is busy.', '@And the day board sits on a hallway TV, with the "on air" light during shoots.'] },
+      ], fim: 'Going live in 3, 2…' },
+  },
+  cinegrafista: {
+    pt: { abre: ['E aí! Hoje já gravei uma entrevista, um jogo e um show na orla.', 'Pelo menos agora não estou escalado nos três ao mesmo tempo.'],
+      ops: [
+        { r: 'E as horas extras?', f: ['Antes eu anotava num caderninho e torcia pra ninguém perder.', '@No Nexora Agenda as horas de cada pessoa saem prontas em Excel e CSV, pro fechamento.'] },
+      ], fim: 'Bora que a luz do "no ar" acendeu!' },
+    en: { abre: ['Hey! Today I shot an interview, a match and a beach concert.', 'At least now I am not booked on all three at once.'],
+      ops: [
+        { r: 'What about overtime?', f: ['I used to write it in a notebook and hope nobody lost it.', '@In Nexora Agenda each person\'s hours come out ready in Excel and CSV for payroll.'] },
+      ], fim: 'Gotta go, the "on air" light is on!' },
+  },
+  mestre: {
+    pt: { abre: ['Opa! Aqui são 40 trabalhadores e o almoço chega às onze em ponto.', 'Quem traz é a GSI. Comida boa e caminhão pontual.'],
+      ops: [
+        { r: 'Como você sabe que chegou tudo?', f: ['O motorista entrega, tira foto e eu assino no celular dele.', '@E o escritório da GSI vê na hora, mesmo que aqui no canteiro não tenha sinal nenhum.'] },
+        { r: 'E se faltar marmita?', f: ['Já aconteceu de vir a menos, antes. Era um telefonema atrás do outro.', '@Com o pedido registrado e a entrega com foto, fica claro o que saiu e o que chegou.'] },
+      ], fim: 'Meio-dia é sagrado. Bora almoçar!' },
+    en: { abre: ['Hey! 40 workers here and lunch arrives at 11 sharp.', 'GSI brings it. Good food and a punctual truck.'],
+      ops: [
+        { r: 'How do you know everything arrived?', f: ['The driver delivers, takes a photo and I sign on his phone.', '@And the GSI office sees it right away, even with no signal here at the site.'] },
+        { r: 'What if meals are missing?', f: ['It used to happen. Call after call.', '@With the order recorded and a photo of the delivery, it is clear what left and what arrived.'] },
+      ], fim: 'Noon is sacred. Lunch time!' },
+  },
+  pedreiro: {
+    pt: { abre: ['Faltou cimento de novo! A planilha do almoxarifado jurava que tinha 30 sacos.', 'Achei três. E um gato dormindo em cima.'],
+      ops: [
+        { r: 'Por que a conta não bate?', f: ['Um tira e não anota, outro anota na aba errada.', '@Por isso o Nexora Estoque avisa no mínimo e registra cada entrada e saída no sistema.'] },
+      ], fim: 'Vou ali pedir cimento. E tirar o gato do saco.' },
+    en: { abre: ['Out of cement again! The storeroom spreadsheet swore we had 30 bags.', 'I found three. And a cat sleeping on top.'],
+      ops: [
+        { r: 'Why do the numbers not match?', f: ['One takes it and does not write it down, another writes on the wrong tab.', '@That is why Nexora Stock warns at the minimum and records every entry and exit in the system.'] },
+      ], fim: 'I will go order cement. And get the cat off the bag.' },
+  },
+});
+Object.assign(PIADAS, {
+  apresentadora: { pt: { r: '😂 Mito ou verdade?', f: ['A apresentadora usa roupa social só da cintura pra cima.', 'Verdade. Hoje tô de chinelo.', '@E a câmera nunca vai saber.'] }, en: { r: '😂 Myth or truth?', f: ['Anchors only dress formally from the waist up.', 'True. I am wearing flip-flops today.', '@And the camera will never know.'] } },
+  mestre: { pt: { r: '😂 Mito ou verdade?', f: ['Obra sempre atrasa.', '@Atrasa mais quando a informação atrasa. Material e comida no horário ajudam muito.', 'E chuva em Aracaju. Contra a chuva nem sistema dá jeito.'] }, en: { r: '😂 Myth or truth?', f: ['Construction is always late.', '@It is later when information is late. Materials and meals on time help a lot.', 'And rain in Aracaju. No system beats the rain.'] } },
+});
+Object.assign(BALOES, {
+  apresentadora: { pt: ['Boa noite, Aracaju!', 'Volta já, depois do intervalo.', 'Teleprompter travou. Improvisa!'], en: ['Good evening, Aracaju!', 'Back after the break.', 'The teleprompter froze. Improvise!'] },
+  cinegrafista: { pt: ['Gravando! Ninguém passa na frente.', 'Bateria em 2%. Clássico.'], en: ['Recording! Nobody walk in front.', 'Battery at 2%. Classic.'] },
+  mestre: { pt: ['Capacete na cabeça, pessoal!', 'Onze horas: chegou a marmita!'], en: ['Helmets on, people!', 'Eleven o\'clock: lunch is here!'] },
+  pedreiro: { pt: ['Esse prumo tá torto ou sou eu?', 'Cadê o cimento?!'], en: ['Is this plumb line crooked or is it me?', 'Where is the cement?!'] },
+});
