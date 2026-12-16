@@ -61,12 +61,12 @@ export function criarCaptura(raiz, ctx) {
   // sprite do Heitor de costas, ampliado
   const costas = (() => { const c = document.createElement('canvas'); c.width = 20; c.height = 32; const g = c.getContext('2d'); heitor(g, 10, 31, { dir: 'nw' }); return c; })();
 
-  function encontro() {
+  function encontro(op = {}) {
     return new Promise((resolve) => {
-      ativo = true; const B = sorteiaBug(), nome = B[ctx.lang()][0], [bw, bh] = bugTam(B.id);
+      ativo = true; const B = op.bug ? (BUGDEX.find((b) => b.id === op.bug) || sorteiaBug()) : sorteiaBug(), raro = !!op.raro, nome = (raro ? L('✨ ', '✨ ') : '') + B[ctx.lang()][0] + (raro ? L(' dourado', ' (golden)') : ''), [bw, bh] = bugTam(B.id);
       raiz.classList.add('on');
       raiz.innerHTML = `<div class="jcard bat" role="dialog" aria-modal="true" aria-label="${L('Encontro com Bug selvagem', 'Wild Bug encounter')}">
-        <header class="jtop"><b>🌿 ${L('Mato alto', 'Tall grass')}</b><span class="jhud" id="bhud"></span><button class="jx" id="bx" type="button" aria-label="${L('Fugir', 'Run')}">✕</button></header>
+        <header class="jtop"><b>${raro ? '✨ ' + L('Bug raro do dia', 'Rare Bug of the day') : '🌿 ' + L('Mato alto', 'Tall grass')}</b><span class="jhud" id="bhud"></span><button class="jx" id="bx" type="button" aria-label="${L('Fugir', 'Run')}">✕</button></header>
         <div class="jtela"><canvas id="bc" width="${GW}" height="${GH}"></canvas></div>
         <div class="dlg-box bat-box"><p class="dlg-txt" id="btx"></p><div class="bat-menu" id="bmenu"></div></div></div>`;
       const cv = raiz.querySelector('#bc'), g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
@@ -101,7 +101,7 @@ export function criarCaptura(raiz, ctx) {
       function resultado() {
         if (s.pega) {
           som.conquista(); s.fase = 'pegou'; for (let k = 0; k < 30; k++) s.parts.push({ x: BX, y: BY + 30, vx: rnd(-90, 90), vy: rnd(-140, -30), v: 1.2, c: ['#ffd54a', '#5fd3ff', '#22e58a', '#ff6bd6'][k % 4] });
-          const e = estadoBugs(); e.dex[B.id] = (e.dex[B.id] || 0) + 1;
+          const e = estadoBugs(); e.dex[B.id] = (e.dex[B.id] || 0) + 1; if (raro) { e.raros = e.raros || {}; e.raros[B.id] = (e.raros[B.id] || 0) + 1; }
           let premio = null; if (!e.cupom) { premio = sorteiaCupom(); e.cupom = premio; } salva(e);
           txt(L(`Pegou! <b>${esc(nome)}</b> foi para o seu Bugdex. ✨`, `Gotcha! <b>${esc(nome)}</b> went into your Bugdex. ✨`) + `<br><small>💡 ${esc(B.dica[ctx.lang() === 'en' ? 1 : 0])}</small>`);
           menu([{ rotulo: premio ? `🎟️ ${L('Ver meu prêmio', 'See my prize')}` : `👉 ${L('Continuar', 'Continue')}`, f: () => (premio ? mostraCupom(premio, true) : jaTem(e.cupom)) }]);
@@ -143,7 +143,9 @@ export function criarCaptura(raiz, ctx) {
         g.setTransform(1, 0, 0, 1, 0, 0); fundo();
         // Bug
         const bob = Math.round(Math.sin(s.t * 3) * 2);
+        if (raro && s.bugA > 0) { const gr = g.createRadialGradient(BX, BY + 24, 2, BX, BY + 24, 46); gr.addColorStop(0, `rgba(255,213,74,${0.55 * s.bugA})`); gr.addColorStop(1, 'rgba(255,213,74,0)'); g.fillStyle = gr; g.fillRect(BX - 46, BY - 22, 92, 92); }
         if (s.bugA > 0 && s.fase !== 'pegou' && s.fase !== 'cupom') bug(g, BX - (bw * s.bugEsc) / 2, BY + 44 - bh * s.bugEsc + bob, B.id, { esc: Math.max(1, Math.round(s.bugEsc)), alpha: s.bugA });
+        if (raro && s.bugA > 0 && s.fase !== 'pegou' && s.fase !== 'cupom') { for (let k = 0; k < 8; k++) { const an = s.t * 2 + k * 0.785, r = 26 + Math.sin(s.t * 5 + k) * 5; g.fillStyle = k % 2 ? '#fff3b0' : '#ffd54a'; g.fillRect(Math.round(BX + Math.cos(an) * r), Math.round(BY + 20 + Math.sin(an) * r * 0.6), 2, 2); } }
         if (s.fase === 'entra') { g.fillStyle = `rgba(255,255,255,${Math.max(0, 1 - s.t * 1.4)})`; g.fillRect(0, 0, GW, GH); }
         // anel de mira
         if (s.fase === 'mira') { const r = 10 + s.anel * 40, c = s.anel < 0.3 ? '#22e58a' : s.anel < 0.6 ? '#ffd54a' : '#ffffff'; g.strokeStyle = '#1b1424'; g.lineWidth = 5; g.beginPath(); g.arc(BX, BY + 24, r, 0, 7); g.stroke(); g.strokeStyle = c; g.lineWidth = 3; g.beginPath(); g.arc(BX, BY + 24, r, 0, 7); g.stroke();

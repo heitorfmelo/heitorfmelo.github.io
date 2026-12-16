@@ -1,6 +1,6 @@
 // Sede Nexora · a sala em pixel art isométrica: móveis, Heitor, bichos, janelas com o clima real
 // © Nexora Team · Heitor Freitas Melo
-import { ROTULOS, O, iso, tela2tile, px, poly, linha, tom, caixa, paredeE, paredeD, piso, etiqueta, heitor, gato, cachorro, papagaio, peixe, lagartixa, passaro, roda } from './pixel.js';
+import { ROTULOS, O, iso, tela2tile, px, poly, linha, tom, caixa, paredeE, paredeD, piso, etiqueta, heitor, gato, cachorro, papagaio, peixe, lagartixa, passaro, roda, iluminar, sombra } from './pixel.js';
 import { criarCamada } from './rotulos.js';
 
 export const CW = 448, CH = 344;
@@ -53,7 +53,10 @@ export function criarSala(canvas, op = {}) {
   }
   const bloq = Array.from({ length: W }, () => new Array(H).fill(false));
   [...ESTACOES, ...DECOR].forEach((e) => { if (e.livre) return; const [x, y, w, d] = e.fp; for (let i = x; i < x + w; i++) for (let j = y; j < y + d; j++) if (i < W && j < H) bloq[i][j] = true; });
-  const livre = (x, y) => x >= 0 && y >= 0 && x < W && y < H && !bloq[x][y];
+  const livreBase = (x, y) => x >= 0 && y >= 0 && x < W && y < H && !bloq[x][y];
+  let movOc = new Set();
+  const livre = (x, y) => livreBase(x, y) && !movOc.has(x * 100 + y);
+  function atualizaMoveis() { const l = (op.moveis && op.moveis()) || []; movOc = new Set(l.map((m) => m.u[0] * 100 + m.u[1])); return l; }
   function caminho(de, ate) {
     const k = (x, y) => x * 100 + y, ant = new Map([[k(...de), null]]), fila = [de];
     while (fila.length) { const [x, y] = fila.shift(); if (x === ate[0] && y === ate[1]) break;
@@ -273,6 +276,23 @@ export function criarSala(canvas, op = {}) {
 
   // ---------- laço ----------
   let ult = performance.now(), tempo = 0, aoChegar = () => {}, aoClique = () => {}, aoSegredo = () => {}, aoFala = () => {}, aoPasso = () => {};
+  // móveis do catálogo: pequenos objetos que contam a história de um sistema
+  function movel(id, x, y, t) {
+    const [cx, cy] = iso(x + 0.5, y + 0.5); sombra(g, cx, cy, 9, 4, 0.22);
+    const R = (a, b, w, h, c) => { g.fillStyle = c; g.fillRect(cx + a, cy + b, w, h); };
+    if (id === 'prateleira') { caixa(g, x + 0.15, y + 0.3, 0.7, 0.4, 30, 0, '#9a6a3c'); [6, 16, 26].forEach((z, k) => { for (let i = 0; i < 3; i++) { const p = iso(x + 0.3 + i * 0.2, y + 0.7, z + 2); g.fillStyle = ['#c9925a', '#22b8e6', '#ffd54a'][(i + k) % 3]; g.fillRect(p[0] - 2, p[1] - 5, 5, 5); } }); }
+    if (id === 'bandeja') { caixa(g, x + 0.25, y + 0.25, 0.5, 0.5, 12, 0, '#5b6472'); R(-8, -16, 16, 3, '#9aa3ad'); R(-6, -19, 4, 3, '#ff8a3d'); R(0, -19, 5, 3, '#22c97a'); R(-2, -21, 3, 2, '#f4f1ea'); }
+    if (id === 'claquete') { caixa(g, x + 0.3, y + 0.3, 0.4, 0.4, 10, 0, '#3a3f52'); R(-7, -24, 14, 10, '#1b1424'); R(-6, -23, 12, 8, '#f4f1ea'); for (let k = 0; k < 4; k++) R(-7 + k * 4, -28, 2, 4, k % 2 ? '#f4f1ea' : '#1b1424'); }
+    if (id === 'radinho') { caixa(g, x + 0.3, y + 0.3, 0.4, 0.4, 8, 0, '#5a3a2a'); R(-7, -20, 14, 10, '#1b1424'); R(-6, -19, 12, 8, '#ff8a3d'); R(-5, -18, 5, 6, '#1b1424'); R(1, -18, 4, 2, '#ffd29e'); R(5, -26, 1, 7, '#9aa3ad'); if (!window.SEDE_CALMO && Math.floor(t * 2) % 2) R(8, -24, 2, 2, '#5fd3ff'); }
+    if (id === 'cadeira') { R(-1, -8, 3, 8, '#9aa3ad'); R(-6, -2, 13, 2, '#5b6472'); R(-7, -16, 14, 8, '#1b1424'); R(-6, -15, 12, 6, '#c2416b'); R(-6, -26, 4, 12, '#1b1424'); R(-5, -25, 2, 10, '#c2416b'); }
+    if (id === 'marmita') { caixa(g, x + 0.2, y + 0.25, 0.6, 0.5, 14, 0, '#2f86c9'); R(-6, -18, 12, 3, '#ffb020'); const l = iso(x + 0.8, y + 0.4, 10); g.save(); g.translate(l[0], l[1]); g.transform(1, -0.5, 0, 1, 0, 0); g.fillStyle = '#ffffff'; g.font = 'bold 5px "Pixelify Sans"'; g.fillText('GSI', 0, 0); g.restore(); }
+    if (id === 'carimbo') { for (let k = 0; k < 6; k++) { R(-7 + (k % 2), -4 - k * 3, 14, 3, '#1b1424'); R(-6 + (k % 2), -3 - k * 3, 12, 2, k % 2 ? '#f4f1e8' : '#e4ddc8'); } R(2, -24, 6, 4, '#c2416b'); R(4, -27, 2, 3, '#5a3a2a'); }
+    if (id === 'chamados') { caixa(g, x + 0.3, y + 0.3, 0.4, 0.4, 8, 0, '#3a3f52'); R(-9, -26, 18, 14, '#1b1424'); R(-8, -25, 16, 12, '#2f86c9'); R(-6, -23, 8, 2, '#ffffff'); R(-6, -19, 12, 1, '#9fd8ff'); R(-6, -17, 10, 1, '#9fd8ff'); R(4, -23, 3, 3, Math.floor(t * 2) % 2 ? '#22e58a' : '#ffd54a'); }
+    if (id === 'diploma') { R(-1, -14, 2, 14, '#5a3a2a'); R(-8, -26, 16, 12, '#c9925a'); R(-7, -25, 14, 10, '#fffef6'); R(-5, -23, 10, 1, '#2f5fa8'); R(-5, -20, 8, 1, '#5b6472'); R(2, -18, 3, 3, '#e2453a'); }
+    if (id === 'vara') { linha(g, cx - 4, cy, cx + 8, cy - 30, '#8a5a38'); linha(g, cx + 8, cy - 30, cx + 10, cy - 12, '#cfd3e0'); R(9, -12, 3, 2, '#ff4d6d'); caixa(g, x + 0.3, y + 0.4, 0.4, 0.3, 6, 0, '#2f86c9'); }
+    if (id === 'trofeu') { R(-5, -4, 10, 4, '#5a3a2a'); R(-2, -10, 4, 6, '#d9b23a'); R(-7, -20, 14, 10, '#ffd54a'); R(-5, -18, 10, 6, '#ffef9a'); R(-9, -19, 2, 6, '#d9b23a'); R(7, -19, 2, 6, '#d9b23a'); if (!window.SEDE_CALMO) { const a = t * 3; R(Math.round(Math.cos(a) * 10), -24 + Math.round(Math.sin(a) * 3), 2, 2, '#fff3b0'); } }
+    if (id === 'cartao') { caixa(g, x + 0.25, y + 0.3, 0.5, 0.4, 10, 0, '#2a2360'); R(-8, -17, 16, 7, '#1b1424'); R(-7, -16, 14, 5, '#ffd54a'); R(-5, -15, 6, 1, '#1b1424'); R(-5, -13, 4, 1, '#1b1424'); R(3, -15, 3, 3, '#1b1424'); }
+  }
   function anda(ent, dt, vel) {
     if (!ent.rota.length) return false;
     const [tx, ty] = ent.rota[0]; const dx = tx - ent.px, dy = ty - ent.py, d = Math.hypot(dx, dy), p = vel * dt;
@@ -325,6 +345,7 @@ export function criarSala(canvas, op = {}) {
     const ents = [];
     [...ESTACOES, ...DECOR].forEach((e) => { const [x, y, w, d] = e.fp; if (M[e.id]) ents.push({ p: x + w + y + d - 1, f: () => M[e.id](t) }); });
     if (M.tripe) {} // já incluído no DECOR
+    const movs = atualizaMoveis(); movs.forEach((m) => ents.push({ p: m.u[0] + m.u[1] + 1, f: () => movel(m.id, m.u[0], m.u[1], t) }));
     ents.push({ p: eu.px + eu.py + 1.05, f: () => { const [cx, cy] = iso(eu.px + 0.5, eu.py + 0.5); heitor(g, cx, cy + 2, { dir: eu.dir, quadro: eu.quadro, acao: eu.acao || (Math.floor(t * 0.7) % 7 === 0 && Math.sin(t * 9) > 0.7 ? 'piscar' : null), t, gorro: !!(clima.festa && clima.festa.natal) }); } });
     ents.push({ p: cao.px + cao.py + 1.02, f: () => { const [cx, cy] = iso(cao.px + 0.5, cao.py + 0.5); cachorro(g, cx, cy + 1, { esp: cao.esp, quadro: cao.rota.length ? Math.floor(t * 8) % 2 : 0, deitado: cao.estado === 'deita', abana: Math.floor(t * (Math.hypot(cao.x - eu.x, cao.y - eu.y) < 3 ? 10 : 2)) % 2 }); if (cao.coracao > 0) coracao(cx, cy - 18 - (1 - cao.coracao) * 8); } });
     if (op.adotado && op.adotado()) ents.push({ p: 7 + 9 + 1, f: () => { const [cx, cy] = iso(7.5, 9.5); gato(g, cx, cy + 1, { dorme: Math.floor(t / 7) % 2 === 0, t, cores: { o: '#6b6f80', O: '#4a4f63', w: '#d9dde6', e: '#ffd54a' } }); } });
@@ -336,8 +357,9 @@ export function criarSala(canvas, op = {}) {
     // luz: noite e chuva
     const n = noite(), cinza = Math.min(0.5, clima.chuva * 0.5 + Math.max(0, clima.nuvens - 0.7) * 0.4);
     if (n > 0 || cinza > 0) {
-      g.fillStyle = `rgba(14,16,52,${n * 0.5 + cinza * 0.35})`; g.fillRect(Math.round(cam.x), Math.round(cam.y), cam.vw, cam.vh);
-      if (n > 0) { g.globalCompositeOperation = 'lighter'; [[13.5, 8.5, 50, '#ffcf7a', 46], [2.5, 0.6, 34, '#5fa8ff', 34], [7, 6, 130, '#ffcf8a', 80], [0.5, 5.5, 60, '#a98cff', 40]].forEach(([x, y, z, c, r]) => { const [cx, cy] = iso(x, y, z); const gr = g.createRadialGradient(cx, cy + z * 0.4, 2, cx, cy + z * 0.4, r); gr.addColorStop(0, c + '66'); gr.addColorStop(1, c + '00'); g.fillStyle = gr; g.fillRect(cx - r, cy + z * 0.4 - r, r * 2, r * 2); }); g.globalCompositeOperation = 'source-over'; }
+      if (cinza > 0) { g.fillStyle = `rgba(14,16,52,${cinza * 0.35})`; g.fillRect(Math.round(cam.x), Math.round(cam.y), cam.vw, cam.vh); }
+      if (n > 0) { const luz = (x, y, z, r, cor, forca = 1) => { const [cx, cy] = iso(x, y, z); return { x: cx, y: cy, r, cor, forca }; };
+        iluminar(g, cam, n * 0.6, [luz(13.5, 8.5, 34, 70, '255,207,122'), luz(2.5, 0.8, 30, 46, '95,168,255', 0.8), luz(7, 6, 60, 110, '255,214,150', 0.75), luz(0.6, 5.5, 40, 44, '169,140,255', 0.7), luz(9.5, 0.8, 30, 40, '95,211,255', 0.6), luz(12.5, 2, 30, 46, '255,190,90', 0.6), luz(1, 11.4, 14, 40, '95,211,255', 0.7), luz(eu.px + 0.5, eu.py + 0.5, 16, 30, '200,220,255', 0.5)]); }
     }
     if (antesId) { g.fillStyle = 'rgba(60,60,70,.28)'; g.fillRect(Math.round(cam.x), Math.round(cam.y), cam.vw, cam.vh); }
     // etiquetas (viram HTML nítido)
@@ -354,8 +376,9 @@ export function criarSala(canvas, op = {}) {
     { const a = iso(1.1, 0, 84), b = iso(3.9, 0, 50); const r = etiqueta(g, op.nome('mural'), (a[0] + b[0]) / 2, a[1] - 14, { borda: '#ffd54a' }); hits.push({ id: 'mural', tipo: 'bicho', ...r }); hits.push({ id: 'mural', tipo: 'bicho', x0: a[0], x1: b[0], y0: a[1], y1: b[1] }); }
     // bichos e segredos clicáveis
     const add = (id, x, y, z, r) => { const [cx, cy] = iso(x, y, z); hits.push({ id, tipo: 'bicho', x0: cx - r, x1: cx + r, y0: cy - r * 1.6, y1: cy + 2 }); };
+    atualizaMoveis().forEach((m) => add('movel:' + m.id, m.u[0] + 0.5, m.u[1] + 0.5, 0, 11));
     add('gato', gatoS.px + 0.5, gatoS.py + 0.5, 0, 8); add('cachorro', cao.px + 0.5, cao.py + 0.5, 0, 9); add('papagaio', 4.5, 0.4, 44, 8); add('aquario', 1, 11.5, 24, 14); add('cafe', 5.5, 0.5, 30, 9);
-    if (hover && op.dica) { const h = hits.find((x) => x.id === hover); if (h && h.tipo === 'bicho') etiqueta(g, op.nome(hover), (h.x0 + h.x1) / 2, h.y0 - 14, { fundo: 'rgba(255,255,255,.92)', cor: '#1b1424' }); }
+    if (hover && op.dica) { const h = hits.find((x) => x.id === hover); if (h && h.tipo === 'bicho') etiqueta(g, hover.startsWith('movel:') && op.nomeMovel ? op.nomeMovel(hover.slice(6)) : op.nome(hover), (h.x0 + h.x1) / 2, h.y0 - 14, { fundo: 'rgba(255,255,255,.92)', cor: '#1b1424' }); }
     rotular(ROTULOS.lista); ROTULOS.lista = null;
   }
   function coracao(x, y) { const m = ['.k.k.', 'krkrk', 'krrrk', '.krk.', '..k..']; for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) { const c = m[j][i]; if (c !== '.') { g.fillStyle = c === 'k' ? '#5a1020' : '#ff4d6d'; g.fillRect(Math.round(x - 2 + i), Math.round(y + j), 1, 1); } } }
@@ -384,6 +407,7 @@ export function criarSala(canvas, op = {}) {
     if (id === 'gsi') caminhaoT = 2; if (id === 'licencas') ledVerde = 2; if (id === 'farol') bandeira = 3; if (id === 'estoque') caixas.estoque = Math.min(1, caixas.estoque + 0.3);
   }
   function clicaBicho(id) {
+    if (id.startsWith('movel:')) { op.aoMovel && op.aoMovel(id.slice(6)); return; }
     if (id === 'gato') { gatoS.coracao = 1.2; if (gatoS.estado === 'dorme') { gatoS.estado = 'anda'; gatoS.t = 0.5; } }
     if (id === 'cachorro') { cao.coracao = 1.2; cao.estado = 'anda'; }
     if (id === 'papagaio') papQ = 1.5;
@@ -400,6 +424,7 @@ export function criarSala(canvas, op = {}) {
     const [x, y] = coordInterna(ev); const h = acha(x, y);
     if (h && h.id === 'porta') { if (eu.x === PORTA_SALA[0] && eu.y === PORTA_SALA[1] && !eu.rota.length) op.aoPorta(); else { const r = caminho([eu.x, eu.y], PORTA_SALA); if (r) { eu.rota = r; eu.alvo = 'porta'; } else if (eu.x === PORTA_SALA[0] && eu.y === PORTA_SALA[1]) op.aoPorta(); } return; }
     if (h && h.id === 'mural') { op.aoMural && op.aoMural(); return; }
+    if (h && h.id.startsWith('movel:')) { op.aoMovel && op.aoMovel(h.id.slice(6)); return; }
     if (h && h.tipo === 'bicho') { clicaBicho(h.id); return; }
     if (h && h.tipo === 'estacao') { if (noPonto() && noPonto().id === h.id) aoClique(h.id, true); else { irPara(h.id); aoClique(h.id, false); } return; }
     const [tx, ty] = tela2tile(x, y); andarAte(Math.floor(tx), Math.floor(ty));
@@ -419,7 +444,7 @@ export function criarSala(canvas, op = {}) {
     noite, SEGREDOS, posEu: () => { origem(); return iso(eu.px + 0.5, eu.py + 0.5, 14); },
     bichoPerto() {
       const ex = eu.px + 0.5, ey = eu.py + 0.5, d = (x, y) => Math.hypot(ex - x, ey - y);
-      const l = [['gato', gatoS.px + 0.5, gatoS.py + 0.5], ['cachorro', cao.px + 0.5, cao.py + 0.5], ['papagaio', 4.5, 0.5], ['cafe', 5.5, 0.5], ['aquario', 1, 11.5]].map(([id, x, y]) => [id, d(x, y)]).filter(([, v]) => v < 1.7).sort((a, b) => a[1] - b[1]);
+      const l = [['gato', gatoS.px + 0.5, gatoS.py + 0.5], ['cachorro', cao.px + 0.5, cao.py + 0.5], ['papagaio', 4.5, 0.5], ['cafe', 5.5, 0.5], ['aquario', 1, 11.5]].concat(atualizaMoveis().map((m) => ['movel:' + m.id, m.u[0] + 0.5, m.u[1] + 0.5])).map(([id, x, y]) => [id, d(x, y)]).filter(([, v]) => v < 1.7).sort((a, b) => a[1] - b[1]);
       return l.length ? l[0][0] : null;
     },
     mover(dx, dy) { passo(dx, dy); },
