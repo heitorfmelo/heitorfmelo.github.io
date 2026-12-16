@@ -34,7 +34,7 @@ export function criarSala(canvas, op = {}) {
   const rotular = criarCamada(canvas);
   // câmera: segue o Heitor e nunca deixa a sala fora de enquadramento
   const cam = { x: 0, y: 0, vw: CW, vh: CH, s: 1, topo: 0, base: 0, pronta: false };
-  let ativa = true;
+  let ativa = true, antesId = null;
   function ajusta() {
     const a = op.area(); if (!a.w || !a.h) return;
     const fit = Math.min(a.w / CW, (a.h - a.topo * 0.5) / CH);
@@ -312,7 +312,7 @@ export function criarSala(canvas, op = {}) {
     if (Math.random() < dt * 2) bolhas.push({ x: 0.2 + Math.random() * 0.6, z: 6 }); bolhas.forEach((o) => (o.z += dt * 10)); while (bolhas.length && bolhas[0].z > 22) bolhas.shift();
     nuvensC.forEach((c) => (c.x += c.v * dt)); passaros.forEach((b) => (b.x += b.v * dt));
     chuva.forEach((c) => { c.y += c.v * dt * 1.4; c.x -= dt * 0.05; if (c.y > 1) { c.y = 0; c.x = Math.random(); } });
-    if (clima.trovoada) { tRaio -= dt; if (tRaio < 0) { tRaio = 6 + Math.random() * 10; flash = 1; op.trovao && op.trovao(); } } if (flash > 0) flash = Math.max(0, flash - dt * 2.5);
+    if (clima.trovoada) { tRaio -= dt; if (tRaio < 0) { tRaio = 6 + Math.random() * 10; flash = window.SEDE_CALMO ? 0 : 1; op.trovao && op.trovao(); } } if (flash > 0) flash = Math.max(0, flash - dt * 2.5);
     if (Math.abs(lag.y - lag.alvoY) < 0.05) { if (Math.random() < dt * 0.15) { lag.alvoY = 1 + Math.random() * 10; lag.z = 20 + Math.random() * 60; } } else { const s = Math.sign(lag.alvoY - lag.y); lag.y += s * dt * 1.2; lag.esp = s > 0; }
     notas.forEach((n) => { n.z += dt * 18; n.v -= dt; }); while (notas.length && notas[0].v < 0) notas.shift();
     if (usando === 'radio' && Math.random() < dt * 3) notas.push({ x: 1.2 + Math.random() * 0.5, y: 1.6 + Math.random(), z: 30, v: 1.4, c: ['#5fd3ff', '#ffd54a', '#ff6bd6'][(Math.random() * 3) | 0] });
@@ -327,6 +327,9 @@ export function criarSala(canvas, op = {}) {
     if (M.tripe) {} // já incluído no DECOR
     ents.push({ p: eu.px + eu.py + 1.05, f: () => { const [cx, cy] = iso(eu.px + 0.5, eu.py + 0.5); heitor(g, cx, cy + 2, { dir: eu.dir, quadro: eu.quadro, acao: eu.acao || (Math.floor(t * 0.7) % 7 === 0 && Math.sin(t * 9) > 0.7 ? 'piscar' : null), t, gorro: !!(clima.festa && clima.festa.natal) }); } });
     ents.push({ p: cao.px + cao.py + 1.02, f: () => { const [cx, cy] = iso(cao.px + 0.5, cao.py + 0.5); cachorro(g, cx, cy + 1, { esp: cao.esp, quadro: cao.rota.length ? Math.floor(t * 8) % 2 : 0, deitado: cao.estado === 'deita', abana: Math.floor(t * (Math.hypot(cao.x - eu.x, cao.y - eu.y) < 3 ? 10 : 2)) % 2 }); if (cao.coracao > 0) coracao(cx, cy - 18 - (1 - cao.coracao) * 8); } });
+    if (op.adotado && op.adotado()) ents.push({ p: 7 + 9 + 1, f: () => { const [cx, cy] = iso(7.5, 9.5); gato(g, cx, cy + 1, { dorme: Math.floor(t / 7) % 2 === 0, t, cores: { o: '#6b6f80', O: '#4a4f63', w: '#d9dde6', e: '#ffd54a' } }); } });
+    if (antesId) { const e = ESTACOES.find((q) => q.id === antesId); if (e) { const [ux, uy] = e.u; ents.push({ p: ux + uy + 1.2, f: () => { const pilhas = [[-0.9, -0.2], [0.6, 0.3], [-0.3, 0.8], [0.9, -0.6], [0.1, -0.9], [-1.1, 0.7]]; pilhas.forEach(([dx, dy], k) => { const [cx, cy] = iso(ux + 0.5 + dx, uy + 0.5 + dy); const n = 6 + (k % 3) * 2; for (let j = 0; j < n; j++) { const o = Math.round(Math.sin(j * 1.7 + k) * 2); g.fillStyle = '#1b1424'; g.fillRect(cx - 9 + o, cy - 4 - j * 3, 18, 4); g.fillStyle = j % 2 ? '#f4f1e8' : '#e4ddc8'; g.fillRect(cx - 8 + o, cy - 3 - j * 3, 16, 2); } g.fillStyle = ['#ff4d6d', '#ffd54a', '#5fd3ff', '#ff8a3d', '#22e58a', '#ff6bd6'][k]; g.fillRect(cx - 4, cy - 9 - n * 3, 8, 7); }); for (let k = 0; k < 5; k++) { const [bx, by] = iso(ux + 0.5 + Math.sin(k * 2.4) * 1.3, uy + 0.5 + Math.cos(k * 1.9) * 1.3); g.fillStyle = '#1b1424'; g.fillRect(bx - 3, by - 3, 6, 5); g.fillStyle = '#e4ddc8'; g.fillRect(bx - 2, by - 2, 4, 3); } const fv = (t * 0.7) % 1, [vx, vy] = iso(ux + 0.5 - 1.5 + fv * 3, uy + 0.5, 30 + Math.sin(t * 5) * 8); g.fillStyle = '#f4f1e8'; g.fillRect(vx - 4, vy - 2, 8, 5);
+      const [mx, my] = iso(ux + 0.5, uy + 0.5, 40); const b = Math.round(Math.sin(t * 4) * 2); g.fillStyle = '#1b1424'; g.fillRect(mx - 22, my - 12 + b, 44, 15); g.fillStyle = '#ff4d6d'; g.fillRect(mx - 21, my - 11 + b, 42, 13); g.font = 'bold 10px "Pixelify Sans"'; g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.fillText('#REF!', mx, my - 1 + b); g.textAlign = 'left'; } }); } }
     ents.push({ p: gatoS.px + gatoS.py + 1.01, f: () => { const [cx, cy] = iso(gatoS.px + 0.5, gatoS.py + 0.5); gato(g, cx, cy + 1, { esp: gatoS.esp, quadro: gatoS.rota.length ? Math.floor(t * 8) % 2 : 0, dorme: gatoS.estado === 'dorme' && !gatoS.rota.length, t }); if (gatoS.coracao > 0) coracao(cx, cy - 14 - (1 - gatoS.coracao) * 8); } });
     ents.sort((a, b) => a.p - b.p).forEach((e) => e.f());
     notas.forEach((n) => { const p = iso(n.x, n.y, n.z); g.fillStyle = n.c; g.fillRect(p[0], p[1], 2, 2); g.fillRect(p[0] + 1, p[1] - 4, 1, 4); g.fillRect(p[0] + 1, p[1] - 4, 2, 1); });
@@ -336,6 +339,7 @@ export function criarSala(canvas, op = {}) {
       g.fillStyle = `rgba(14,16,52,${n * 0.5 + cinza * 0.35})`; g.fillRect(Math.round(cam.x), Math.round(cam.y), cam.vw, cam.vh);
       if (n > 0) { g.globalCompositeOperation = 'lighter'; [[13.5, 8.5, 50, '#ffcf7a', 46], [2.5, 0.6, 34, '#5fa8ff', 34], [7, 6, 130, '#ffcf8a', 80], [0.5, 5.5, 60, '#a98cff', 40]].forEach(([x, y, z, c, r]) => { const [cx, cy] = iso(x, y, z); const gr = g.createRadialGradient(cx, cy + z * 0.4, 2, cx, cy + z * 0.4, r); gr.addColorStop(0, c + '66'); gr.addColorStop(1, c + '00'); g.fillStyle = gr; g.fillRect(cx - r, cy + z * 0.4 - r, r * 2, r * 2); }); g.globalCompositeOperation = 'source-over'; }
     }
+    if (antesId) { g.fillStyle = 'rgba(60,60,70,.28)'; g.fillRect(Math.round(cam.x), Math.round(cam.y), cam.vw, cam.vh); }
     // etiquetas (viram HTML nítido)
     hits.length = 0; ROTULOS.lista = [];
     ESTACOES.forEach((e) => {
@@ -403,6 +407,7 @@ export function criarSala(canvas, op = {}) {
 
   return {
     ajusta, irPara, passo, usar, noPonto, clicaBicho, eu,
+    antes(id) { antesId = id; },
     ativar(b, de) { ativa = b; if (b) { origem(); if (de) { eu.x = eu.px = de[0]; eu.y = eu.py = de[1]; eu.dir = de[2] || 'se'; eu.rota.length = 0; eu.alvo = null; } cam.pronta = false; ajusta(); } },
     get ativa() { return ativa; },
     quaseParado: () => !eu.rota.length || (eu.rota.length === 1 && Math.hypot(eu.rota[0][0] - eu.px, eu.rota[0][1] - eu.py) < 0.35),

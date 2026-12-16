@@ -26,7 +26,7 @@ export function criarJogos(raiz, ctx) {
       const api = {
         soma(n, x, y, txt) {
           if (n > 0 && x !== undefined) { s.combo++; s.tCombo = 2.2; if (s.combo >= 3) { const b = Math.min(10, Math.floor(s.combo / 3) * 2); n += b; } for (let k = 0; k < 10; k++) s.parts.push({ x, y, vx: rnd(-60, 60), vy: rnd(-90, -20), v: 0.7, c: sorteia(['#ffd54a', '#5fd3ff', '#22e58a', '#ff6bd6']) }); }
-          if (n < 0) { s.combo = 0; s.tremor = 0.25; try { navigator.vibrate && navigator.vibrate(40); } catch (e) {} }
+          if (n < 0) { s.combo = 0; s.tremor = window.SEDE_CALMO ? 0 : 0.25; try { navigator.vibrate && navigator.vibrate(40); } catch (e) {} }
           s.pts = Math.max(0, s.pts + n); s.flut = s.flut || []; if (x !== undefined) s.flut.push({ x, y, txt: txt || (n > 0 ? '+' + n : String(n)), cor: n >= 0 ? '#22e58a' : '#ff4d6d', v: 1 }); n > 0 ? som.acerto() : som.erro();
         },
         msg(m) { s.msg = m; s.tMsg = 1.8; },

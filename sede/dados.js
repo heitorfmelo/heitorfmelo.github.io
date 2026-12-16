@@ -182,6 +182,10 @@ export const NPC_INFO = {
   freguesa: { nome: ['Freguesa da Manhã', 'Morning Regular'], vai: 'jogo:padaria' },
   professora: { nome: ['Profª Rede', 'Prof. Network'], vai: 'jogo:faculdade' },
   calouro: { nome: ['Calouro de SI', 'IS freshman'], vai: 'trajetoria' },
+  apresentadora: { nome: ['Âncora Clara', 'Anchor Clara'], vai: 'jogo:agenda' },
+  cinegrafista: { nome: ['Cinegrafista Beto', 'Cameraman Beto'], vai: 'agenda' },
+  mestre: { nome: ['Mestre de Obras', 'Site Foreman'], vai: 'jogo:gsi' },
+  pedreiro: { nome: ['Pedreiro Nonato', 'Bricklayer Nonato'], vai: 'estoque' },
   veterana: { nome: ['Veterana de SI', 'IS senior'], vai: 'trajetoria',
     pt: ['Ali é a faculdade. O Heitor se formou em Sistemas de Informação na UNIT, em 2025.', 'Antes de programar ele trabalhou com suporte e redes. Por isso pensa no problema antes do código.', '@Quer a história completa? Tem um mural lá na sede, em cima da minha mesa.'],
     en: ['That is the college. Heitor graduated in Information Systems at UNIT in 2025.', 'Before coding he worked in tech support and networks. That is why he thinks about the problem before the code.', '@Want the full story? There is a wall board back at the HQ, above my desk.'] },
@@ -196,12 +200,12 @@ export const PLACAS = {
 };
 // criaturas originais: chance base de captura e peso de aparição
 export const BUGDEX = [
-  { id: 'bugzinho', peso: 26, base: 0.7, rar: 1, pt: ['Bugzinho', 'Aparece toda sexta-feira às 17h59, logo depois do deploy.'], en: ['Lil Bug', 'Shows up every Friday at 5:59 pm, right after the deploy.'] },
-  { id: 'gambiarra', peso: 24, base: 0.65, rar: 1, pt: ['Gambiarrão', 'Feito de fita isolante e boa intenção. Funciona, mas ninguém sabe até quando.'], en: ['Duct Taper', 'Made of duct tape and good intentions. It works, nobody knows for how long.'] },
-  { id: 'planilhossauro', peso: 17, base: 0.5, rar: 2, pt: ['Planilhossauro', 'Fóssil vivo de 47 abas. Ruge #REF! quando alguém apaga uma coluna.'], en: ['Spreadsheetosaur', 'A living fossil with 47 tabs. Roars #REF! when someone deletes a column.'] },
-  { id: 'loop', peso: 15, base: 0.45, rar: 2, pt: ['Loop Infinito', 'Nunca termina. Se você está lendo isto, ele ainda está rodando.'], en: ['Infinite Loop', 'It never ends. If you are reading this, it is still running.'] },
-  { id: 'erro404', peso: 10, base: 0.35, rar: 3, pt: ['Erro 404', 'Ninguém encontra. Só aparece quando alguém muda o link sem avisar.'], en: ['Error 404', 'Nobody can find it. It only shows up when someone changes a link without telling.'] },
-  { id: 'telaazul', peso: 8, base: 0.3, rar: 3, pt: ['Tela Azul', 'Lendário. Some com tudo o que você não salvou.'], en: ['Blue Screen', 'Legendary. Takes away everything you did not save.'] },
+  { id: 'bugzinho', dica: ['Na vida real: deploy na sexta à tarde é arriscado. Teste antes e publique cedo.', 'In real life: Friday afternoon deploys are risky. Test first and ship early.'], peso: 26, base: 0.7, rar: 1, pt: ['Bugzinho', 'Aparece toda sexta-feira às 17h59, logo depois do deploy.'], en: ['Lil Bug', 'Shows up every Friday at 5:59 pm, right after the deploy.'] },
+  { id: 'gambiarra', dica: ['Na vida real: gambiarra vira problema caro. Vale resolver direito quando dá.', 'In real life: quick hacks become expensive problems. Fix it properly when you can.'], peso: 24, base: 0.65, rar: 1, pt: ['Gambiarrão', 'Feito de fita isolante e boa intenção. Funciona, mas ninguém sabe até quando.'], en: ['Duct Taper', 'Made of duct tape and good intentions. It works, nobody knows for how long.'] },
+  { id: 'planilhossauro', dica: ['Na vida real: quando a planilha vira o sistema da empresa, é hora de um sistema de verdade.', 'In real life: when the spreadsheet becomes the company system, it is time for a real one.'], peso: 17, base: 0.5, rar: 2, pt: ['Planilhossauro', 'Fóssil vivo de 47 abas. Ruge #REF! quando alguém apaga uma coluna.'], en: ['Spreadsheetosaur', 'A living fossil with 47 tabs. Roars #REF! when someone deletes a column.'] },
+  { id: 'loop', dica: ['Na vida real: automação sem limite pode travar tudo. Todo processo precisa de um fim claro.', 'In real life: unbounded automation can freeze everything. Every process needs a clear end.'], peso: 15, base: 0.45, rar: 2, pt: ['Loop Infinito', 'Nunca termina. Se você está lendo isto, ele ainda está rodando.'], en: ['Infinite Loop', 'It never ends. If you are reading this, it is still running.'] },
+  { id: 'erro404', dica: ['Na vida real: mudou o endereço de uma página? Redirecione o antigo, ou o cliente encontra um erro.', 'In real life: changed a page address? Redirect the old one, or clients hit an error.'], peso: 10, base: 0.35, rar: 3, pt: ['Erro 404', 'Ninguém encontra. Só aparece quando alguém muda o link sem avisar.'], en: ['Error 404', 'Nobody can find it. It only shows up when someone changes a link without telling.'] },
+  { id: 'telaazul', dica: ['Na vida real: salve sempre e tenha backup. A Tela Azul não avisa antes.', 'In real life: save often and keep backups. The Blue Screen gives no warning.'], peso: 8, base: 0.3, rar: 3, pt: ['Tela Azul', 'Lendário. Some com tudo o que você não salvou.'], en: ['Blue Screen', 'Legendary. Takes away everything you did not save.'] },
 ];
 // trajetória do Heitor (mesmos fatos do portfólio)
 export const TRAJETORIA = {
