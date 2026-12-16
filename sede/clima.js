@@ -33,12 +33,22 @@ export const CENARIOS = {
   neve: () => { const e = interpretar(3, 85, 0, 10); e.neve = 1; e.codigo = 71; return e; },
 };
 // época de festas: Natal de 1º/12 a 6/1 e virada de 26/12 a 6/1 (ou forçado por ?festa=natal|ano)
+// Páscoa (algoritmo de Meeus) para achar o Carnaval de cada ano
+function pascoa(a) { const b = Math.floor(a / 100), c = a % 100, d = (19 * (a % 19) + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30, e = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - d - (c % 4)) % 7, f = Math.floor((a % 19 + 11 * d + 22 * e) / 451), m = Math.floor((d + e - 7 * f + 114) / 31), dia = ((d + e - 7 * f + 114) % 31) + 1; return Date.UTC(a, m - 1, dia); }
 export function festas(forcado) {
-  const d = new Date(Date.now() - 3 * 3600e3), m = d.getUTCMonth() + 1, dia = d.getUTCDate();
-  const natal = forcado === 'natal' || forcado === 'ano' || m === 12 || (m === 1 && dia <= 6);
-  const ano = forcado === 'ano' || (m === 12 && dia >= 26) || (m === 1 && dia <= 6);
-  const virada = forcado === 'ano' || (m === 12 && dia === 31) || (m === 1 && dia === 1);
-  return { natal: forcado === 'nao' ? false : natal, ano: forcado === 'nao' ? false : ano, virada, novoAno: m === 12 ? d.getUTCFullYear() + 1 : d.getUTCFullYear() };
+  const d = new Date(Date.now() - 3 * 3600e3), m = d.getUTCMonth() + 1, dia = d.getUTCDate(), a = d.getUTCFullYear();
+  const hoje = Date.UTC(a, m - 1, dia), DIA = 864e5;
+  const terca = pascoa(a) - 47 * DIA; // terça de Carnaval
+  const sextaBF = (() => { const p = new Date(Date.UTC(a, 10, 1)); const primeiraQui = 1 + ((4 - p.getUTCDay() + 7) % 7); return Date.UTC(a, 10, primeiraQui + 21 + 1); })();
+  const nao = forcado === 'nao';
+  const natal = !nao && (forcado === 'natal' || forcado === 'ano' || (!forcado && (m === 12 || (m === 1 && dia <= 6))));
+  const ano = !nao && (forcado === 'ano' || (!forcado && ((m === 12 && dia >= 26) || (m === 1 && dia <= 6))));
+  const virada = forcado === 'ano' || (!forcado && ((m === 12 && dia === 31) || (m === 1 && dia === 1)));
+  const saoJoao = !nao && (forcado === 'saojoao' || (!forcado && m === 6));
+  const carnaval = !nao && (forcado === 'carnaval' || (!forcado && hoje >= terca - 5 * DIA && hoje <= terca + DIA));
+  const black = !nao && (forcado === 'black' || (!forcado && hoje >= sextaBF - 4 * DIA && hoje <= sextaBF + 3 * DIA));
+  const evento = natal ? (ano ? 'ano' : 'natal') : saoJoao ? 'saojoao' : carnaval ? 'carnaval' : black ? 'black' : null;
+  return { natal, ano, virada, novoAno: m === 12 ? a + 1 : a, saoJoao, carnaval, black, evento };
 }
 
 export function rotulo(codigo) {

@@ -532,3 +532,109 @@ Object.assign(BALOES, {
   mestre: { pt: ['Capacete na cabeça, pessoal!', 'Onze horas: chegou a marmita!'], en: ['Helmets on, people!', 'Eleven o\'clock: lunch is here!'] },
   pedreiro: { pt: ['Esse prumo tá torto ou sou eu?', 'Cadê o cimento?!'], en: ['Is this plumb line crooked or is it me?', 'Where is the cement?!'] },
 });
+
+// ---------- orla e prédios por segmento: pescador, barbearia & tattoo, mercadinho e rádio ----------
+Object.assign(CONV_NPC, {
+  pescador: {
+    pt: { abre: ['Bom dia! Aqui no píer eu não pesco peixe, não. Pesco problema de empresa.', 'Ontem fisguei uma planilha de 47 abas. Devolvi pro mar, coitada.'],
+      ops: [
+        { r: 'Como assim, pescar problema?', f: ['Cada problema que nada por aqui tem um sistema que resolve.', '@Planilha de estoque vira Nexora Estoque. Agenda no caderno vira Nexora Studio. Lista de papel do refeitório vira Nexora Refeitório.'] },
+        { r: 'Tem dica de pescador?', f: ['Problema que fica no fundo é o mais escondido, e vale mais.', '@E cuidado com a água-viva: é aquela solução rápida que queima depois.'] },
+      ], fim: 'Pega a vara e vem pro píer!' },
+    en: { abre: ['Morning! On this pier I do not catch fish. I catch business problems.', 'Yesterday I hooked a 47-tab spreadsheet. Threw it back, poor thing.'],
+      ops: [
+        { r: 'Catch problems?', f: ['Every problem swimming here has a system that solves it.', '@A stock spreadsheet becomes Nexora Stock. A booking notebook becomes Nexora Studio. A paper canteen list becomes Nexora Canteen.'] },
+        { r: 'Any fishing tip?', f: ['Problems deep down are the most hidden ones, and worth more.', '@And watch the jellyfish: that quick fix that burns you later.'] },
+      ], fim: 'Grab the rod and come to the pier!' },
+  },
+  barbeiro: {
+    pt: { abre: ['Fala, chefe! Senta aí. Quer dizer… você marcou horário?', 'Porque eu tenho três clientes dizendo que marcaram às 15h. Pelo WhatsApp. Comigo.'],
+      ops: [
+        { r: 'Como resolve isso?', f: ['Antes era caderno e mensagem. Um apagava o outro.', '@Com a Nexora Studio o cliente escolhe o horário livre no site da barbearia, sem criar conta, e o sistema nunca deixa dois no mesmo horário.', '@Ele ainda recebe um link pra ver, remarcar ou cancelar dentro do prazo que eu defino.'] },
+        { r: 'E o dinheiro do mês?', f: ['@No sistema tem receitas e despesas por categoria e forma de pagamento, os serviços que mais vendem e o faturamento por período.', 'Descobri que vendo mais pomada do que corte. Tô repensando a vida.'] },
+      ], fim: 'Próximo! Com horário marcado, de preferência.' },
+    en: { abre: ['Hey boss! Have a seat. Wait… did you book?', 'Because three clients say they booked 3 pm. On WhatsApp. With me.'],
+      ops: [
+        { r: 'How do you fix that?', f: ['It used to be a notebook and messages. One erased the other.', '@With Nexora Studio clients pick a free slot on the barbershop site, no account needed, and the system never books two people at once.', '@They also get a link to view, reschedule or cancel within the deadline I set.'] },
+        { r: 'What about monthly money?', f: ['@The system has income and expenses by category and payment method, best-selling services and revenue by period.', 'Turns out I sell more pomade than haircuts. Rethinking life.'] },
+      ], fim: 'Next! With a booking, preferably.' },
+  },
+  tatuadora: {
+    pt: { abre: ['Oi! Tô desenhando uma carpa japonesa. Sessão de cinco horas.', 'Se eu errar a agenda, o próximo cliente espera de pé até meia-noite.'],
+      ops: [
+        { r: 'Como organiza sessão longa?', f: ['@Na Nexora Studio cada serviço tem duração e intervalo, e cada profissional tem os próprios horários na semana.', '@A ficha do cliente guarda o histórico e as anotações, tipo a pele, a referência e o que foi feito.'] },
+        { r: 'E as fotos dos trabalhos?', f: ['@O site do estúdio mostra as fotos, os serviços e os preços. As fotos sobem sem os dados de localização do celular.', '@E o cliente pode exportar os dados ou excluir a conta quando quiser. É a LGPD.'] },
+      ], fim: 'Volta quando decidir o desenho. Sem pressa.' },
+    en: { abre: ['Hi! I am drawing a koi fish. Five-hour session.', 'If I mess up the schedule, the next client waits standing until midnight.'],
+      ops: [
+        { r: 'How do you plan long sessions?', f: ['@In Nexora Studio every service has a duration and a gap, and each artist has their own weekly hours.', '@The client record keeps history and notes, like skin, reference and what was done.'] },
+        { r: 'And photos of your work?', f: ['@The studio site shows photos, services and prices. Photos upload without the phone location data.', '@And clients can export their data or delete their account any time. That is privacy law.'] },
+      ], fim: 'Come back when you pick the design. No rush.' },
+  },
+  dono: {
+    pt: { abre: ['Seja bem-vindo ao Mercadinho da Orla! Tem de tudo.', 'Quer dizer, o sistema antigo diz que tem 20 caixas de leite. A prateleira discorda.'],
+      ops: [
+        { r: 'Por que some mercadoria?', f: ['Um tira da prateleira e não anota, outro anota duas vezes.', '@No Nexora Estoque cada entrada e saída fica registrada com o nome de quem fez, e nada é apagado: correção entra como ajuste.'] },
+        { r: 'E na hora de comprar?', f: ['Eu comprava no chute. Às vezes faltava, às vezes sobrava.', '@O sistema calcula quanto comprar pelo consumo recente e pelo prazo do fornecedor, e já monta um pedido por fornecedor.', '@E a nota fiscal entra pelo XML: confere os itens e confirma.'] },
+      ], fim: 'Leva um coco? Esse eu tenho certeza que tem.' },
+    en: { abre: ['Welcome to the Beach Market! We have everything.', 'Well, the old system says 20 boxes of milk. The shelf disagrees.'],
+      ops: [
+        { r: 'Why do goods vanish?', f: ['One takes from the shelf and does not write it, another writes it twice.', '@In Nexora Stock every entry and exit is recorded with who did it, and nothing is deleted: corrections go in as adjustments.'] },
+        { r: 'And when buying?', f: ['I used to guess. Sometimes short, sometimes too much.', '@The system works out how much to buy from recent use and the supplier lead time, and builds one order per supplier.', '@And invoices come in through the XML file: check the items and confirm.'] },
+      ], fim: 'Want a coconut? Those I am sure we have.' },
+  },
+  repositor: {
+    pt: { abre: ['Acabei de jogar fora 30 iogurtes vencidos. Estavam lá atrás, escondidos.', 'O da frente vencia mês que vem. Claro.'],
+      ops: [
+        { r: 'Como evitar isso?', f: ['@No Nexora Estoque o saldo é por lote. A saída usa primeiro o que vence antes, e o sistema avisa o que está perto de vencer.', '@E dá pra imprimir etiqueta com código de barras pra prateleira e usar o leitor na saída.'] },
+      ], fim: 'Vou ali reorganizar a gôndola. Pela validade, dessa vez.' },
+    en: { abre: ['I just threw away 30 expired yogurts. Hidden at the back.', 'The front one expires next month. Of course.'],
+      ops: [
+        { r: 'How do you avoid that?', f: ['@In Nexora Stock the balance is per batch. Exits use what expires first, and the system warns what is about to expire.', '@And you can print barcode labels for the shelf and use the scanner on the way out.'] },
+      ], fim: 'Off to reorganize the shelf. By expiry date this time.' },
+  },
+  locutor: {
+    pt: { abre: ['Alô, alô, ouvinte da Maré FM! Noventa e oito vírgula sete!', 'Fora do ar eu falo normal. Só que não.'],
+      ops: [
+        { r: 'O app da rádio é bom?', f: ['O antigo parava quando o celular bloqueava a tela. O ouvinte reclamava ao vivo.', '@O Nexora Rádio toca com a tela bloqueada, tem controle na notificação e no fone, e volta a tocar sozinho quando a internet volta.', '@E mostra a música que está tocando agora, com a capa do álbum.'] },
+        { r: 'Dá pra ter várias rádios?', f: ['@Dá: várias rádios num app só, com a marca, as cores e a logo da emissora, publicado na Play Store e na App Store.', '@E o endereço da transmissão muda num arquivo, sem precisar publicar versão nova.'] },
+      ], fim: 'Fica com a gente que depois do intervalo tem mais!' },
+    en: { abre: ['Hello, hello, Maré FM listener! Ninety-eight point seven!', 'Off air I talk normally. Not really.'],
+      ops: [
+        { r: 'Is the radio app good?', f: ['The old one stopped when the phone locked. Listeners complained live.', '@Nexora Radio plays with the screen locked, has controls in the notification and headphones, and resumes when the internet is back.', '@And it shows the song playing now, with the album cover.'] },
+        { r: 'Several stations?', f: ['@Yes: several stations in one app, with the station brand, colors and logo, published on Play Store and App Store.', '@And the stream address changes in a file, no new release needed.'] },
+      ], fim: 'Stay with us, more after the break!' },
+  },
+  ouvinte: {
+    pt: { abre: ['Eu escuto a Maré FM no ônibus, no trabalho e dormindo.', 'Dormindo porque o app tem timer pra desligar sozinho. Senão eu gastava o plano todo.'],
+      ops: [
+        { r: 'E quem não enxerga bem?', f: ['@O app funciona com TalkBack e VoiceOver, avisa por voz quando a música muda e aceita fonte ampliada até 200% sem quebrar a tela.'] },
+      ], fim: 'Vou ligar pra pedir uma música. Linha ocupada desde 2003.' },
+    en: { abre: ['I listen to Maré FM on the bus, at work and asleep.', 'Asleep because the app has a sleep timer. Otherwise I would burn my data plan.'],
+      ops: [
+        { r: 'What about people who cannot see well?', f: ['@The app works with TalkBack and VoiceOver, announces when the song changes and supports text up to 200% without breaking.'] },
+      ], fim: 'I will call to request a song. Line busy since 2003.' },
+  },
+});
+Object.assign(PIADAS, {
+  barbeiro: { pt: { r: '😂 Mito ou verdade?', f: ['Barbeiro sabe de tudo que acontece na cidade.', 'Verdade. Mas só conto depois do corte.'] }, en: { r: '😂 Myth or truth?', f: ['Barbers know everything that happens in town.', 'True. But I only tell after the haircut.'] } },
+  dono: { pt: { r: '😂 Mito ou verdade?', f: ['Mercadinho de bairro fia no caderninho.', 'Fiava. O caderninho sumiu junto com três clientes.', '@Hoje é tudo registrado.'] }, en: { r: '😂 Myth or truth?', f: ['Corner shops sell on credit in a notebook.', 'Used to. The notebook vanished along with three clients.', '@Now everything is recorded.'] } },
+  locutor: { pt: { r: '😂 Mito ou verdade?', f: ['Locutor tem voz grave de nascença.', 'Mito. É café, mel e trinta anos de "alô, ouvinte".'] }, en: { r: '😂 Myth or truth?', f: ['DJs are born with a deep voice.', 'Myth. It is coffee, honey and thirty years of "hello, listener".'] } },
+  pescador: { pt: { r: '😂 Mito ou verdade?', f: ['Pescador sempre aumenta o tamanho do peixe.', 'Mito. Aquele problema tinha dois metros. Juro.'] }, en: { r: '😂 Myth or truth?', f: ['Fishermen always exaggerate the fish size.', 'Myth. That problem was two meters long. I swear.'] } },
+});
+Object.assign(BALOES, {
+  pescador: { pt: ['Hoje tá dando problema de monte!', 'Fisguei um memorando de 2019.', 'Maré boa pra pescar planilha.'], en: ['Lots of problems biting today!', 'Hooked a memo from 2019.', 'Good tide for spreadsheets.'] },
+  barbeiro: { pt: ['Degradê navalhado sai em 40 minutos.', 'Quem marcou às três?'], en: ['Skin fade takes 40 minutes.', 'Who booked three o\'clock?'] },
+  tatuadora: { pt: ['Não mexe, tá no contorno.', 'Agenda de dezembro lotada.'], en: ['Do not move, I am on the outline.', 'December is fully booked.'] },
+  dono: { pt: ['Olha o coco gelado!', 'Fiado só amanhã.'], en: ['Cold coconut here!', 'Credit only tomorrow.'] },
+  repositor: { pt: ['Validade primeiro, sempre.', 'Quem escondeu o leite?'], en: ['Expiry first, always.', 'Who hid the milk?'] },
+  locutor: { pt: ['Tocou agora: o hit do verão!', 'Manda o alô no zap!'], en: ['Now playing: the summer hit!', 'Send a shout-out!'] },
+  ouvinte: { pt: ['Aumenta que essa é boa!', 'Timer de 30 minutos e cama.'], en: ['Turn it up, this one is good!', '30-minute timer and bed.'] },
+});
+// falas por época (São João, Carnaval, Black Friday)
+export const BALOES_EVENTO = {
+  saojoao: { pt: ['Arraiá da Vila Nexora! Quadrilha às oito.', 'Anarriê! Olha a planilha! É mentira!', 'Milho, pamonha e canjica. Dieta só em julho.', 'Forró pé de serra na orla hoje!', 'Fogueira acesa e sistema no ar.'], en: ['Nexora Village June party! Square dance at eight.', 'Look out, a spreadsheet! Just kidding!', 'Corn, pamonha and canjica. Diet in July.', 'Forró on the beach tonight!', 'Bonfire lit and system online.'] },
+  carnaval: { pt: ['Bloco da Gambiarra saindo às dez!', 'Confete no teclado de novo.', 'Fantasia de Planilhossauro: sucesso.', 'Na quarta-feira de cinzas o sistema continua no ar.'], en: ['The Duct Tape parade leaves at ten!', 'Confetti in the keyboard again.', 'Spreadsheetosaur costume: a hit.', 'Ash Wednesday comes and the system stays online.'] },
+  black: { pt: ['Black Friday: tudo pela metade do dobro.', 'Fila no mercadinho! Estoque aguenta?', 'Oferta boa é a que tem estoque de verdade.', 'Promoção sem controle de estoque é prejuízo com desconto.'], en: ['Black Friday: everything at half of double the price.', 'Line at the market! Will stock hold?', 'A good deal is one with real stock.', 'A sale without stock control is a loss with a discount.'] },
+};
+

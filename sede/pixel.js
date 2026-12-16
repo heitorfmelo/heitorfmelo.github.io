@@ -213,3 +213,23 @@ export function roda(g, x, y, z, giro = 0) {
   g.fillStyle = '#5b6472'; for (let k = 0; k < 3; k++) { const a = giro + (k * Math.PI * 2) / 3; g.fillRect(Math.round(Math.cos(a) * 3) - 1, Math.round(Math.sin(a) * 3) - 1, 2, 2); }
   g.restore();
 }
+
+// ---------- iluminação: escurece a cena e abre "furos" de luz quente com brilho suave ----------
+// luzes: [{ x, y, r, cor, forca }] em coordenadas da tela interna (já com a câmera aplicada no contexto)
+const _luzCv = typeof document !== 'undefined' ? document.createElement('canvas') : null;
+export function iluminar(g, cam, escuro, luzes, corNoite = '10,12,40') {
+  if (!_luzCv || escuro <= 0.01) return;
+  const w = Math.ceil(cam.vw) + 2, h = Math.ceil(cam.vh) + 2, cx0 = Math.round(cam.x), cy0 = Math.round(cam.y);
+  if (_luzCv.width !== w || _luzCv.height !== h) { _luzCv.width = w; _luzCv.height = h; }
+  const m = _luzCv.getContext('2d'); m.setTransform(1, 0, 0, 1, 0, 0); m.globalCompositeOperation = 'source-over'; m.clearRect(0, 0, w, h);
+  m.fillStyle = `rgba(${corNoite},${Math.min(0.86, escuro)})`; m.fillRect(0, 0, w, h);
+  m.globalCompositeOperation = 'destination-out';
+  luzes.forEach((l) => { const x = l.x - cx0, y = l.y - cy0, r = l.r; if (x < -r || y < -r || x > w + r || y > h + r) return; const gr = m.createRadialGradient(x, y, 0, x, y, r); const f = l.forca ?? 1; gr.addColorStop(0, `rgba(0,0,0,${0.95 * f})`); gr.addColorStop(0.45, `rgba(0,0,0,${0.55 * f})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); m.fillStyle = gr; m.fillRect(x - r, y - r, r * 2, r * 2); });
+  g.drawImage(_luzCv, cx0, cy0);
+  // brilho colorido somado por cima (luz quente de lâmpada, fogueira, janela)
+  g.globalCompositeOperation = 'lighter';
+  luzes.forEach((l) => { const r = l.r * 0.75, gr = g.createRadialGradient(l.x, l.y, 0, l.x, l.y, r); const a = Math.min(1, escuro) * 0.32 * (l.forca ?? 1); gr.addColorStop(0, `rgba(${l.cor || '255,200,120'},${a})`); gr.addColorStop(1, `rgba(${l.cor || '255,200,120'},0)`); g.fillStyle = gr; g.fillRect(l.x - r, l.y - r, r * 2, r * 2); });
+  g.globalCompositeOperation = 'source-over';
+}
+// sombra macia no chão (elipse escura) para pessoas, bichos e objetos
+export function sombra(g, cx, cy, rx = 7, ry = 3, a = 0.28) { g.fillStyle = `rgba(10,8,30,${a})`; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); g.fill(); }

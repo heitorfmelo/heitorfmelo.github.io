@@ -64,7 +64,7 @@ export function criarExtras(ctx) {
         <p class="xnota">${L('Os módulos conversam entre si e tudo é ajustado ao jeito da sua empresa. O orçamento é sem compromisso.', 'Modules work together and everything is tailored to your business. The quote is free.')}</p></div>
         <div class="acoes"><button type="button" class="btn" id="xv">← ${L('Ajustar', 'Adjust')}</button><a class="btn pri wa" target="_blank" rel="noopener" id="xwa" href="https://wa.me/${ctx.whats}?text=${encodeURIComponent(msg)}">💬 ${L('Enviar pro Heitor no WhatsApp', 'Send to Heitor on WhatsApp')}</a></div></div>`);
       raiz.querySelector('#xv').addEventListener('click', passo2); raiz.querySelector('#xwa').addEventListener('click', () => ctx.aoConcluir && ctx.aoConcluir('monte'));
-      ctx.aoConcluir && ctx.aoConcluir('montou');
+      ctx.aoConcluir && ctx.aoConcluir('montou', mods.map((m) => m[4]));
     };
     passo1();
   }
