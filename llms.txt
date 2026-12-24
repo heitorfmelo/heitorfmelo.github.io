@@ -17,6 +17,7 @@
 ## Cases
 - App Rádio Atalaia, publicado na Google Play e na App Store.
 - Escalas e gravações e refeitório corporativo na TV Atalaia, memorandos no Google Workspace e e-mails do GLPI.
+- Motor de vídeos comerciais com 3D sobre filmagem real de drone: prédio montado andar por andar no terreno, planta do apartamento em 3D e mapa do entorno; primeiro vídeo aprovado pelo cliente.
 
 ## Contato
 - WhatsApp: (79) 99850-0905
