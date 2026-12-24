@@ -396,7 +396,7 @@
       </article>
       <article class="card reveal" style="--c:#a78bfa">
         <i class="glow"></i><span class="badge on mono">aprovado pelo cliente</span>
-        <div class="icon">🏗️</div>
+        <video class="imobv" src="portfolio/img/imob_loop.mp4" poster="portfolio/img/imob_poster.jpg" muted loop playsinline autoplay preload="metadata" aria-label="Prédio em 3D montando andar por andar sobre a filmagem do drone" style="display:block;width:100%;aspect-ratio:4/5;max-height:300px;object-fit:cover;border-radius:12px;margin:30px 0 14px;border:1px solid rgba(167,139,250,.35)"></video>
         <h3>Motor de vídeos com 3D</h3>
         <p>Lançamento imobiliário · São Paulo</p>
         <dl class="pa"><div><dt>Antes</dt><dd>Prédio em 3D sobre a filmagem do terreno exigia estúdio de animação e semanas de produção.</dd></div><div><dt>Depois</dt><dd>Motor próprio monta o prédio andar por andar sobre o drone real, entra na planta e mostra o entorno no mapa.</dd></div></dl>
@@ -661,5 +661,6 @@
     console.warn('3D indisponível, usando fundo estático.', err);
   }
 </script>
+<script>try{if(matchMedia("(prefers-reduced-motion: reduce)").matches)document.querySelectorAll("video.imobv").forEach(function(v){v.removeAttribute("autoplay");v.pause()})}catch(e){}</script>
 </body>
 </html>
