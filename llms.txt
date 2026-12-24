@@ -11,8 +11,8 @@
 - Nexora Licenças: central de licenças e atualizações que acompanha os sistemas.
 
 ## Sob medida, em produção
-- GSI App (GSI Alimentação): pedidos das obras, rotas com GPS, entrega comprovada, medição, nota fiscal eletrônica, custos e margem.
-- Site da GSI Alimentação: site institucional com painel, cotação e assistente.
+- GSI App (GSI Alimentação): pedidos das obras, rotas com GPS, entrega comprovada, medição, nota fiscal eletrônica, custos e margem; aprovado em testes de invasão (25 de 25 verificações).
+- Site da GSI Alimentação: site institucional com painel, cotação, assistente, abertura animada leve e testes de invasão aprovados (18 de 18).
 
 ## Cases
 - App Rádio Atalaia, publicado na Google Play e na App Store.
