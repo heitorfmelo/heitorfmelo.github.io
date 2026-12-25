@@ -10,6 +10,13 @@
 - Nexora Rádio: aplicativo de rádio com a marca da emissora, para Android e iPhone.
 - Nexora Licenças: central de licenças e atualizações que acompanha os sistemas.
 
+Os sistemas Nexora são feitos em TypeScript, com Next.js 16 e React 19 nas telas, NestJS no servidor e PostgreSQL no banco, em Docker; o app de rádio é em Flutter.
+
+## Qualidade (dezembro de 2026)
+- 5.600 testes automatizados; 129 tentativas de ataque contra os cinco sistemas web, todas barradas; nenhuma biblioteca com falha conhecida.
+- Teste de estresse com o banco cheio e 600 pessoas ao mesmo tempo, sem erro; cópia de segurança restaurada em teste.
+- Tela de Diagnóstico nos cinco sistemas web: cada erro com um código, testes do servidor na hora, telas lentas e a última cópia de segurança, sem guardar nome, IP nem o que a pessoa digitou.
+
 ## Sob medida, em produção
 - GSI App (GSI Alimentação): pedidos das obras, rotas com GPS, entrega comprovada, medição, nota fiscal eletrônica, custos e margem; aprovado em testes de invasão (25 de 25 verificações).
 - Site da GSI Alimentação: site institucional com painel, cotação, assistente, abertura animada leve e testes de invasão aprovados (18 de 18).
