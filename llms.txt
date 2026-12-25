@@ -24,7 +24,10 @@ Os sistemas Nexora são feitos em TypeScript, com Next.js 16 e React 19 nas tela
 ## Cases
 - App Rádio Atalaia, publicado na Google Play e na App Store.
 - Escalas e gravações e refeitório corporativo na TV Atalaia, memorandos no Google Workspace e e-mails do GLPI.
-- Motor de vídeos comerciais com 3D sobre filmagem real de drone: prédio montado andar por andar no terreno, planta do apartamento em 3D e mapa do entorno; primeiro vídeo aprovado pelo cliente.
+
+## Edição de vídeo e motion (também à venda)
+- Edição de vídeo para corretores, imobiliárias e construtoras: cortes no ritmo da fala, letreiros presos aos lugares filmados, fotos com relevo, mapa com pinos e, quando ajuda a vender, o prédio no terreno e a planta. O primeiro foi aprovado depois de 8 versões e está em uso por uma empresa de São Paulo. Case: https://github.com/heitorfmelo/videos-imobiliarios
+- Agenda de shows animada para cantores, DJs, bandas e casas de show, com o mergulho na lente dos óculos no drop da música e a lista de datas com marcador. Modelo aprovado. Case: https://github.com/heitorfmelo/agenda-animada
 
 ## Contato
 - WhatsApp: (79) 99850-0905
