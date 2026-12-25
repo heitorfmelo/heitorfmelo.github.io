@@ -1,0 +1,10 @@
+:HL["/_next/static/css/9b22870882753a8a.css","style"]
+:HL["/_next/static/css/3da2be75e3230e17.css","style"]
+:HL["/portfolio/img/heitor.jpg","image"]
+:HL["/portfolio/img/studio_painel.jpg","image"]
+:HL["/portfolio/img/estoque_painel.jpg","image"]
+:HL["/portfolio/img/radio_mare.jpg","image"]
+3:[["children",{"s":"__PAGE__","h":160}]]
+2:[["children",{"s":"portfolio","h":112,"c":"$Q3"}]]
+1:[["children",{"s":"(portfolio)","h":112,"c":"$Q2"}]]
+0:{"b":"O33wiSXvNjuLo2cCi-Y8A","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
