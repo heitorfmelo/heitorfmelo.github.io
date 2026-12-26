@@ -26,7 +26,7 @@ Os sistemas Nexora são feitos em TypeScript, com Next.js 16 e React 19 nas tela
 - Escalas e gravações e refeitório corporativo na TV Atalaia, memorandos no Google Workspace e e-mails do GLPI.
 
 ## Edição de vídeo e motion (também à venda)
-- Edição de vídeo para corretores, imobiliárias e construtoras: cortes no ritmo da fala, letreiros presos aos lugares filmados, fotos com relevo, mapa com pinos e, quando ajuda a vender, o prédio no terreno e a planta. O primeiro foi aprovado depois de 8 versões e está em uso por uma empresa de São Paulo. Case: https://github.com/heitorfmelo/videos-imobiliarios
+- Edição de vídeos para corretores, imobiliárias e construtoras: o corretor grava e o Heitor edita, com cortes no ritmo da fala, letras em 3D, fotos com relevo e mapa com pinos. Planta e prédio em 3D só entram quando o cliente manda os arquivos do projeto (book, plantas e medidas). O primeiro foi aprovado depois de 8 versões e está em uso por uma empresa de São Paulo. Case: https://github.com/heitorfmelo/videos-imobiliarios
 - Agenda de shows animada (flyer em vídeo) para cantores, DJs, bandas e casas de show. Arte, ritmo e edição feitos para cada cliente. Case: https://github.com/heitorfmelo/agenda-animada
 
 ## Contato
