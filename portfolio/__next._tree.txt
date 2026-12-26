@@ -1,4 +1,4 @@
-:HL["/_next/static/css/0564f926e1dae7be.css","style"]
+:HL["/_next/static/css/6b56b1e4e9d86266.css","style"]
 :HL["/_next/static/css/3da2be75e3230e17.css","style"]
 :HL["/portfolio/img/heitor.jpg","image",{"imageSrcSet":"/portfolio/leve/heitor-240.webp 240w, /portfolio/leve/heitor-360.webp 360w, /portfolio/leve/heitor-480.webp 480w, /portfolio/leve/heitor-640.webp 640w","imageSizes":"88px","fetchPriority":"high"}]
 :HL["/portfolio/img/studio_painel.jpg","image",{"imageSrcSet":"/portfolio/leve/studio_painel-240.webp 240w, /portfolio/leve/studio_painel-360.webp 360w, /portfolio/leve/studio_painel-480.webp 480w, /portfolio/leve/studio_painel-720.webp 720w, /portfolio/leve/studio_painel-1080.webp 1080w, /portfolio/leve/studio_painel-1440.webp 1440w","imageSizes":"(max-width: 900px) 44vw, 470px","fetchPriority":"high"}]
@@ -7,4 +7,4 @@
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":"portfolio","h":112,"c":"$Q3"}]]
 1:[["children",{"s":"(portfolio)","h":112,"c":"$Q2"}]]
-0:{"b":"r5RWZa97wO9a536N0i1DY","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"0yIA5JfYrU4tEc0IP7RoT","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
