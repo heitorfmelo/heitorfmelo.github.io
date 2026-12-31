@@ -3,19 +3,20 @@
 > Desenvolvedor full stack em Aracaju (SE), bacharel em Sistemas de Informação pela UNIT. Cria e vende sistemas web e aplicativos com a marca Nexora Team e desenvolve sistemas sob medida para empresas.
 
 ## Produtos à venda
-- Nexora Estoque: controle de estoque e almoxarifado com lotes, validade, kits, nota fiscal pelo XML, sugestão de compra e curva ABC.
-- Nexora Agenda: gravações ao vivo, de estúdio e externas e escalas de equipe para emissoras e produtoras, sem escalar ninguém em dois lugares ao mesmo tempo.
-- Nexora Refeitório: liberação de refeições, terminal com ticket, fechamento por departamento e previsão de gasto.
-- Nexora Studio: site de agendamento e gestão para barbearias e estúdios de tatuagem, por assinatura mensal.
-- Nexora Rádio: aplicativo de rádio com a marca da emissora, para Android e iPhone.
+- Nexora Estoque: controle de estoque e almoxarifado com lotes, validade, kits, nota fiscal pelo XML, requisição com aprovação, cotação por link com vários fornecedores, contagem pela câmera do celular, sugestão de compra e curva ABC.
+- Nexora Agenda: gravações ao vivo, de estúdio e externas e escalas de equipe para emissoras e produtoras, sem escalar ninguém em dois lugares ao mesmo tempo, com escala pelo WhatsApp, confirmação por link, férias, folgas e equipamentos.
+- Nexora Refeitório: liberação de refeições, terminal com ticket (funciona mesmo sem internet), cardápio da semana, previsão de quantos pratos preparar, sobras em quilo e em reais e fechamento por departamento.
+- Nexora Studio: site de agendamento e gestão para barbearias e estúdios de tatuagem, com comissões, pacotes, lista de espera e horário fixo, por assinatura mensal.
+- Nexora Rádio: aplicativo de rádio com a marca da emissora, para Android e iPhone, e painel para a equipe cuidar da programação, dos recados, da audiência, do patrocínio e da transmissão.
 - Nexora Licenças: central de licenças e atualizações que acompanha os sistemas.
 
-Os sistemas Nexora são feitos em TypeScript, com Next.js 16 e React 19 nas telas, NestJS no servidor e PostgreSQL no banco, em Docker; o app de rádio é em Flutter.
+Os sistemas Nexora são feitos em TypeScript, com Next.js 16 e React 19 nas telas, NestJS no servidor e PostgreSQL no banco, em Docker; o app de rádio é em Flutter e o painel da rádio usa a mesma tecnologia dos outros.
 
 ## Qualidade (dezembro de 2026)
-- 5.600 testes automatizados; 129 tentativas de ataque contra os cinco sistemas web, todas barradas; nenhuma biblioteca com falha conhecida.
+- 7.512 testes automatizados; 355 tentativas de ataque contra os seis sistemas web, todas barradas; nenhuma biblioteca com falha conhecida.
+- Entrada em duas etapas com código no celular, para quem quiser ligar.
 - Teste de estresse com o banco cheio e 600 pessoas ao mesmo tempo, sem erro; cópia de segurança restaurada em teste.
-- Tela de Diagnóstico nos cinco sistemas web: cada erro com um código, testes do servidor na hora, telas lentas e a última cópia de segurança, sem guardar nome, IP nem o que a pessoa digitou.
+- Tela de Diagnóstico nos sistemas web: cada erro com um código, testes do servidor na hora, telas lentas e a última cópia de segurança, sem guardar nome, IP nem o que a pessoa digitou.
 
 ## Sob medida, em produção
 - GSI App (GSI Alimentação): pedidos das obras, rotas com GPS, entrega comprovada, medição, nota fiscal eletrônica, custos e margem; aprovado em testes de invasão (25 de 25 verificações).
@@ -28,6 +29,9 @@ Os sistemas Nexora são feitos em TypeScript, com Next.js 16 e React 19 nas tela
 ## Edição de vídeo e motion (também à venda)
 - Edição de vídeos para corretores, imobiliárias e construtoras: o corretor grava e o Heitor edita, com cortes no ritmo da fala, letras em 3D, fotos com relevo e mapa com pinos. Planta e prédio em 3D só entram quando o cliente manda os arquivos do projeto (book, plantas e medidas). O primeiro foi aprovado depois de 8 versões e está em uso por uma empresa de São Paulo. Case: https://github.com/heitorfmelo/videos-imobiliarios
 - Agenda de shows animada (flyer em vídeo) para cantores, DJs, bandas e casas de show. Arte, ritmo e edição feitos para cada cliente. Case: https://github.com/heitorfmelo/agenda-animada
+
+## Sites e lojas online (também à venda)
+- Site institucional, página de um serviço ou loja online, prontos para o celular e para o Google, com painel para a equipe atualizar.
 
 ## Contato
 - WhatsApp: (79) 99850-0905
