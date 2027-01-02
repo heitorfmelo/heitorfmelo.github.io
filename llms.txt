@@ -29,6 +29,7 @@ Os sistemas Nexora são feitos em TypeScript, com Next.js 16 e React 19 nas tela
 ## Edição de vídeo e motion (também à venda)
 - Edição de vídeos para corretores, imobiliárias e construtoras: o corretor grava e o Heitor edita, com cortes no ritmo da fala, letras em 3D, fotos com relevo e mapa com pinos. Planta e prédio em 3D só entram quando o cliente manda os arquivos do projeto (book, plantas e medidas). O primeiro foi aprovado depois de 8 versões e está em uso por uma empresa de São Paulo. Case: https://github.com/heitorfmelo/videos-imobiliarios
 - Agenda de shows animada (flyer em vídeo) para cantores, DJs, bandas e casas de show. Arte, ritmo e edição feitos para cada cliente. Case: https://github.com/heitorfmelo/agenda-animada
+- Comerciais em 3D dos sistemas Nexora: seis, um para cada sistema, e um filme geral de 55 segundos, feitos pelo Heitor do roteiro ao som, com a tela do sistema de verdade em cena. No Instagram: https://www.instagram.com/_nexorateam/
 
 ## Sites e lojas online (também à venda)
 - Site institucional, página de um serviço ou loja online, prontos para o celular e para o Google, com painel para a equipe atualizar.
@@ -36,6 +37,6 @@ Os sistemas Nexora são feitos em TypeScript, com Next.js 16 e React 19 nas tela
 ## Contato
 - WhatsApp: (79) 99850-0905
 - Portfólio 3D: https://heitorfmelo.github.io/
-- Sede Nexora (portfólio jogável em pixel art: cada estação é um sistema com minijogo de 3 fases, a trajetória do Heitor, a Vila Nexora com moradores e Bugs para capturar, e o clima real de Aracaju): https://heitorfmelo.github.io/sede/
+- Sede Nexora (portfólio jogável em pixel art: cada estação é um sistema com minijogo de 3 fases, a trajetória do Heitor, a Vila Nexora com oito prédios para entrar, mapa, modo foto, moradores e Bugs para capturar, e o clima real de Aracaju): https://heitorfmelo.github.io/sede/
 - Portfólio com as telas: https://heitorfmelo.github.io/portfolio/
 - Orçamento sem compromisso pelo WhatsApp.
